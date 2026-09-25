@@ -1,0 +1,61 @@
+.page-heading
+  div
+    p.eyebrow TWO FUTURES / ONE STARTING MAP
+    h1 The road<br><em>history didn’t take.</em>
+    p Compare alternate histories that share this manuscript’s exact parent era. Geography aligns by its original hex cells.
+if counterpart
+  .comparison-toolbar
+    div
+      span.eyebrow THIS MANUSCRIPT
+      strong= d.draft.title
+    span.vs ↔
+    div
+      label(for='compare-select') AN ALTERNATE PUBLISHED FUTURE
+      select#compare-select(data-controlled data-change='comparison')
+        each candidate in candidates
+          option(data-key=candidate.id value=candidate.id selected=candidate.id === counterpart.id)= candidate.title
+  .comparison-finding
+    strong= differences.length
+    div
+      h2= differences.length === 1 ? 'hex tells a different story.' : 'hexes tell a different story.'
+      p Border ownership and terrain are compared below. Roads, rivers, places and events remain visible in each preserved manuscript.
+  .comparison-maps
+    each comparison in comparisonDrawings
+      article.comparison-map(data-key=comparison.prefix)
+        p.eyebrow= comparison.title
+        - var canvas = comparison.drawing
+        - var prefix = comparison.prefix
+        - var interactive = false
+        include map.pug
+  .difference-table
+    each difference in differences
+      article.difference-row(data-key=difference.cell.id)
+        strong= coordinate(difference.cell)
+        div
+          b= difference.first
+          span= difference.firstTerrain
+        span →
+        div
+          b= difference.second
+          span= difference.secondTerrain
+  .comparison-events
+    section
+      p.eyebrow THIS HISTORY
+      each event in d.map.events
+        article(data-key=event.id)
+          span= event.year
+          h3= event.title
+          p= event.description
+    section
+      p.eyebrow THE ALTERNATE HISTORY
+      each event in otherMap.events
+        article(data-key=event.id)
+          span= event.year
+          h3= event.title
+          p= event.description
+else
+  .empty-comparison
+    img(src=art.atlas alt='An imaginary peninsula awaiting alternate histories' width='1536' height='1024')
+    h2 One map. More than one possibility.
+    p Branch two manuscripts from the same published era, make different choices and preserve them. Their borders and terrain can then be compared here.
+    a.button.secondary(href='#/chronicle') Explore the preserved shelf ↗

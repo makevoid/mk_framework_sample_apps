@@ -1,0 +1,38 @@
+# frozen_string_literal: true
+
+require 'rake'
+require 'rbconfig'
+
+namespace :db do
+  desc 'Apply database migrations explicitly'
+  task :migrate do
+    require_relative 'database'
+    Sequel::Migrator.run(SampleApp5::DB, File.join(__dir__, 'db/migrations'))
+  end
+
+  desc 'Insert illustrative cards only when the table is empty'
+  task seed: :migrate do
+    require_relative 'app'
+    require_relative 'db/seeds'
+  end
+end
+
+desc 'Print the compiled resource routes'
+task :routes do
+  require_relative 'app'
+  puts SampleApp5::App.route_table
+end
+
+desc 'Run isolated request specs'
+task :spec do
+  sh RbConfig.ruby, '-S', 'rspec', File.join(__dir__, 'spec')
+end
+
+desc 'Start Puma on port 3000 (HOST and PORT override the defaults)'
+task :dev do
+  exec RbConfig.ruby, '-S', 'puma', '--bind',
+       "tcp://#{ENV.fetch('HOST', '127.0.0.1')}:#{ENV.fetch('PORT', '3000')}",
+       File.join(__dir__, 'config.ru'), chdir: __dir__
+end
+
+task default: :dev

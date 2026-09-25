@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08ef5-a394-7e81-9a9d-130be8c6082f",
+  "input": {
+    "prompt": "Premium editorial still life for a creative project planning studio. Three sculptural lavender paper staircases connected with a flowing aubergine silk ribbon, blank ivory task cards and polished chrome spheres, architectural afternoon shadows, pale lilac seamless backdrop, carefully balanced wide cinematic composition. Tactile paper textures, realistic studio photography. No text, letters, logos or watermark. This is a decorative Kanban website hero.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:34:18Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 118308,
+  "completedAt": "2026-09-11T05:34:58Z"
+}

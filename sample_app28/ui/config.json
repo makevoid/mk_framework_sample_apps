@@ -1,0 +1,42 @@
+{
+  "number": 28,
+  "name": "Biome",
+  "mode": "crud",
+  "resource": "worlds",
+  "singular": "record",
+  "fields": [
+    {
+      "name": "name",
+      "label": "World name",
+      "required": true
+    },
+    {
+      "name": "description",
+      "label": "About this ecosystem",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "paper": "#101b18",
+  "ink": "#e7f3dd",
+  "accent": "#c7f696",
+  "headline": "A little world. A thousand what-ifs.",
+  "intro": "Shape a habitat, follow its inhabitants and see what a small change makes possible.",
+  "nav": "The island",
+  "eyebrow": "A MINIATURE ECOSYSTEM LAB",
+  "cta": "Explore your world",
+  "meta": "A fictional ecosystem sandbox",
+  "imageLabel": "Biome / The little somewhere",
+  "heroAlt": "A luminous miniature island ecosystem on a dark background",
+  "sectionLabel": "THE PEOPLE IN THE RECORD",
+  "sectionTitle": "Small rules. Living patterns.",
+  "emptyTitle": "A world begins here.",
+  "emptyText": "Create a small island and introduce its first inhabitants.",
+  "newTitle": "Make a little somewhere.",
+  "footerEyebrow": "PRESERVED RESEARCH",
+  "footerTitle": "Curiosity grows here.",
+  "footerText": "An educational toy model, not a prediction of real ecosystems.",
+  "footerNote": "Built with MK Framework and MkFrame.",
+  "direction": "Dark botanical terrarium, luminous mint, lilac instruments, tactile habitat tiles and fictional macro wildlife",
+  "tagline": "People, and the evidence between them."
+}

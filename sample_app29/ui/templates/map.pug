@@ -1,0 +1,13 @@
+.garden-map(style='--columns:' + (frozen && view !== 'garden' ? frozen.garden.width : d.garden.width) class=(frozen && view !== 'garden' ? frozen.garden.width : d.garden.width) > 6 ? 'dense' : '' role='group' aria-label='Garden cell map')
+  each patch in cells
+    - const owner = assignmentAt(patch.id)
+    - const grower = owner ? household(owner.household_id) : null
+    button.garden-cell(type='button' data-click='cell' data-id=patch.id data-key=patch.id class=[patch.kind, grower ? grower.color : 'empty', cell && cell.id === patch.id ? 'selected' : ''].join(' ') aria-label='Cell ' + (patch.x + 1) + ', ' + (patch.y + 1) + ': ' + (patch.kind === 'path' ? 'shared path' : grower ? grower.name : 'available bed') aria-pressed=cell && cell.id === patch.id ? 'true' : 'false')
+      span.cell-coordinate= String.fromCharCode(65 + patch.x) + (patch.y + 1)
+      if patch.kind === 'path'
+        span.path-mark · · ·
+      else if grower
+        span.cell-symbol= grower.color === 'sage' ? '✳' : grower.color === 'clay' ? '✿' : grower.color === 'lilac' ? '✧' : '❋'
+        span.cell-name= number(owner.household_id)
+      else
+        span.cell-symbol.available +

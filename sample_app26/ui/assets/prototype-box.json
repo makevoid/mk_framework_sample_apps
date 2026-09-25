@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b73c-6129-7840-913c-b4ffdef4c7db",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Premium editorial still life for a tabletop game prototyping studio. An open unbranded deep plum cardboard game box with precise ivory dividers, four small stacks of blank lilac and cream cards, translucent honey-colored counters and smooth wooden pieces. Shot at a graceful three-quarter angle on a pale lavender seamless surface, soft museum studio lighting, tactile paper and subtle shadows. Sophisticated 2030 product photograph. No text, labels, logos, readable marks or watermarks.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T01:16:22Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 190618,
+  "completedAt": "2026-09-19T01:17:07Z"
+}

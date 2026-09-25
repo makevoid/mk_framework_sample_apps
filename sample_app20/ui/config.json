@@ -1,0 +1,34 @@
+{
+  "number": 20,
+  "name": "Fieldwork",
+  "mode": "plant",
+  "resource": "plants",
+  "singular": "plant",
+  "paper": "#f3efe3",
+  "accent": "#526b3b",
+  "intro": "A little care. A lot of life.",
+  "headline": "A little care. A lot of life.",
+  "direction": "Botanical specimen notebook, parchment and moss green, terracotta, olive canvas, natural sunlight.",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Name",
+      "type": "text"
+    }
+  ],
+  "nav": "My groups",
+  "eyebrow": "FOR THE THINGS WE DO TOGETHER",
+  "cta": "Explore →",
+  "meta": "Local accounts · Private workspaces",
+  "imageLabel": "Fairshare",
+  "heroAlt": "Botanical specimen notebook, parchment and moss green, terracotta, olive canvas, natural sunlight.",
+  "sectionLabel": "YOUR SHARED CHAPTERS",
+  "sectionTitle": "A little collection of together.",
+  "emptyTitle": "A fresh page.",
+  "emptyText": "Create an entry to get started.",
+  "newTitle": "Start a group",
+  "footerEyebrow": "GOOD COMPANY IS THE POINT",
+  "footerTitle": "Share the moment.",
+  "footerText": "Private expense groups, exact splits, receipts, balances and reimbursements.",
+  "footerNote": "Built with MK Framework and MkFrame."
+}

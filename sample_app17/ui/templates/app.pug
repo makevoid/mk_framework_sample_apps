@@ -1,0 +1,380 @@
+a.skip(href='#main' data-click='skip') Skip to content
+header.masthead
+  a.wordmark(href='#/' aria-label='Fairshare home') fairshare
+    span ✳
+  nav(aria-label='Main navigation')
+    a(href='#/' class=view==='home'?'active':'') My groups
+    a(href='#/edit/new') Start a group
+  .account
+    if user
+      span.avatar= initials(user.name)
+      span.account-name= user.name
+      button.link(data-click='logout' disabled=busy) Sign out
+    else
+      a(href='#/login') Sign in →
+main#main(tabindex='-1' aria-busy=loading?'true':'false')
+  if error
+    .alert(role='alert')
+      strong Let’s take another look.
+      p= error
+      button.secondary(data-click='retry') Reload page
+  if notice
+    .notice(role='status')= notice
+  if loading
+    .loading Opening your notebook…
+  if pendingDelete
+    .confirmation(role='alertdialog' aria-label='Confirm removal')
+      div
+        h3 Remove this entry?
+        p The group’s balances will be recalculated. This cannot be undone.
+      button(data-click='confirmDelete' disabled=busy) Yes, remove it
+      button.secondary(data-click='closeDelete') Keep it
+  if view==='home'
+    section.home-intro
+      .intro-copy
+        p.eyebrow FOR THE THINGS WE DO TOGETHER
+        h1 More memories.
+          br
+          em Less keeping score.
+        p.lead The weekend away. The place you share. The dinner that turned into a story. Keep the expenses simple, and the good part going.
+        button(data-click='explore') Start something together
+          span →
+        p.micro A shared ledger. A lighter feeling.
+      .intro-art
+        img(src=art.hero alt='Watercolour Mediterranean bay with a little villa, cypress trees and sailboat' width='1536' height='1024' fetchpriority='high')
+        span.art-note Somewhere we went, together.
+    .principles
+      span
+        b 01
+        |  Write it down
+      span
+        b 02
+        |  Split it fairly
+      span
+        b 03
+        |  Get back to living
+    section.groups-section
+      .section-title
+        div
+          p.eyebrow YOUR SHARED CHAPTERS
+          h2= user?'A little collection of together.':'Every good story starts somewhere.'
+        if user
+          a.text-link(href='#/edit/new') + New group
+      if user
+        .group-grid
+          each item in groups
+            a.group-card(href='#/groups/'+item.id data-key=item.id)
+              .group-art
+                img(src=image(item.image_url) alt='' width='1536' height='1024' loading='lazy')
+                span.currency-tag= item.currency
+              .group-copy
+                .group-meta
+                  span= item.people+' people'
+                  span PRIVATE LEDGER
+                h3= item.name
+                p= item.description
+                .group-total
+                  div
+                    span SHARED SO FAR
+                    strong= money(item.total_cents,item.currency)
+                  span.arrow →
+        if !loading && !groups.length
+          .empty
+            h3 A fresh page for your next adventure.
+            p Create a group and add the people sharing the journey.
+            a.button(href='#/edit/new') Start your first group →
+        .pagination
+          if offset>0
+            button.secondary(data-click='page' data-delta='-12') ← Previous
+          if offset+groups.length<total
+            button.secondary(data-click='page' data-delta='12') More groups →
+      else
+        .welcome-note
+          img(src=art.coast alt='' width='1536' height='1024' loading='lazy')
+          div
+            h3 One trip. Four friends.
+              br
+              | A hundred little memories.
+            p Keep your group’s expenses, receipts, and reimbursements in one private notebook. Every share adds up to the last cent.
+            a.text-link(href='#/login') Open your notebook →
+  if view==='login'
+    section.login-layout
+      .login-story
+        img(src=art.city alt='' width='1536' height='1024')
+        h1 Good company.
+          br
+          em Clear accounts.
+        p A private place for the things you share.
+      form.login-form(data-submit='login' data-key=registering?'register':'login')
+        p.eyebrow YOUR NOTEBOOK IS WAITING
+        h2= registering?'Make yourself at home.':'Welcome back.'
+        p= registering?'Create your account and start a shared chapter.':'Sign in to pick up where you left off.'
+        if registering
+          label Your name
+            input(name='name' required maxlength='100' autocomplete='name')
+        label Email
+          input(type='email' name='email' required autocomplete='email')
+        label Password
+          input(type='password' name='password' required minlength=registering?'10':undefined maxlength='128' autocomplete=registering?'new-password':'current-password')
+        button(type='submit' disabled=busy)= registering?'Create account →':'Open my notebook →'
+        button.link(type='button' data-click='toggleRegister')= registering?'Already have an account? Sign in':'New here? Create an account'
+        details.demo
+          summary Take a look around
+          p traveler@fairshare.test
+          p travel175889
+  if view==='editor'
+    section.narrow.page-head
+      a.back(href=group?'#/groups/'+group.id:'#/') ← Back to the notebook
+      p.eyebrow A SHARED CHAPTER
+      h1= draft.id?'The details.':'What are we sharing?'
+      p.lead Every group has one currency and its own private ledger.
+      form.group-form(data-submit='saveGroup' data-key='group-'+version)
+        label Group name
+          input(name='name' value=draft.name required minlength='2' maxlength='100' placeholder='A week by the sea')
+        label A little description
+          textarea(name='description' rows='3' maxlength='2000')= draft.description
+        .field-pair
+          label Currency
+            select(name='currency')
+              each currency in catalog.currencies
+                option(value=currency selected=draft.currency===currency data-key=currency)= currency
+          label Illustration
+            select(name='image_url')
+              each key in ['coast','alpine','city']
+                option(value=key selected=draft.image_url===key data-key=key)= label(key)
+        if !draft.id
+          label Who’s coming? (one name per line)
+            textarea(name='participants' rows='4' required)= draft.participants
+          p.micro Add 2–30 people. These are names in your private ledger; no invitations are sent.
+        button(type='submit' disabled=busy)= draft.id?'Save the details →':'Start this chapter →'
+  if view==='detail' && group
+    section.group-header
+      .group-heading
+        a.back(href='#/') ← All your chapters
+        p.eyebrow= group.currency+' · '+participants.length+' PEOPLE · PRIVATE LEDGER'
+        h1= group.name
+        p.lead= group.description
+        a.text-link(href='#/edit/'+group.id) Edit group details
+      img(src=image(group.image_url) alt='' width='1536' height='1024')
+    .group-navigation
+      nav(aria-label='Group pages')
+        button(data-click='tab' data-tab='ledger' class=tab==='ledger'?'active':'') The ledger
+        button(data-click='tab' data-tab='balances' class=tab==='balances'?'active':'') Who owes what
+        button(data-click='tab' data-tab='people' class=tab==='people'?'active':'') The people
+      button(data-click='newExpense') + Add an expense
+    if expenseDraft
+      section.form-section
+        form.expense-form(data-submit='saveExpense' data-key='expense-'+version)
+          .section-title
+            h2= expenseDraft.id?'A small correction.':'Write it in the notebook.'
+            button.link(type='button' data-click='closeExpense') Close ×
+          .field-pair
+            label What was it for?
+              input(name='description' value=expenseDraft.description required minlength='2' maxlength='200' placeholder='A very long lunch')
+            label= 'Amount ('+group.currency+')'
+              input(name='amount' value=expenseDraft.amount required inputmode='decimal' pattern='[0-9]+([.][0-9]{1,2})?' placeholder='0.00')
+          .field-three
+            label Paid by
+              select(name='payer_id')
+                each p in participants
+                  option(value=p.id selected=expenseDraft.payer_id===p.id data-key=p.id)= p.name
+            label Date
+              input(type='date' name='date' value=expenseDraft.date required)
+            label Category
+              select(name='category')
+                each category in catalog.categories
+                  option(value=category selected=expenseDraft.category===category data-key=category)= label(category)
+          label How should we split it?
+            select(name='split_mode' data-change='splitMode')
+              option(value='equal' selected=expenseDraft.split_mode==='equal') Equally between selected people
+              option(value='custom' selected=expenseDraft.split_mode==='custom') Custom amounts
+          .share-grid
+            each p in participants
+              .share-row(data-person=p.id data-key=p.id)
+                label.check-label
+                  input(type='checkbox' data-field='selected' checked=Boolean(selected(p)))
+                  span= p.name
+                label.share-amount(class=expenseDraft.split_mode==='equal'?'muted-field':'')
+                  span= group.currency
+                  input(data-field='amount' value=selected(p)?selected(p).amount:'' disabled=expenseDraft.split_mode==='equal' inputmode='decimal' aria-label=p.name+' custom share' placeholder='0.00')
+          p.micro= expenseDraft.split_mode==='equal'?'Any spare cents go to selected people in the order they were added to the group.':'Custom amounts must add up exactly to the expense total. Uncheck people who are not sharing this expense.'
+          label Receipt image (optional, up to 5 MB)
+            input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' disabled=busy)
+          input(type='hidden' name='receipt_url' value=expenseDraft.receipt_url)
+          if expenseDraft.receipt_url
+            .receipt-preview
+              a(href=image(expenseDraft.receipt_url) target='_blank' rel='noopener')
+                img(src=image(expenseDraft.receipt_url) alt='Uploaded receipt' width='160' height='120')
+              button.link(type='button' data-click='removeReceipt') Remove receipt
+          button(type='submit' disabled=busy) Save expense →
+    if paymentDraft
+      section.form-section
+        form.payment-form(data-submit='savePayment' data-key='payment-'+version)
+          .section-title
+            h2 A little settling up.
+            button.link(type='button' data-click='closePayment') Close ×
+          p.micro Record a reimbursement that has already happened. Fairshare does not move money.
+          .field-pair
+            label Who paid back?
+              select(name='from_id')
+                each p in participants
+                  option(value=p.id selected=paymentDraft.from_id===p.id data-key=p.id)= p.name
+            label Who received it?
+              select(name='to_id')
+                each p in participants
+                  option(value=p.id selected=paymentDraft.to_id===p.id data-key=p.id)= p.name
+          .field-pair
+            label= 'Amount ('+group.currency+')'
+              input(name='amount' value=paymentDraft.amount required inputmode='decimal' pattern='[0-9]+([.][0-9]{1,2})?')
+            label Date
+              input(name='date' type='date' value=paymentDraft.date required)
+          label Note (optional)
+            input(name='note' value=paymentDraft.note maxlength='200')
+          button(type='submit' disabled=busy) Record reimbursement →
+    if tab==='ledger'
+      section.ledger-layout
+        .ledger-main
+          .section-title
+            h2 The little things add up.
+            span.micro= expenses.length+' entries'
+          .ledger-table
+            .ledger-labels
+              span THE MEMORY
+              span PAID BY
+              span AMOUNT
+              span
+            each item in expenses
+              article.expense-row(data-key=item.id)
+                .expense-description
+                  span.category-icon(style='color:'+color(item.category) aria-hidden='true')= {food:'◒',stay:'⌂',transport:'↗',activities:'✳',supplies:'◇',other:'○'}[item.category]
+                  div
+                    h3= item.description
+                    p= date(item.date)+' · '+label(item.category)+' · '+item.shares.length+' shares'
+                    if item.receipt_url
+                      a.receipt-link(href=image(item.receipt_url) target='_blank' rel='noopener') View receipt ↗
+                    details.share-details
+                      summary View split
+                      each share in item.shares
+                        p(data-key=share.id)= person(share.participant_id)+' · '+money(share.amount_cents)
+                .payer
+                  span.avatar= initials(person(item.payer_id))
+                  span= person(item.payer_id)
+                strong.amount= money(item.amount_cents)
+                .row-actions
+                  button.link(data-click='editExpense' data-id=item.id aria-label='Edit '+item.description) Edit
+                  button.link(data-click='askDelete' data-type='expenses' data-id=item.id aria-label='Remove '+item.description) Remove
+          if !expenses.length
+            .empty
+              h3 The page is yours.
+              p Add your first expense. We’ll keep the numbers in order.
+              button(data-click='newExpense') + Add an expense
+        aside.ledger-aside
+          .total-box
+            p.eyebrow SHARED SO FAR
+            strong= money(total_cents)
+            p= participants.length+' people, one good story.'
+            .people-stack
+              each p in participants
+                span.avatar(data-key=p.id title=p.name)= initials(p.name)
+          .category-summary
+            h3 Where it went
+            each category in categories
+              if category.amount_cents>0
+                .category-row(data-key=category.id)
+                  .category-heading
+                    span= label(category.name)
+                    strong= money(category.amount_cents)
+                  .bar-track
+                    span(style='width:'+Math.round(category.amount_cents/Math.max(1,total_cents)*100)+'%;background:'+color(category.name))
+            if !total_cents
+              p.micro Your spending picture appears as you add expenses.
+          .aside-note
+            span ✳
+            p A fair split leaves more room for the good stuff.
+    if tab==='balances'
+      section.balance-layout
+        .balances
+          .section-title
+            div
+              p.eyebrow EVERY CENT HAS A PLACE
+              h2 All square, or almost.
+          p.micro Positive means money to receive. Negative means money to pay back. Recorded reimbursements are included.
+          each p in balances
+            article.balance-row(data-key=p.id)
+              .balance-person
+                span.avatar= initials(p.name)
+                h3= p.name
+                strong(class=p.balance_cents>=0?'positive':'negative')= money(p.balance_cents)
+              .balance-meter
+                span(style='width:'+Math.round(Math.abs(p.balance_cents)/maxBalance*100)+'%;background:'+(p.balance_cents>=0?'#7c907a':'#ae7065'))
+              .balance-breakdown
+                span= 'Paid '+money(p.paid_cents)
+                span= 'Share '+money(p.share_cents)
+                span= 'Sent '+money(p.sent_cents)
+                span= 'Received '+money(p.received_cents)
+        aside.settle-panel
+          p.eyebrow A SIMPLE WAY TO SETTLE
+          h2 Pass it on.
+          p.micro These suggestions settle the current balances. Record only reimbursements that have happened.
+          each item in suggestions
+            article.suggestion(data-key=item.id)
+              p
+                strong= person(item.from_id)
+                span  →
+                strong= person(item.to_id)
+              h3= money(item.amount_cents)
+              button.secondary(data-click='newPayment' data-from=item.from_id data-to=item.to_id data-amount=item.amount_cents) Record reimbursement
+          if !suggestions.length
+            .settled
+              span ✳
+              h3 All square.
+              p One less thing to think about.
+          button.link(data-click='newPayment') Record a different reimbursement
+      section.reimbursement-section
+        h2 Already passed along.
+        each payment in reimbursements
+          article.payment-row(data-key=payment.id)
+            div
+              h3= person(payment.from_id)+' → '+person(payment.to_id)
+              p= date(payment.date)+(payment.note?' · '+payment.note:'')
+            strong= money(payment.amount_cents)
+            button.link(data-click='askDelete' data-type='reimbursements' data-id=payment.id) Remove record
+        if !reimbursements.length
+          p.micro No reimbursements recorded yet.
+    if tab==='people'
+      section.people-layout
+        .people-list
+          h2 The good company.
+          p.micro Participant names belong to this ledger. Only your account can access the group.
+          each p in participants
+            article.person-row(data-key=p.id)
+              span.avatar= initials(p.name)
+              h3= p.name
+              button.link(data-click='askDelete' data-type='participants' data-id=p.id) Remove
+          form.person-form(data-submit='addPerson')
+            label Add someone
+              input(name='name' required maxlength='60' placeholder='Their name')
+            button(type='submit' disabled=busy) + Add person
+        .people-note
+          img(src=art.footer alt='' width='1536' height='1024')
+          h3 More people, more stories.
+          p Adding someone affects future expenses only. Edit a past expense to change who shares it.
+          p.micro People with transaction history stay in the notebook. A group needs at least two people.
+          button.link(data-click='askDelete' data-type='groups' data-id=group.id) Delete this group
+          p.micro Remove all expenses and reimbursements first.
+  if view==='missing'
+    .empty
+      h1 A page went wandering.
+      a(href='#/') Back to your notebook →
+footer
+  .footer-note
+    img(src=art.footer alt='' width='1536' height='1024' loading='lazy')
+    div
+      p.eyebrow GOOD COMPANY IS THE POINT
+      h2 Share the moment.
+        br
+        em We’ll help with the rest.
+  .footer-bottom
+    a.wordmark(href='#/') fairshare ✳
+    span A LITTLE CLARITY FOR LIFE TOGETHER.
+    a(href='/samples.html') The sample collection ↗

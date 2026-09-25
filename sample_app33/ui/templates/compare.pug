@@ -1,0 +1,52 @@
+.page-heading
+  div
+    p.eyebrow 05 / FOLLOW THE DIFFERENCE
+    h1 Same sun.<br><em>A different day.</em>
+    p Compare saved outcomes. Supply profiles and resolved hours must match for a like-for-like horizon; equipment and demand may differ.
+if !d.run
+  .empty.comparison-empty
+    img(src=art.tomorrow alt='Two miniature neighborhoods representing two possible days' width='1536' height='1024')
+    h2 Pick a saved day to begin.
+    p Open a saved run, then choose another from the same neighborhood.
+    a.button(href='#/runs') Explore saved days →
+else
+  .compare-toolbar
+    div
+      span.eyebrow THIS DAY
+      strong= d.run.title
+    span.vs ↔
+    div
+      label(for='compare-select') ALONGSIDE
+      select#compare-select(data-controlled value=d.comparison ? d.comparison.other.id : 0 data-change='compare')
+        option(value='0') Choose a saved day
+        each run in d.runs.filter(r => r.id !== d.run.id)
+          option(value=run.id selected=d.comparison && d.comparison.other.id === run.id)= run.title
+  if d.comparison
+    .comparison-verdict(class=d.comparison.same_inputs ? 'matched' : 'mismatch')
+      strong= d.comparison.same_inputs ? 'Same supply. Same horizon.' : 'These days have different inputs or horizons.'
+      p= 'Supply profiles: ' + (d.comparison.same_supply ? 'match' : 'different') + ' · Resolved hours: ' + (d.comparison.same_horizon ? 'match' : 'different or empty') + '. This check does not imply identical storage, demand or dispatch.'
+    .comparison-cards
+      each item in [{id:'first',title:d.run.title,data:d.comparison.first,image:art.noon},{id:'second',title:d.comparison.other.title,data:d.comparison.second,image:art.evening}]
+        article.result-card(data-key=item.id)
+          img(src=item.image alt='' width='1536' height='1024')
+          .result-copy
+            p.eyebrow= item.data.intervals + ' HOURS RESOLVED'
+            h2= item.title
+            .result-number
+              strong= fmt(item.data.task_unmet)
+              span task energy missed<br>at deadline
+            dl
+              each row in comparisonRows
+                div(data-key=row.id)
+                  dt= row.name
+                  dd= fmt(item.data[row.id])
+    .difference-note
+      strong= fmt(d.comparison.second.task_unmet - d.comparison.first.task_unmet)
+      div
+        h3 Difference in missed task energy
+        p Alongside day minus this day. Positive means this day missed less; negative means it missed more. Fixed-demand shortfall remains separate.
+  else
+    .empty
+      img(src=art.tomorrow alt='' width='1536' height='1024')
+      h2 Two days tell a better story.
+      p Branch a saved day to try a change, resolve it, then compare the two here.

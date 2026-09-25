@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0934c-1947-7fe2-8c7c-8e5d3ac20ddd",
+  "input": {
+    "prompt": "Close editorial botanical photograph of a lush Monstera deliciosa in a handmade terracotta pot, parchment plaster background, warm directional sun, tactile soil, studio plant portrait. Botanical specimen notebook, parchment and moss green, terracotta, olive canvas, natural sunlight. No text, letters, words, logos, UI, or watermark. Intended as custom website illustration or icon asset.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:47:13Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 320374,
+  "completedAt": "2026-09-12T01:47:47Z"
+}

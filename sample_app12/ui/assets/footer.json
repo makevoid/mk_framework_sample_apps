@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0917c-8347-7360-9485-7585bc19ad7f",
+  "input": {
+    "prompt": "Wide editorial photograph of a calm electronics repair workbench with a dismantled laptop, orderly screws and tools at right, warm sunlight on cream work surface, forest green accents, no people, no text, no logo, no watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:20:51Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 209092,
+  "completedAt": "2026-09-11T17:21:25Z"
+}

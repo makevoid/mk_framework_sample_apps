@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b6f0-8301-79d0-acc1-1b139dc3bd96",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Asset type: fictional archaeological field notebook photographic plate for Digsite. Museum-quality editorial photography, tactile material detail, sophisticated 2030 scientific publication art direction. Warm ochre earth and charcoal shadows with restrained mineral green. No words, text, logos, watermarks or interface elements. Single small fictional bent bronze pin with deep emerald and turquoise corrosion on charcoal archival paper, elegantly diagonal macro composition, delicate shadow and astonishing metal detail. Museum specimen photography, no text or scale, no jewelry decoration.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-18T23:53:30Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 227210,
+  "completedAt": "2026-09-18T23:54:19Z"
+}

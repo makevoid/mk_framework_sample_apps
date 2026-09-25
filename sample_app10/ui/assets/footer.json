@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0914d-b1d4-7140-aedf-77cc8f2b4d93",
+  "input": {
+    "prompt": "Minimal editorial photograph of burnt orange cables winding around brushed metal architectural blocks and cream paper, warm ivory workspace, long afternoon shadows, refined developer journal visual identity, generous negative space, no text no watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T16:29:43Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 138650,
+  "completedAt": "2026-09-11T16:30:17Z"
+}

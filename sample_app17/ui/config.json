@@ -1,0 +1,44 @@
+{
+  "number": 17,
+  "name": "Fairshare",
+  "mode": "expenses",
+  "resource": "groups",
+  "singular": "group",
+  "paper": "#f6f0e6",
+  "accent": "#722f40",
+  "intro": "Private expense groups, exact splits, receipts, balances and reimbursements.",
+  "headline": "More memories. Less keeping score.",
+  "direction": "Ivory ledger paper, burgundy serif typography and watercolor travel illustrations.",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Name",
+      "type": "text"
+    },
+    {
+      "name": "description",
+      "label": "Description",
+      "type": "textarea"
+    },
+    {
+      "name": "currency",
+      "label": "Currency",
+      "type": "text"
+    }
+  ],
+  "nav": "My groups",
+  "eyebrow": "FOR THE THINGS WE DO TOGETHER",
+  "cta": "Explore \u2192",
+  "meta": "Local accounts \u00b7 Private workspaces",
+  "imageLabel": "Fairshare",
+  "heroAlt": "Watercolor Mediterranean bay",
+  "sectionLabel": "YOUR SHARED CHAPTERS",
+  "sectionTitle": "A little collection of together.",
+  "emptyTitle": "A fresh page.",
+  "emptyText": "Create an entry to get started.",
+  "newTitle": "Start a group",
+  "footerEyebrow": "GOOD COMPANY IS THE POINT",
+  "footerTitle": "Share the moment.",
+  "footerText": "Private expense groups, exact splits, receipts, balances and reimbursements.",
+  "footerNote": "Built with MK Framework and MkFrame."
+}

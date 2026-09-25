@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b834-9fcf-7312-8d0f-4628ec060395",
+  "input": {
+    "prompt": "Use case: stylized-3d. Beautiful editorial artwork for GRIDLIGHT, a playful premium neighborhood energy design studio. Sculptural miniature architecture in matte terracotta orange, butter yellow, lavender and warm white, deep violet soft shadows, finely textured ceramic and painted wood, sophisticated physical model photographed with studio lighting, remarkable craft, elegant negative space. No text, numbers, typography, logos, watermark, UI or borders. Two slender lavender wind turbines on a tiny terracotta hill with small rounded yellow shrubs, carefully modeled elegant three-bladed rotors. Isolated miniature centered on pale lavender background.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T05:47:31Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 83790,
+  "completedAt": "2026-09-19T05:48:16Z"
+}

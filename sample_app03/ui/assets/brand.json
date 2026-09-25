@@ -1,0 +1,18 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f04-2a1a-75a0-9d92-3e6fd5312435",
+  "input": {
+    "prompt": "A single elegant sculptural brand emblem inspired by cobalt blue geometric glass forms, sculptural folded blank paper, brushed aluminum and pale ice-blue studio backdrop. One simple abstract symbolic form centered large on plain #f2f5f9 background. Use the palette #435c83. Premium tactile 3D art with refined shadows. No words, letters or watermark. Designed to remain legible as a 44px circular brand mark.",
+    "image_size": "square_hd",
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:50:09Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 91410,
+  "completedAt": "2026-09-11T05:50:47Z"
+}

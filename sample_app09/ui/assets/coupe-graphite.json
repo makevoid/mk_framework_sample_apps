@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f06-0129-70d2-be4d-b2e44eef2e5e",
+  "input": {
+    "prompt": "One fictional graphite metallic fully electric two-seat sports coupe inspired by modern Acura NSX proportions, original thin LED lighting, black wheels, no manufacturer badge. Full car visible, three-quarter front view near minimalist alpine concrete showroom in gentle overcast light. Premium photoreal editorial automotive inventory photograph. Beautifully art directed, realistic material detail. No text, license plate lettering, logos or watermarks.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:52:10Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 198978,
+  "completedAt": "2026-09-11T05:52:41Z"
+}

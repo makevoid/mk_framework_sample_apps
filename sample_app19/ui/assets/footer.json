@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0934a-c4af-7ca1-817b-240f944dac6c",
+  "input": {
+    "prompt": "Delicate silver-blue antique constellation engraving on midnight blue paper, curving celestial coordinates and tiny stars, abstract imagined star map, no letters or numerals. Midnight blue, silver blue, antique celestial maps, cinematic astronomy observatory. No text, letters, words, logos, UI, or watermark. Intended as custom website background artwork.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:45:45Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 501394,
+  "completedAt": "2026-09-12T01:46:23Z"
+}

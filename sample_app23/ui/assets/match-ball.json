@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a099dc-c5de-7cc2-a153-b4989deb6eff",
+  "input": {
+    "prompt": "Premium editorial macro sports photograph of a beautifully worn plain white and black football resting on lush emerald grass near a white chalk touchline, droplets of evening dew, dramatic floodlights softly blurred in midnight navy background. Tight tactile composition for a sports app detail panel. Real leather texture, nostalgic community football atmosphere. No lettering, no brands, no watermarks.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-13T08:22:57Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 231966,
+  "completedAt": "2026-09-13T08:23:32Z"
+}

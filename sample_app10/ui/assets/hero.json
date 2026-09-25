@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0914c-528f-7da3-947d-9a733b0c78b8",
+  "input": {
+    "prompt": "Editorial still life for a developer journal called Buildlog: an abstract modular computer terminal sculpture built from brushed aluminium, frosted orange acrylic and cobalt blue glass, blank cream paper and an orange mechanical keyboard on a warm ivory desk. Sculptural modernist studio, beautiful directional sunlight, tactile objects, warm film photography, restrained orange blue palette, no letters, no text, no watermark. Wide composition.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T16:28:13Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 161970,
+  "completedAt": "2026-09-11T16:29:01Z"
+}

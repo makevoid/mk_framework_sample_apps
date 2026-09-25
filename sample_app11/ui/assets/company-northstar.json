@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0915a-818b-7913-8f38-2c7d996deb67",
+  "input": {
+    "prompt": "Fictional technology company logo emblem: a single cobalt blue sculptural four pointed star, bold silhouette, centered on pale blue background, premium minimal geometric design, subtle shadow, no words no lettering no watermark.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T16:43:42Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 38424,
+  "completedAt": "2026-09-11T16:44:20Z"
+}

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f02-a30f-7783-82bc-48ba68b0dfc5",
+  "input": {
+    "prompt": "An intimate atmospheric close-up editorial photograph, a different angle of terracotta clay planters with tiny botanical shoots, blank cream planning cards, peach paper, warm shadows. Beautiful tactile materials, soft long shadows, poetic serene framing, premium design magazine photography, palette #986344 and #fbf5ef. Wide composition for a website footer feature, no words, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:48:29Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 154658,
+  "completedAt": "2026-09-11T05:49:03Z"
+}

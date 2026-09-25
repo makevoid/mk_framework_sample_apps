@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0934d-35d1-7c71-b638-61b9f69051a3",
+  "input": {
+    "prompt": "Sculptural burgundy rubber plant in a matte sand ceramic pot against olive green plaster, sophisticated botanical editorial photograph. Botanical specimen notebook, parchment and moss green, terracotta, olive canvas, natural sunlight. No text, letters, words, logos, UI, or watermark. Intended as custom website illustration or icon asset.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:48:25Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 299758,
+  "completedAt": "2026-09-12T01:49:00Z"
+}

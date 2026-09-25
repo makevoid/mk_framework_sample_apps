@@ -1,0 +1,18 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f06-5872-74c1-a583-eaa17a8a6557",
+  "input": {
+    "prompt": "A single elegant sculptural brand emblem inspired by three honey amber acrylic blocks like steps, flowing burnt orange ribbon, blank task cards and warm travertine stone. One simple abstract symbolic form centered large on plain #f8f3ea background. Use the palette #a0683e. Premium tactile 3D art with refined shadows. No words, letters or watermark. Designed to remain legible as a 44px circular brand mark.",
+    "image_size": "square_hd",
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:52:32Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 119360,
+  "completedAt": "2026-09-11T05:53:06Z"
+}

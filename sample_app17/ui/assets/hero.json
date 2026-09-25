@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09208-2446-7321-a94d-d0d75b4eba4d",
+  "input": {
+    "prompt": "A delicate editorial travel illustration drawn in burgundy ink and translucent watercolor on warm ivory paper: a quiet Mediterranean bay with striped beach umbrellas, a small terracotta villa, sailboat, cypress trees and a winding footpath. Hand-drawn airy linework, muted dusty blue sea, tiny rust red details, abundant blank ivory margins. Refined vintage travel journal, sophisticated not cute, landscape composition. No text, numbers, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T19:53:22Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 474266,
+  "completedAt": "2026-09-11T19:54:14Z"
+}

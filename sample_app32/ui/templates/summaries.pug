@@ -1,0 +1,126 @@
+.page-heading
+  div
+    span.eyebrow THE SEASON RECORDS
+    h1 A season of looking.<br><em>A record that stays.</em>
+  .heading-actions
+    p.heading-description Preserve the visits behind the numbers. Compare what was recorded alongside the effort it took to find it.
+    button(type='button' data-click='edit' data-kind='summarize' disabled=!d.protocols.length) + Preserve summary
+if snapshot
+  .summary-controls
+    label
+      span.eyebrow SAVED FIELD SUMMARY
+      select#snapshot-select(data-controlled value=snapshot.id data-change='snapshot')
+        each s in d.snapshots
+          option(value=s.id selected=s.id===snapshot.id)= s.title
+    label
+      span.eyebrow COMPARE / SAME EXACT PROTOCOL
+      select#compare-select(data-controlled value=d.comparison ? d.comparison.second.id : 0 data-change='compare')
+        option(value='0') No comparison
+        each s in compareOptions
+          option(value=s.id selected=s.id===(d.comparison && d.comparison.second.id))= s.title
+    span.pill Preserved · Immutable
+  .summary-banner
+    img(src=art.dawn alt='' width='1536' height='1024')
+    .summary-banner-copy
+      span.eyebrow= saved.season + ' / ' + saved.year + ' / ' + saved.protocol.name
+      h2= snapshot.title
+      p Every source, candidate, review and effort record below is preserved as it was when this summary was made.
+    .summary-seal
+      span FIELD RECORD
+      strong= String(snapshot.id).padStart(3,'0')
+      span PRESERVED
+  .comparison-layout(class=d.comparison ? 'comparing' : '')
+    each item, index in d.comparison ? [{record:snapshot,data:saved},{record:d.comparison.second,data:d.comparison.second_data}] : [{record:snapshot,data:saved}]
+      section.summary-report(data-key=item.record.id data-summary-id=item.record.id)
+        .report-heading
+          span.eyebrow= index===0 ? 'SELECTED SUMMARY' : 'COMPARISON SUMMARY'
+          h2= item.record.title
+          p= item.data.year + ' / ' + item.data.season + ' / ' + item.data.protocol.name
+        .effort-stats.summary-effort
+          div
+            strong(data-metric='visits')= item.data.summary.visits
+            span SURVEY VISITS
+          div
+            strong(data-metric='active')= format(item.data.summary.active_minutes)
+            span ACTIVE MINUTES
+          div
+            strong(data-metric='observer')= format(item.data.summary.observer_minutes)
+            span OBSERVER-MINUTES
+          div
+            strong= item.data.summary.sites.length
+            span SITES COVERED
+        .summary-method
+          strong Effort before inference.
+          p These are recorded encounters under the same protocol. Different durations, visits and coverage remain visible; counts are not population estimates.
+        .report-counts
+          div
+            span SOURCE REPORTS
+            strong= item.data.summary.source_records
+          div
+            span LINKED DUPLICATES EXCLUDED
+            strong(data-metric='duplicates')= item.data.summary.duplicate_reports_excluded
+          div
+            span UNKNOWN-COUNT RECORDS
+            strong= item.data.summary.totals.unknown_count_records
+          div
+            span KNOWN INDIVIDUALS RECORDED
+            strong(data-metric='individuals')= format(item.data.summary.totals.individuals)
+        .taxon-totals
+          .totals-header
+            span CURRENT IDENTIFICATION AT SAVE
+            span RECORDS
+            span COUNT
+          each row in item.data.summary.taxa
+            .taxon-total(data-key=(row.taxon && row.taxon.id) || 'unresolved' data-taxon=(row.taxon && row.taxon.id) || 'unresolved')
+              div
+                if row.taxon
+                  img(src=art[row.taxon.asset_key] alt='' width='1024' height='1024' loading='lazy')
+                else
+                  span.unknown-symbol ?
+                span
+                  strong= (row.taxon && row.taxon.common_name) || 'Unresolved identification'
+                  small= row.unknown_count_records + ' unknown count · ' + row.zero_count_records + ' explicit zero'
+              span= row.records
+              strong= format(row.individuals)
+          if !item.data.summary.taxa.length
+            p.inline-empty No encounter records. Absence and population are not inferred.
+        .summary-sites
+          span.eyebrow ACTUAL SITE COVERAGE
+          each row in item.data.summary.sites
+            .coverage-row(data-key=row.site.id)
+              strong= row.site.name
+              span= row.visits + ' visits / ' + row.records + ' records'
+              span= format(row.individuals) + ' counted'
+        p.fingerprint= 'Preserved fingerprint / ' + item.record.fingerprint.slice(0,24) + '…'
+  section.preserved-sources
+    .section-heading
+      div
+        span.eyebrow THE VISITS BEHIND THIS SUMMARY
+        h2 A record you can return to.
+      span.small Preserved sources · #{saved.sources.length} survey visits
+    each source in saved.sources
+      details.source-details(data-key=source.visit.id)
+        summary
+          span= source.visit.date
+          strong= source.visit.title
+          span= source.effort.active_minutes + ' active min / ' + source.encounters.length + ' source records'
+        .source-detail-body
+          p= source.visit.notes
+          p.small= source.effort.observer_count + ' observers · ' + source.effort.distance_m + ' meters · ' + source.effort.weather
+          each entry in source.encounters
+            .preserved-entry(data-key=entry.record.id)
+              div
+                strong= entry.record.title
+                span= (entry.identification.taxon && entry.identification.taxon.common_name) || 'Unresolved when saved'
+              span= entry.record.count === null ? 'Count unknown' : entry.record.count + ' observed'
+              span= entry.contributes ? 'Contributes' : 'Duplicate source retained'
+              span= entry.identification.photos.length + ' photos / ' + entry.identification.proposals.length + ' candidates / ' + entry.identification.decisions.length + ' reviews'
+          p.small These are frozen source details. Later field edits do not alter this summary.
+else
+  .empty-summary
+    img(src=art.dawn alt='Generated illustration of dawn over a fictional wetland' width='1536' height='1024')
+    div
+      span.eyebrow NOTHING PRESERVED YET
+      h2 A season becomes<br>a field record.
+      p Record survey effort, review the encounters and preserve a summary. Each saved version keeps the sources that produced it.
+      button(type='button' data-click='edit' data-kind='summarize' disabled=!d.protocols.length) Preserve a summary ↗

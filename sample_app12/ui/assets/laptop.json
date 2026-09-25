@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0917a-4ca8-78f2-bcda-72b4f6cbc187",
+  "input": {
+    "prompt": "Catalog photograph of an unbranded silver 14-inch laptop open at three-quarter angle, calm dark green abstract screen, softly worn aluminum, warm pale gray tabletop and subtle shadows. Photorealistic, no text, logo or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:18:26Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 121238,
+  "completedAt": "2026-09-11T17:19:03Z"
+}

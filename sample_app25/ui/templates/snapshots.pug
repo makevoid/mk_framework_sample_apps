@@ -1,0 +1,41 @@
+section.page-heading
+  div
+    p.eyebrow PRESERVED RESEARCH
+    h1 Leave a record of the question.
+    p A snapshot preserves the people, sources, claims, decisions and identities exactly as they stood.
+  button(type='button' data-click='edit' data-kind='snapshot') Preserve this tree +
+.snapshot-banner
+  img(src=art['archive-table'] alt='Illustrative archival papers' width='1536' height='1024')
+  div
+    span.eyebrow IMMUTABLE CHECKPOINTS
+    h2 Research moves forward.
+      br
+      em Its history stays here.
+.snapshot-list
+  each snapshot in d.snapshots
+    - const original = JSON.parse(snapshot.manifest)
+    article.snapshot(data-key=snapshot.id)
+      span.snapshot-number= count(snapshot.id)
+      div
+        p.eyebrow= date(snapshot.created_at) + ' / PRESERVED'
+        h2= snapshot.title
+        p= snapshot.notes
+        .snapshot-stats
+          span= original.people.length + ' identities'
+          span= original.sources.length + ' sources'
+          span= original.claims.length + ' claims'
+        details
+          summary Inspect the preserved record
+          each record in original.people
+            .snapshot-person(data-key=record.id)
+              img(src=image(record.portrait) alt='' width='1024' height='1024' loading='lazy')
+              div
+                strong= record.display_name + ' / #' + record.id
+                p= record.biography
+                small= 'Born ' + birth(record) + (record.merged_into_id ? ' · joined to #' + record.merged_into_id : '')
+          each claim in original.claims
+            p.snapshot-claim(data-key=claim.id)= '#' + claim.parent_id + ' → #' + claim.child_id + ' / ' + claim.status + ' / ' + claim.argument
+  if !d.snapshots.length
+    .empty
+      h2 No research moments preserved yet.
+      p Save a snapshot before beginning another interpretation.

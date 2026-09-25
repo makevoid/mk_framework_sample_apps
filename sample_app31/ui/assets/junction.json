@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b7da-5b33-7eb2-923e-9c4f8fd2be42",
+  "input": {
+    "prompt": "Premium contemporary 2030 design studio editorial art. Exquisite architectural miniature built from tactile terracotta clay, warm limestone, ivory plaster and tiny sage trees, with vivid clear cobalt and turquoise water. Beautiful physically rendered model photography, crisp sculptural detail, soft warm studio daylight, modern restrained materials, playful sophisticated composition. No text, lettering, numbers, labels, watermark, logo or UI. A small isolated miniature Y-shaped junction of three open limestone water channels, cobalt blue water, little terracotta sluice gate, tiny sage-green plants. Isometric three-quarter view centered on a perfectly plain warm off-white background, generous space, no baseplate.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T04:08:55Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 148020,
+  "completedAt": "2026-09-19T04:09:47Z"
+}

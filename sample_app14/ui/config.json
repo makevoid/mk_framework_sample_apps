@@ -1,0 +1,10 @@
+{
+  "number": 14,
+  "name": "Studio Hours",
+  "mode": "booking",
+  "resource": "resources",
+  "singular": "resource",
+  "paper": "#f4f4ee",
+  "accent": "#213deb",
+  "intro": "Good space. Great things happen."
+}

@@ -1,0 +1,47 @@
+.page-heading
+  div
+    p.eyebrow THE PROTOTYPE PARTS
+    h1 Rules, cards, possibilities.
+    p Develop new revisions. Keep the versions already played.
+  button(type='button' data-click='edit' data-kind='definition') Add a component +
+.library-layout
+  section.rules-library
+    .section-heading
+      h2 The rulebook
+      button.text-button(type='button' data-click='edit' data-kind='rule') New revision +
+    if !d.rules.length
+      p.empty No rules yet. Define the score unit and complete instructions for a first test.
+    each rule in d.rules
+      article.rule-revision(data-key=rule.id)
+        .section-heading
+          span.eyebrow= 'RULES / ' + count(rule.id)
+          span.pill= rule.scoring_label
+        h3= rule.title
+        p= rule.text
+        small= 'Integer scores ' + rule.score_min + '–' + rule.score_max + ' / immutable revision'
+  section.component-library
+    .section-heading
+      h2 The card cabinet
+      span.eyebrow= count(d.definitions.length) + ' COMPONENTS'
+    if !d.definitions.length
+      p.empty Add a component identity, then create its first illustrated proof.
+    each def in d.definitions
+      article.component-entry(data-key=def.id)
+        .section-heading
+          div
+            small.eyebrow= def.kind
+            h3= def.name
+          .inline-actions
+            button.text-button(type='button' data-click='edit' data-kind='definition' data-id=def.id) Rename ↗
+            button.secondary(type='button' data-click='edit' data-kind='revision' data-id=def.id) New proof +
+        .proof-strip
+          each rev in revisionOptions(def.id)
+            .proof(data-key=rev.id)
+              img(src=image(rev.asset_key) alt=rev.title + ', illustrative preview' width='1024' height='1536' loading='lazy')
+              div
+                span.eyebrow= 'PROOF / ' + count(rev.id)
+                h4= rev.title
+                p= rev.text
+        if !revisionOptions(def.id).length
+          p.small This component has no proof yet.
+          button.text-button(type='button' data-click='remove' data-resource='component_definitions' data-id=def.id data-version=def.version) Remove unused component

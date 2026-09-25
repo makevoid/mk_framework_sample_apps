@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0914f-620c-7a70-a3d4-fcec088a38f7",
+  "input": {
+    "prompt": "High end abstract developer project cover art: an architectural modular grid of warm terracotta blocks, frosted cream glass panels and one pale yellow sphere, tactile matte material, soft warm shadows, playful precise geometric composition, no text no letters no logos.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T16:31:33Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 210898,
+  "completedAt": "2026-09-11T16:32:13Z"
+}

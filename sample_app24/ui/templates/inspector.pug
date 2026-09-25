@@ -1,0 +1,32 @@
+aside.field-sheet
+  if current
+    .sheet-top
+      span.eyebrow CONTEXT SHEET
+      span= 'REV / ' + count(current.version)
+    .context-type= current.kind
+    h2= current.name
+    p.observation= current.description
+    .dating-note
+      span.eyebrow DATING / CONFIDENCE
+      p= current.dating
+    .sheet-actions
+      button.text-button(type='button' data-click='edit' data-kind='context' data-id=current.id) Revise observation ↗
+      a.text-button(href='#/context/' + current.id) View history ↗
+    .photo-heading
+      span.eyebrow PHOTOGRAPHIC EVIDENCE
+      button.text-button(type='button' data-click='edit' data-kind='photo') Attach +
+    each photo in photos
+      figure.field-photo(data-key=photo.id)
+        img(src=image(photo.asset_key) alt=photo.caption width='1536' height='1024' loading='lazy')
+        figcaption
+          span= photo.caption
+          small= photo.credit
+    if !photos.length
+      p.muted No photographs attached to this context.
+    .sheet-foot
+      span= 'CTX / ' + count(current.id)
+      span= date(current.created_at)
+  else
+    p.eyebrow CONTEXT SHEET / BLANK
+    h2 An observation starts here.
+    p Record the material, its contacts, and what remains uncertain.

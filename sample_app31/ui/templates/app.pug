@@ -1,0 +1,80 @@
+a.skip(href='#main' data-click='skip') Skip to the water network
+.aqueduct-shell
+  header.topbar
+    a.brand(href='#/')
+      span.brand-mark ≋
+      span aqueduct
+    span.brand-note A LITTLE WORLD<br>IN FLOW.
+    .network-control
+      label.sr-only(for='network-select') Current network
+      select#network-select(data-change='network' data-controlled value=d.network ? d.network.id : '')
+        if !d.networks.length
+          option(value='') Choose a network
+        each network in d.networks
+          option(value=network.id data-key=network.id selected=d.network && d.network.id === network.id)= network.name
+    button.text-button(type='button' data-click='edit' data-kind='network') New world +
+    a.collection-link(href='/samples.html') All samples ↗
+  nav.tabs(aria-label='Aqueduct workspaces')
+    each item in [{id:'network',name:'The network',glyph:'⌁'},{id:'places',name:'Places & needs',glyph:'⌂'},{id:'channels',name:'Channels',glyph:'⇢'},{id:'experiments',name:'Possibilities',glyph:'⑂'},{id:'ledger',name:'Every drop',glyph:'≡'},{id:'compare',name:'Side by side',glyph:'↔'}]
+      a(href=item.id === 'network' ? '#/' : '#/' + item.id data-key=item.id class=view === item.id ? 'active' : '' aria-current=view === item.id ? 'page' : null)
+        span= item.glyph
+        span= item.name
+  main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
+    if loading
+      .loading Loading this little world…
+    else if error && !editor
+      .error-panel(role='alert')
+        h1 A pause in the flow.
+        p= error
+        button(type='button' data-click='retry') Reload the network
+    else if view === 'missing'
+      .empty-state
+        h1 A path not on this map.
+        a.button(href='#/') Return to the network
+    else
+      if notice
+        p.notice(role='status')= notice
+      if !d.network || !d.revision
+        .welcome
+          img(src=art.valley alt='An architectural miniature of an imaginary canal valley' width='1536' height='1024')
+          div
+            p.eyebrow A LITTLE WATER. A WORLD OF POSSIBILITY.
+            h1 It starts with<br>a little <em>imagination.</em>
+            p Make a fictional place, connect its water, and see what happens downstream.
+            button(type='button' data-click='edit' data-kind=d.network ? 'revision' : 'network')= d.network ? 'Begin a network plan +' : 'Create a little world +'
+            if d.network && !d.revisions.length
+              button.text-button(type='button' data-click='remove' data-resource='networks' data-id=d.network.id data-version=d.network.version) Remove unused world
+      else
+        .context-bar
+          .context-control
+            label(for='context-select') THE POSSIBILITY ON YOUR DESK
+            select#context-select(value=context data-controlled data-change='context')
+              optgroup(label='Editable scenarios')
+                each revision in d.revisions
+                  option(value='scenario:' + revision.id data-key='scenario-' + revision.id selected=!d.run && d.revision.id === revision.id)= revision.title
+              if d.runs.length
+                optgroup(label='Saved runs / frozen scenarios')
+                  each run in d.runs
+                    option(value='run:' + run.id data-key='run-' + run.id selected=d.run && d.run.id === run.id)= run.title
+          span.context-status= d.run ? '● Frozen inputs / ' + d.run.status : '○ Editable scenario'
+          button.text-button(type='button' data-click='edit' data-kind='revision') Blank scenario +
+        if view === 'network'
+          include network.pug
+        else if view === 'places'
+          include places.pug
+        else if view === 'channels'
+          include channels.pug
+        else if view === 'experiments'
+          include experiments.pug
+        else if view === 'ledger'
+          include ledger.pug
+        else if view === 'compare'
+          include compare.pug
+    if editor
+      include editor.pug
+  footer
+    a.brand(href='#/')
+      span.brand-mark ≋
+      span aqueduct
+    p Fictional water. Real curiosity.<br>A resource sandbox, made for possibilities.
+    span.eyebrow NO PRESSURE PHYSICS.<br>JUST A LITTLE WORLD IN FLOW.

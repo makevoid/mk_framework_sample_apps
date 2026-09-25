@@ -1,0 +1,193 @@
+a.skip(href='#main' data-click='skipToContent') Skip to content
+.workspace(style='--paper-image:url(' + paper + ')')
+  header.site-header
+    a.brand(href='#/' aria-label=config.name + ' home')
+      span.brand-mark(aria-hidden='true')= config.number === 1 ? '◒' : config.number === 2 ? '✳' : config.number === 3 ? '◈' : '↗'
+      span= config.name
+    nav(aria-label='Main navigation')
+      a(href='#/' aria-current=view === 'index' ? 'page' : null)= config.nav
+      a(href='#/new')= '+ New ' + config.noun
+      a.all-samples(href='/samples.html') All samples ↗
+    span.edition= 'VOL. 0' + config.number + ' / PERSONAL WORKSPACE'
+  main#main(aria-busy=String(loading || busy) tabindex='-1')
+    if error
+      .alert(role='alert')
+        strong= error
+        button.secondary(type='button' data-click='retry' disabled=busy) Retry
+    if notice
+      .notice(role='status')= notice
+    if view === 'index'
+      section.lab-hero
+        img(src=hero width='1536' height='1024' alt='Cobalt glass sphere and a chrome frame with a chartreuse filament' fetchpriority='high')
+        .lab-title
+          p.eyebrow FORMA / EXPERIMENT WORKSPACE
+          h1 Less guessing.
+            br
+            span More testing.
+          p Give your next idea a hypothesis. Then decide which experiment deserves your attention.
+          a.button(href='#/new') + New experiment
+        .lab-status
+          span.status-light(aria-hidden='true')
+          span= activeCount + ' ACTIVE / ' + testedCount + ' CONCLUDED'
+      section.lab-workspace
+        .section-heading
+          div
+            p.eyebrow 01 / THE OPPORTUNITY SPACE
+            h2 Put ideas in perspective.
+          .tabs.layout-tabs
+            button(type='button' data-click='layoutView' data-layout='matrix' aria-pressed=String(layout === 'matrix')) Matrix
+            button(type='button' data-click='layoutView' data-layout='ranked' aria-pressed=String(layout === 'ranked')) Ranked list
+        .lab-toolbar
+          .tabs
+            button(type='button' data-click='filterRecords' data-filter='' aria-pressed=String(!filter)) Active
+            button(type='button' data-click='filterRecords' data-filter='concluded' aria-pressed=String(filter === 'concluded')) Concluded
+          form.search(data-submit='search')
+            input(name='q' type='search' value=query aria-label='Search experiments' placeholder='Search the lab…')
+            button.secondary(type='submit') Search
+          span.axis-key IMPACT ↑ / EFFORT →
+        if loading
+          p.empty(role='status') Opening the lab…
+        else if layout === 'matrix'
+          .opportunity-matrix
+            each quadrant in quadrants
+              section.quadrant(data-key=quadrant.id class=quadrant.id)
+                .quadrant-heading
+                  div
+                    h3= quadrant.name
+                    p= quadrant.note
+                  span.art-icon(aria-hidden='true' style=iconStyle(quadrant.icon))
+                if !quadrant.records.length
+                  p.quadrant-empty No experiments here yet.
+                each item in quadrant.records
+                  a.experiment-chip(href='#/items/' + item.id data-key=item.id)
+                    div
+                      small= 'F—' + String(item.id).padStart(3, '0')
+                      h4= item.title
+                      p= item.hypothesis || 'Add a hypothesis to make this testable.'
+                    span.score
+                      strong= score(item)
+                      small PRIORITY
+        else
+          .ranked-experiments
+            if !experiments.length
+              .empty
+                h3 A blank page is a good start.
+                a.button(href='#/new') Add an experiment
+            each item, index in experiments
+              article.ranked-item(data-key=item.id)
+                span.rank= String(index + 1).padStart(2, '0')
+                a(href='#/items/' + item.id)
+                  h3= item.title
+                  p= item.hypothesis || 'No hypothesis yet'
+                .rating
+                  span Impact
+                  strong= item.impact + '/5'
+                .rating
+                  span Effort
+                  strong= item.effort + '/5'
+                .rating
+                  span Confidence
+                  strong= item.confidence + '%'
+                .score
+                  strong= score(item)
+                  small PRIORITY
+                a.text-link(href='#/items/' + item.id + '/edit') Tune ↗
+        if more
+          button.secondary(type='button' data-click='more' disabled=busy || loading) Load more experiments
+        .lab-method
+          div
+            p.eyebrow 02 / HOW TO READ THE ROOM
+            h3 A score starts a conversation.
+            p Priority = impact × confidence ÷ effort. Your estimates guide the order; they do not predict the outcome. High impact starts at 4/5. Small effort is 1–2/5.
+          if leading
+            a.next-experiment(href='#/items/' + leading.id)
+              span HIGHEST PRIORITY IN THIS VIEW
+              strong= leading.title
+              small= 'Score ' + score(leading) + ' / Explore the hypothesis ↗'
+        p.collection-note= more ? 'Matrix and rankings cover loaded experiments. Load more for the next page.' : 'Keep the hypothesis small enough to test. Conclude an experiment when you have learned something.'
+    else if view === 'editor'
+      section.editor-page
+        a.back(href=record ? '#/items/' + record.id : '#/') ← Back to workspace
+        .editor-heading
+          span.art-icon(aria-hidden='true' style=iconStyle(1))
+          div
+            p.eyebrow= config.name + ' / ' + config.noun
+            h1= record ? 'Fine-tune the details.' : 'A new ' + config.noun + '.'
+        form.editor(data-submit='save' data-key='editor-' + (record ? record.id : 'new') + '-' + version)
+          fieldset(disabled=busy)
+            each field in fields
+              label.field(data-key=field.name class=field.type === 'checkbox' ? 'checkbox-field' : '')
+                span= field.label
+                if field.type === 'textarea'
+                  textarea(name=field.name required=field.required rows='4' maxlength=field.maxlength)= draft[field.name] || ''
+                else if field.type === 'select'
+                  select(name=field.name)
+                    each choice in field.options
+                      option(value=choice selected=draft[field.name] === choice)= choice
+                else if field.type === 'checkbox'
+                  input(type='checkbox' name=field.name checked=draft[field.name])
+                else
+                  input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength step=field.type === 'number' ? '1' : null)
+            button.button(type='submit')= busy ? 'Saving…' : 'Save ' + config.noun + ' ↗'
+    else if view === 'detail' && record
+      section.detail-page
+        a.back(href='#/') ← Back to workspace
+        .detail-heading
+          p.eyebrow= config.name + ' / ' + config.noun + ' ' + String(record.id).padStart(3, '0')
+          h1= record.title
+          p.detail-notes= record.description || 'No notes yet. Add the details that will help you get started.'
+        .detail-facts
+          each field in fields
+            if !['title', 'description', 'completed'].includes(field.name)
+              div.fact(data-key=field.name)
+                span= field.label
+                strong= field.type === 'checkbox' ? (record[field.name] ? 'Yes' : 'Not yet') : (record[field.name] === '' || record[field.name] === null || record[field.name] === undefined ? '—' : record[field.name])
+        .detail-actions
+          a.button(href='#/items/' + record.id + '/edit') Edit details ↗
+          if config.number !== 5
+            button.secondary(type='button' data-click='toggle' data-id=record.id disabled=busy)= config.number === 2 ? (record.completed ? 'Restore ritual' : 'Pause ritual') : (record.completed ? 'Reopen' : config.number === 3 ? 'Conclude experiment' : 'Mark completed')
+          if config.number === 5 && record.status !== 'Done'
+            button.secondary(type='button' data-click='deliver' data-id=record.id disabled=busy || !ready(record)) Mark delivered ↗
+          button.danger(type='button' data-click='askDelete' disabled=busy) Delete
+        if confirmDelete
+          .delete-confirm(role='alert')
+            p= 'Delete this ' + config.noun + '? Its saved history will also be removed.'
+            button.danger(type='button' data-click='remove' disabled=busy) Yes, delete
+            button.secondary(type='button' data-click='cancelDelete') Keep it
+        if config.number === 5
+          section.comments
+            p.eyebrow THE PAPER TRAIL
+            h2 Notes from the studio.
+            form.comment-form(data-submit='comment' data-key='comment-' + version)
+              label.field
+                span Your name
+                input(name='author' maxlength='100' placeholder='Studio team')
+              label.field
+                span Production note
+                textarea(name='content' required maxlength='10000' rows='3' placeholder='What should the next person know?')
+              button.button(type='submit' disabled=busy) Add note +
+            if !comments.length
+              p.empty No production notes yet.
+            each comment in comments
+              article.comment(data-key=comment.id)
+                form(data-submit='editComment')
+                  input(type='hidden' name='id' value=comment.id)
+                  label.field
+                    span Author
+                    input(name='author' maxlength='100' value=comment.author || '')
+                  label.field
+                    span Note
+                    textarea(name='content' required maxlength='10000' rows='2')= comment.content
+                  button.secondary(type='submit' disabled=busy) Save note
+                  button.danger(type='button' data-click='deleteComment' data-id=comment.id disabled=busy) Remove note
+            if commentMore
+              button.secondary(type='button' data-click='moreComments' disabled=busy) Load more notes
+    else if loading
+      p.empty(role='status') Opening your workspace…
+    else
+      section.empty
+        h1 This page is not here.
+        a.button(href='#/') Back to workspace
+  footer.site-footer
+    p= config.name + ' / ' + config.tagline
+    span Local, single-user sample · MK Framework + MkFrame

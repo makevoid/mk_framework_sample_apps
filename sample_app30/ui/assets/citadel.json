@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b7bf-b7bc-75e1-a92c-2577b3b00292",
+  "input": {
+    "prompt": "Sophisticated fictional-world atlas artwork, delicate hand-inked cartography and translucent watercolor on warm ivory parchment, exquisite miniature detail, muted sage green, slate teal, ochre and dusty coral palette, contemporary premium illustrated atlas art direction. No text, lettering, numbers, labels, symbols resembling letters, map borders, interface or logos. An evocative elevated view of a small fictional warm limestone hilltop citadel, elegant slender towers and a bridge above a winding meadow road, a peaceful invented region in soft morning light. Detailed scenic illustration filling the whole image, no people, no weapons.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T03:39:50Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 649368,
+  "completedAt": "2026-09-19T03:40:48Z"
+}

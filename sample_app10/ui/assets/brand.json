@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0914d-107f-7463-ad02-71a3075c615d",
+  "input": {
+    "prompt": "Minimal sculptural brand emblem, two interlocking bracket-shaped forms in burnt orange enamel, centered on warm ivory background, bold recognizable silhouette, subtle real shadows, refined physical object photograph, no text, no letters, no watermark.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T16:29:01Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 55338,
+  "completedAt": "2026-09-11T16:29:42Z"
+}

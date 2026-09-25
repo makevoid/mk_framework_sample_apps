@@ -1,0 +1,64 @@
+.page-heading
+  div
+    p.eyebrow 05 / WHAT THE GARDEN REMEMBERS
+    h1 Different seasons.<br><span>Common roots.</span>
+    p A preserved record of who grew where, what followed what, and how the garden changed.
+  if planning
+    button.secondary(type='button' data-click='edit' data-kind='season' data-id=d.season.id) Edit season name ↗
+.season-comparison
+  .season-map-card
+    p.eyebrow= d.previous ? d.previous.season.year + ' / PREVIOUS PUBLISHED SEASON' : 'PREVIOUS PUBLISHED SEASON'
+    h2= d.previous ? d.previous.season.name : 'A first beginning.'
+    if d.previous
+      .mini-map(style='--columns:' + d.previous.garden.width role='img' aria-label='Previous published allocation')
+        each patch in d.previous.cells
+          - const prior = previousAt(patch.id)
+          span(data-key=patch.id class=patch.kind === 'path' ? 'path' : prior ? prior.household.color : 'empty')= prior ? number(prior.household.id) : patch.kind === 'path' ? '·' : '+'
+    else
+      img(src=art.garden alt='A community garden beginning a new season' width='1536' height='1024')
+  .season-map-card
+    p.eyebrow= d.season ? d.season.year + (planning ? ' / CURRENT ARRANGEMENT' : ' / PUBLISHED & PRESERVED') : 'YOUR NEXT SEASON'
+    h2= d.season ? d.season.name : 'Still to be written.'
+    .mini-map(style='--columns:' + (frozen ? frozen.garden.width : d.garden.width) role='img' aria-label='Selected season allocation')
+      each patch in cells
+        - const current = assignmentAt(patch.id)
+        span(data-key=patch.id class=patch.kind === 'path' ? 'path' : current ? household(current.household_id).color : 'empty')= current ? number(current.household_id) : patch.kind === 'path' ? '·' : '+'
+.change-list
+  each change in changes
+    article.change-row(data-key=change.assignment.id)
+      div
+        p.eyebrow= household(change.assignment.household_id).name
+        h3= change.assignment.title
+        span= change.moved ? 'New or reshaped growing space' : 'The same growing space'
+      .crop-transition
+        if change.prior
+          img(src=image(change.prior.family.asset_key) alt='' width='1024' height='1024')
+          span= change.prior.family.name
+        else
+          span No previous plot
+        b →
+        if change.now
+          img(src=image(change.now.asset_key) alt='' width='1024' height='1024')
+          span= change.now.name
+        else
+          span Planting plan to come
+.section-heading
+  div
+    p.eyebrow THE GARDEN ARCHIVE
+    h2 A season worth keeping.
+.snapshot-list
+  each record in d.snapshots
+    - const saved = JSON.parse(record.manifest)
+    article.snapshot-card(data-key=record.id)
+      span.snapshot-year= saved.season.year
+      div
+        h3= record.title
+        p= saved.plots.length + ' household plots / ' + saved.unassigned.length + ' unassigned requests preserved'
+        p= saved.draft.explanation
+        details
+          summary Preservation reference
+          code= record.fingerprint
+          p.small Complete garden, cells, households, requests, allocation, crop plans and succession rules preserved together.
+      button.secondary(type='button' data-click='archive' data-id=record.season_id) Open season ↗
+if !d.snapshots.length
+  .empty-state Your first publication will begin this garden’s archive.

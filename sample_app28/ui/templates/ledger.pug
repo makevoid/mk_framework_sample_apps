@@ -1,0 +1,45 @@
+.page-heading
+  div
+    p.eyebrow THE EVENT NOTEBOOK
+    h1 Every change<br><em>leaves a trace.</em>
+    p Signed population events reconcile one recorded state with the next. Follow growth, food, births, movement and shortages in their applied order.
+if !d.run
+  .empty Start an experiment to record its first season.
+else
+  .ledger-controls
+    .ledger-season
+      label(for='ledger-season') Recorded season
+      select#ledger-season(data-controlled data-change='season')
+        each season in d.turns
+          option(data-key=season.number value=season.number selected=turn.number === season.number)= 'Season ' + season.number
+    .ledger-phase
+      label(for='ledger-phase') Phase
+      select#ledger-phase(data-controlled data-change='phase')
+        each name in ['all','intervention','growth','feeding','shortage','mortality','births','migration','capacity']
+          option(data-key=name value=name selected=phase === name)= name === 'all' ? 'All recorded phases' : name
+    a.text-button(href='#/')= d.run.title + ' ↗'
+  .ledger-summary
+    span.eyebrow= 'SEASON / ' + number(turn.number)
+    strong= eventRows.length + ' recorded changes'
+    code= turn.fingerprint.slice(0, 24)
+  .event-ledger
+    if !eventRows.length
+      .empty= turn.number === d.turns[0].number ? 'This is the preserved starting state. Its history begins with the next season.' : 'No nonzero changes were recorded for this phase.'
+    each event in eventRows
+      article.event-row(data-key=event.id)
+        span.phase-tag(class=event.phase)= event.phase
+        .event-subject
+          h3= speciesName(event.species_id)
+          small= 'Patch ' + coordinate(event.cell_id)
+        strong.event-delta(class=event.delta > 0 ? 'positive' : 'negative')= (event.delta > 0 ? '+' : '') + event.delta
+        p= event.explanation
+  if d.interventions.length
+    .section-heading
+      h2 Recorded interventions
+    .intervention-records
+      each change in d.interventions
+        article(data-key=change.id)
+          span.eyebrow= 'BEFORE SEASON / ' + number(change.turn_number)
+          h3= change.kind === 'shortage' ? change.value + '% of producer food retained' : speciesName(change.species_id) + ' set to ' + change.value
+          p= change.reason
+          small= change.turn_number > d.run.current_turn ? 'Queued for the next season' : 'Applied / original record preserved'

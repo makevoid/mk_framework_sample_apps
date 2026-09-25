@@ -1,0 +1,156 @@
+a.skip-link(href='#main' data-click='skipMain') Skip to content
+.workspace
+  aside.sidebar
+    a.brand(href='#/' aria-label='Lineup home')
+      img.brand-art(src=brandArt alt='' width='1024' height='1024')
+      span Lineup
+      span.version 07
+    .workspace-label WORKSPACE
+    .workspace-name
+      span.workspace-icon M
+      div
+        strong MkFrame studio
+        small One board. Shared focus.
+    nav(aria-label='Workspace')
+      a.nav-link(href='#/' class=view === 'board' ? 'active' : '' aria-current=view === 'board' ? 'page' : null)
+        span(aria-hidden='true') ▦
+        | Project board
+      a.nav-link(href='#/archive' class=view === 'archive' ? 'active' : '' aria-current=view === 'archive' ? 'page' : null)
+        span(aria-hidden='true') ▤
+        | Archive
+    .sidebar-note
+      img(class="mb-4 aspect-[4/3] w-full rounded-xl object-cover" src=studioArt alt='' width='1024' height='768' loading='lazy')
+      strong Room for your next idea.
+      p Capture the task, find its next step, and keep things moving.
+    .sidebar-footer
+      img.footer-art(src=footerArt alt='' width='1536' height='864' loading='lazy')
+      span.sprite-strip(aria-hidden='true' style='background-image:url(' + spriteArt + ')')
+      span Built with MkFrame
+      a(href='/') Explore the blog ↗
+      a(href='/samples.html') Sample collection ↗
+  .workspace-content
+    header.topbar
+      .breadcrumb
+        span Workspace
+        span(aria-hidden='true') /
+        strong= view === 'archive' ? 'Archive' : 'Project board'
+      .connection(role='status')
+        span.connection-dot(class=connected ? 'online' : '')
+        = connected ? 'Connected to ' + apiLabel : error ? 'API unavailable' : apiLabel
+    main#main(tabindex='-1' aria-busy=String(loading || busy))
+      if error
+        .error-banner(role='alert')
+          div
+            strong= error
+            if details
+              p= details
+            if !connected
+              p= apiLabel === 'mock API' ? 'Start the sample 3 mock backend and retry.' : 'Start SampleApp7 on port 9407, or set MKFRAME_API_TARGET to its address.'
+          button.button.secondary(type='button' data-click='retry' disabled=busy) Retry
+      if notice
+        p.notice(role='status')= notice
+      if view === 'board' || view === 'archive'
+        .page-heading
+          div
+            p.eyebrow YOUR WORK, IN MOTION
+            h1= view === 'archive' ? 'The archive' : 'Project board'
+            p.subtitle= view === 'archive' ? 'Finished for now. Ready to return whenever you are.' : 'A clear view of what’s next, what’s moving, and what’s done.'
+          a.button.primary(href='#/new')
+            span(aria-hidden='true') +
+            | New card
+        if view === 'board'
+          img(class="board-hero" src=studioArt alt='Paper cards and a lavender ribbon connecting three sculptural steps.' width='1024' height='768')
+        form.filters(data-submit='filter' data-key='filters-' + view + '-' + JSON.stringify(filters))
+          label.search-field
+            span.sr-only Search cards
+            span(aria-hidden='true') ⌕
+            input(type='search' name='q' placeholder='Search cards…' maxlength='200' value=filters.q || '')
+          label
+            span.sr-only Status
+            select(name='status')
+              option(value='') All statuses
+              each status in statuses
+                option(value=status selected=filters.status === status)= status
+          label
+            span.sr-only Priority
+            select(name='priority')
+              option(value='') All priorities
+              each priority in priorities
+                option(value=priority selected=filters.priority === priority)= priority.charAt(0).toUpperCase() + priority.slice(1)
+          label.assignee-filter
+            span.sr-only Assignee
+            input(name='assignee' placeholder='Assignee name' maxlength='100' value=filters.assignee || '')
+          label
+            span.sr-only Due date filter
+            select(name='overdue')
+              option(value='') Any due date
+              option(value='true' selected=filters.overdue === 'true') Overdue
+              option(value='false' selected=filters.overdue === 'false') Not overdue
+          button.button.secondary(type='submit' disabled=busy || loading) Apply
+          if Object.keys(filters).length
+            button.text-button(type='button' data-click='clearFilters' disabled=busy) Clear
+        if loading
+          .empty-page(role='status')
+            span.loading-dot(aria-hidden='true')
+            h2 Loading your workspace…
+        else if view === 'board'
+          .board-caption
+            span
+              strong= total
+              |  #{total === 1 ? 'card' : 'cards'}#{Object.keys(filters).length ? ' matching your filters' : ' on the board'}
+            span= canDrag ? 'Drag to reorder · Open a card for details' : 'Open a card to move it · Clear filters and load all cards to drag'
+          .board-grid
+            each column in columns
+              section.lane(data-key=column.status data-lane=column.status class=laneClass(column.status) aria-label=column.status)
+                .lane-heading
+                  h2
+                    span.lane-dot(aria-hidden='true')
+                    = column.status
+                    span.count= column.total
+                  a.add-card(href='#/new?status=' + encodeURIComponent(column.status) aria-label='Add a card to ' + column.status) +
+                .card-stack
+                  each card in column.cards
+                    article.task-card(data-key=card.id data-card-id=card.id draggable=canDrag ? 'true' : 'false')
+                      .card-topline
+                        span.priority(class=card.priority)= card.priority
+                        span.card-number= '#' + card.id
+                      h3
+                        a(href='#/cards/' + card.id draggable='false')= card.title
+                      if card.description
+                        p.card-description= card.description
+                      if card.assignee || card.due_date
+                        .card-footer
+                          if card.assignee
+                            span.assignee
+                              span.avatar(aria-hidden='true')= card.assignee.slice(0, 1).toUpperCase()
+                              span= card.assignee
+                          if card.due_date
+                            span.due-date= dateLabel(card.due_date)
+                  if !column.cards.length
+                    .empty-lane
+                      span.empty-symbol(aria-hidden='true')= column.status === 'Done' ? '✓' : '+'
+                      strong= Object.keys(filters).length ? 'No matching cards' : 'A little room to begin'
+                      p= Object.keys(filters).length ? 'Try a different filter.' : 'Add a card or move one here.'
+                  if column.cards.length < column.total
+                    button.button.secondary.load-more(type='button' data-click='loadColumn' data-status=column.status disabled=busy || column.cards.length >= 10000) Load more (#{column.cards.length} of #{column.total})
+                a.lane-add(href='#/new?status=' + encodeURIComponent(column.status)) + Add card
+          .board-footnote
+            span.lane-dot(aria-hidden='true')
+            | Small steps. Steady progress.
+        else
+          include archive.pug
+      else if loading
+        .empty-page(role='status')
+          h1 Loading card…
+      else if view === 'editor' && (!error || card || newStatus)
+        include editor.pug
+      else if view === 'detail' && card
+        include detail.pug
+      else
+        .empty-page
+          h1 Card unavailable
+          p This card or page could not be loaded.
+          a.button.primary(href='#/') Back to board
+    footer.page-footer
+      span LINEUP / SAMPLE APP 07
+      span A place to turn plans into progress.

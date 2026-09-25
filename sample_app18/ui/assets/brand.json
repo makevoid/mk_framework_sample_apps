@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09347-8020-7d42-a68b-0b496ba9d650",
+  "input": {
+    "prompt": "Single orange enamel concentric signal rings emblem, frontal, centered on white, tactile machined industrial design. Orange enamel, white perforated aluminium, warm grey surfaces, industrial product design. No text, letters, words, logos, UI, or watermark. Intended as custom website illustration or icon asset.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:42:11Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 158346,
+  "completedAt": "2026-09-12T01:42:42Z"
+}

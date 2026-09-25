@@ -1,0 +1,34 @@
+.modal
+  section.editor(role='dialog' aria-modal='true' aria-labelledby='editor-title')
+    .editor-top
+      span.eyebrow A LITTLE CHANGE. A NEW POSSIBILITY.
+      button.quiet(type='button' data-click='close' disabled=busy) Close ×
+    h2#editor-title= editor.title
+    if editor.help
+      p.editor-help= editor.help
+    if error
+      p.editor-error(role='status')= error
+    form.gridlight-form(data-submit='save' data-key=editor.kind + '-' + (editor.id || 'new') + '-' + epoch)
+      each f in editor.fields
+        if f.type === 'hours'
+          fieldset.hour-inputs(data-key=f.name)
+            legend= f.label
+            .hour-input-grid
+              each h in hours
+                label(data-key=h.id)
+                  span= h.label
+                  input(name='hour_' + h.number type='number' step='1' min='0' max='1000000' required value=form['hour_' + h.number] data-input='remember')
+        else
+          label(data-key=f.name)
+            span= f.label
+            if f.type === 'textarea'
+              textarea(name=f.name rows='3' data-input='remember')= form[f.name] || ''
+            else if f.type === 'select'
+              select(name=f.name data-change='remember')
+                each option in f.options
+                  option(value=option.id data-key=option.id selected=String(form[f.name]) === String(option.id))= option.name
+            else
+              input(name=f.name type=f.type value=form[f.name] === undefined ? '' : form[f.name] required maxlength=f.type === 'text' ? '20000' : null step=f.type === 'number' ? '1' : null data-input='remember')
+      .form-footer
+        span Small shifts.<br>Brighter possibilities.
+        button(type='submit' disabled=busy)= busy ? 'Saving…' : editor.kind === 'start' ? 'Freeze & start this day ↗' : 'Save this possibility ↗'

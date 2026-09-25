@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b779-bb99-7c22-9ad6-fba56cd1adfd",
+  "input": {
+    "prompt": "Premium original miniature nature artwork for a futuristic fictional ecosystem sandbox named Biome. Tactile natural-history stop-motion realism, jewel-like botanical detail, deep almost-black forest-green studio backdrop, gentle luminous mint accents and faint lilac rim lighting, sophisticated curious mood, beautifully composed. No writing, text, labels, letters, numbers, logos, watermark or UI. A sculptural clear glass open terrarium vessel holding a tiny lush island with moss, miniature trees, a reflective pond and smooth dark stones. A futuristic natural-history studio specimen, soft luminous mint glow within, lilac reflected highlights along the glass rim, almost-black green surroundings, elegant large negative space, no devices or screens.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:23:23Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 292624,
+  "completedAt": "2026-09-19T02:24:15Z"
+}

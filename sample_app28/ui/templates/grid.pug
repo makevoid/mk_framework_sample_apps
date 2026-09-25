@@ -1,0 +1,41 @@
+.habitat-board
+  .board-topline
+    span.eyebrow= draftView ? 'STARTING HABITAT / EDITABLE' : 'FROZEN HABITAT / RECORDED STATE'
+    span= (draftView ? d.world.width : frozen.world.width) + ' × ' + (draftView ? d.world.height : frozen.world.height) + ' PATCHES'
+  .habitat-grid(class=(draftView ? d.world.width : frozen.world.width) > 4 ? 'dense' : '' style='--columns:' + (draftView ? d.world.width : frozen.world.width))
+    each patch in cells
+      button.habitat-patch(type='button' data-click='cell' data-id=patch.id data-key=patch.id class=[patch.habitat,cell && patch.id === cell.id ? 'selected' : ''].join(' ') style='background-image:url(' + image(patch.habitat) + ')' aria-pressed=cell && patch.id === cell.id ? 'true' : 'false' aria-label='Cell ' + (patch.x + 1) + ', ' + (patch.y + 1) + ', ' + patch.habitat + ', ' + cellTotal(patch.id) + ' total population' disabled=busy)
+        span.patch-coordinate= (patch.x + 1) + ' · ' + (patch.y + 1)
+        span.patch-habitat= patch.habitat
+        span.patch-population
+          b= cellTotal(patch.id)
+          small individuals
+  .board-legend
+    each habitat in habitats
+      span(data-key=habitat)
+        i(class=habitat)
+        = habitat
+    small= draftView && painting ? 'PAINT MODE / click a patch' : 'Select a patch to look closer'
+aside.cell-inspector
+  if cell
+    .inspector-heading
+      span.eyebrow= 'PATCH / ' + coordinate(cell.id)
+      span.habitat-tag= cell.habitat
+    img.inspector-landscape(src=image(cell.habitat) alt=cell.habitat + ' habitat illustration' width='1024' height='1024')
+    h2 A closer look.
+    p.inspector-caption= draftView ? 'Starting populations for your next frozen scenario.' : 'Recorded populations at season ' + turn.number + '.'
+    .cell-species
+      each inhabitant in species
+        .cell-species-row(data-key=inhabitant.id)
+          img(src=image(inhabitant.asset_key) alt='' width='1024' height='1024')
+          div
+            strong= inhabitant.name
+            small= capacity(cell, inhabitant) ? 'Habitat capacity ' + capacity(cell, inhabitant) : 'Unsuitable habitat'
+          b= cellCounts[inhabitant.id] || 0
+      if !species.length
+        p.small Add your first fictional species from Inhabitants.
+    if draftView
+      button.secondary(type='button' data-click='edit' data-kind='cell' data-id=cell.id) Edit this patch ↗
+    else if d.run.current_turn < 120
+      button.secondary(type='button' data-click='edit' data-kind='population') Queue a population change ↗
+    p.inspector-foot= draftView ? 'Edits do not change existing experiments.' : 'This snapshot stays unchanged. Interventions apply before the next season.'

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f12-2f2b-7182-a38b-58e753213b84",
+  "input": {
+    "prompt": "Premium independent design store catalog photography. one round solid oak serving tray on warm limestone plinth against ivory seamless background, delicate natural side lighting and botanical shadows, medium format camera, true material texture, impeccably tasteful, full object visible with breathing room. No text, watermark or logos.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T06:05:28Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 198468,
+  "completedAt": "2026-09-11T06:05:59Z"
+}

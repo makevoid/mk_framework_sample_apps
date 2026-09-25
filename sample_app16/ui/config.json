@@ -1,0 +1,49 @@
+{
+  "number": 16,
+  "name": "Assembly",
+  "mode": "events",
+  "resource": "events",
+  "singular": "event",
+  "paper": "#141916",
+  "accent": "#a4edc1",
+  "intro": "Community events, workshops, capacity limits and a private organizer desk.",
+  "headline": "Good things happen together.",
+  "direction": "Forest-black, mint, condensed typography and analogue photographic posters.",
+  "fields": [
+    {
+      "name": "title",
+      "label": "Title",
+      "type": "text"
+    },
+    {
+      "name": "description",
+      "label": "Description",
+      "type": "textarea"
+    },
+    {
+      "name": "venue",
+      "label": "Venue",
+      "type": "text"
+    },
+    {
+      "name": "image_url",
+      "label": "Image Url",
+      "type": "text"
+    }
+  ],
+  "nav": "What\u2019s on",
+  "eyebrow": "LOCAL PEOPLE. SHARED CURIOSITY.",
+  "cta": "Explore \u2192",
+  "meta": "Local accounts \u00b7 Private workspaces",
+  "imageLabel": "Assembly",
+  "heroAlt": "Community workshop collage",
+  "sectionLabel": "THE LOCAL LINEUP",
+  "sectionTitle": "Find your next thing.",
+  "emptyTitle": "A fresh page.",
+  "emptyText": "Create an entry to get started.",
+  "newTitle": "Create an event",
+  "footerEyebrow": "REAL CONNECTIONS",
+  "footerTitle": "A little more showing up.",
+  "footerText": "Community events, workshops, capacity limits and a private organizer desk.",
+  "footerNote": "Built with MK Framework and MkFrame."
+}

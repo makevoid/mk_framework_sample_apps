@@ -1,0 +1,124 @@
+section.backoffice
+  aside.admin-sidebar
+    a.admin-wordmark(href='#/') VOLTÉ
+    p.admin-caption PRIVATE OFFICE / 09
+    .admin-nav
+      span.admin-sprite(style='background-image:url(' + adminIcons + ')' aria-hidden='true')
+      span Reservations
+      if authenticated
+        span.admin-nav-count= totalReservations
+    .admin-sidebar-bottom
+      p A considered approach to electric motoring.
+      a(href='#/') ← View showroom
+  .admin-workspace
+    header.admin-topbar
+      span VOLTÉ / BACKOFFICE
+      if authenticated
+        .admin-account
+          span.admin-status Private session
+          button(type='button' data-click='adminLogout' disabled=busy || loading) Sign out ↗
+      else
+        span.admin-status Secure access
+    if !authenticated
+      .admin-login
+        .admin-login-art
+          img(src=adminShowroom alt='Graphite electric coupe in a copper-lit architectural showroom' width='1536' height='1024')
+          .admin-login-copy
+            p.admin-kicker THE PRIVATE OFFICE
+            h1 Every reservation. Every detail.
+            p A clear view of the people and vehicles behind the next journey.
+        .admin-login-form
+          span.admin-sprite.shield(style='background-image:url(' + adminIcons + ')' aria-hidden='true')
+          p.admin-kicker WELCOME BACK
+          h2 Your collection, at a glance.
+          p Sign in to manage your view of all vehicle reservations.
+          form(data-submit='adminLogin')
+            label
+              span Admin password
+              input(type='password' name='password' autocomplete='current-password' required maxlength='256' placeholder='Enter your password' disabled=busy || loading)
+            button.admin-button(type='submit' disabled=busy || loading)= busy || loading ? 'Connecting…' : 'Enter backoffice ↗'
+          small Private customer details. Access for the showroom owner.
+    else
+      .admin-content
+        .admin-heading
+          div
+            p.admin-kicker RESERVATION DESK
+            h1 The next journeys.
+            p Every hold, together in one place.
+          button.admin-refresh(type='button' data-click='adminRefresh' disabled=loading || busy) ↻ Refresh
+        .admin-overview
+          .admin-stat
+            span.admin-sprite(style='background-image:url(' + adminIcons + ')' aria-hidden='true')
+            div
+              span Total reservations
+              strong= totalReservations
+              small Persistent vehicle holds
+          .admin-stat
+            span.admin-sprite.car(style='background-image:url(' + adminIcons + ')' aria-hidden='true')
+            div
+              span Available vehicles
+              strong= availableVehicles
+              small Ready for their next chapter
+          .admin-feature
+            img(src=adminShowroom alt='' width='1536' height='1024')
+            div
+              p THE VOLTÉ STANDARD
+              strong Considered. Electric. Yours.
+        section.admin-ledger(aria-label='All reservations')
+          .admin-ledger-heading
+            div
+              h2 Reservations
+              p= 'Updated ' + adminUpdated + ' · newest first'
+            span.admin-pill= adminTotal + (adminTotal === 1 ? ' reservation' : ' reservations')
+          form.admin-search(data-submit='adminSearch' data-key='admin-search-' + adminQuery)
+            label
+              span.sr-only Search reservations
+              input(name='q' value=adminQuery maxlength='120' placeholder='Search name, email, phone, vehicle or reference…')
+            button.admin-button(type='submit' disabled=loading || busy) Search
+            if adminQuery
+              button(type='button' data-click='adminClear' disabled=loading || busy) Clear
+          if loading
+            p.admin-loading(role='status') Updating reservations…
+          if !reservations.length && !loading
+            .admin-empty
+              span.admin-sprite(style='background-image:url(' + adminIcons + ')' aria-hidden='true')
+              h3= adminQuery ? 'No matching reservations.' : 'The next journey starts here.'
+              p= adminQuery ? 'Try another name, vehicle or reservation reference.' : 'New reservations will appear here with the customer’s contact details.'
+          if reservations.length
+            .admin-table-wrap
+              table.admin-table
+                thead
+                  tr
+                    th(scope='col') VEHICLE
+                    th(scope='col') CUSTOMER
+                    th(scope='col') REFERENCE / DATE
+                    th(scope='col') STATUS
+                tbody
+                  each item in reservations
+                    tr(data-key=item.id)
+                      td
+                        .admin-vehicle
+                          img(src=image(item) alt='' width='1536' height='864')
+                          div
+                            strong= item.vehicle_name
+                            small= item.year + ' · ' + item.body_style
+                            span= money(item.price_cents)
+                      td
+                        .admin-customer
+                          strong= item.name
+                          span= item.email
+                          span= item.phone
+                      td
+                        .admin-reference
+                          strong= item.reference
+                          small= date(item.created_at)
+                      td
+                        span.admin-held Held
+          .admin-pagination
+            span= adminTotal ? (adminOffset + 1) + '–' + Math.min(adminOffset + reservations.length, adminTotal) + ' of ' + adminTotal : '0 reservations'
+            div
+              button(type='button' data-click='adminPrevious' disabled=loading || busy || adminOffset === 0) ← Previous
+              button(type='button' data-click='adminNext' disabled=loading || busy || adminOffset + reservations.length >= adminTotal) Next →
+        footer.admin-note
+          span FICTIONAL DEMO INVENTORY
+          span Reservations are holds. No payments or outbound messages.

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b73a-d29b-7651-b936-4bd1c0562d2e",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Premium editorial overhead photograph of an independent tabletop game design studio. A pale lavender felt playmat on a light birch table, small blank ivory and plum playing cards arranged in two hands, translucent amber tokens, lilac wooden cubes, a small closed plum notebook, soft directional morning light. Photorealistic tactile materials, purposeful sparse composition, sophisticated 2030 design magazine art direction. No text, letters, logos, readable marks, people, hands or watermarks.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T01:14:40Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 300552,
+  "completedAt": "2026-09-19T01:16:22Z"
+}

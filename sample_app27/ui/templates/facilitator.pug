@@ -1,0 +1,78 @@
+if !facilitator
+  .empty
+    h2 The round desk is for facilitators.
+    p Sign in with the local facilitator demo account to prepare projects and inspect the count.
+    button(type='button' data-click='edit' data-kind='login') Sign in ↗
+else
+  .page-heading
+    div
+      p.eyebrow THE FACILITATOR DESK
+      h1= d.round.name
+      p Prepare a clear round. Freeze its rules. Keep the count and its corrections inspectable.
+    .heading-actions
+      button.secondary(type='button' data-click='edit' data-kind='round') New round +
+      if d.round.status === 'draft'
+        button(type='button' data-click='edit' data-kind='open' disabled=!eligible.length) Open voting ↗
+      else if d.round.status === 'voting'
+        button(type='button' data-click='edit' data-kind='close-voting') Close voting ↗
+      else
+        button(type='button' data-click='edit' data-kind='count') Count the ballots ↗
+  .round-summary
+    div
+      span.eyebrow ROUND STAGE
+      strong= d.round.status
+    div
+      span.eyebrow EXACT BUDGET
+      strong= money(d.round.budget_cents)
+    div
+      span.eyebrow SUBMITTED BALLOTS
+      strong= d.ballots.length
+    if d.round.status === 'draft'
+      button.text-button(type='button' data-click='edit' data-kind='round' data-id=d.round.id) Edit scope & budget ↗
+      if !projects.length
+        button.text-button(type='button' data-click='remove' data-resource='rounds' data-id=d.round.id data-version=d.round.version) Remove unused draft
+    else
+      span.frozen-label Costs, eligibility, budget and tie order are frozen.
+  .section-heading
+    h2 The proposal register
+    button.secondary(type='button' data-click='edit' data-kind='project' disabled=d.round.status !== 'draft') Add an idea +
+  .proposal-register
+    if !projects.length
+      .empty No proposals in this draft. Add an idea, record its estimate and review eligibility.
+    each project in projects
+      article.register-row(data-key=project.id)
+        img(src=image(project.asset_key) alt='' width='1536' height='1024')
+        div
+          span.eyebrow= project.category
+          h3= project.title
+          small= project.eligibility ? project.eligibility.decision : 'Eligibility needs review'
+        strong= project.cost ? money(project.cost.amount_cents) : 'No estimate'
+        .register-actions
+          button.text-button(type='button' data-click='edit' data-kind='project' data-id=project.id disabled=d.round.status !== 'draft') Edit proposal
+          button.text-button(type='button' data-click='edit' data-kind='cost' data-id=project.id disabled=d.round.status !== 'draft') New estimate
+          button.text-button(type='button' data-click='edit' data-kind='eligibility' data-id=project.id disabled=d.round.status !== 'draft') Review eligibility
+          if d.round.status === 'draft' && !project.cost && !project.eligibility
+            button.text-button(type='button' data-click='remove' data-resource='project_proposals' data-id=project.id data-version=project.version) Remove unused idea
+  if rules
+    details.round-rules
+      summary Inspect the frozen budget and tie priority
+      p= money(rules.budget_cents) + ' / approval totals descending / priority for equal totals / fund each project if it fits'
+      each id, i in rules.tie_order
+        p(data-key=id)= (i + 1) + '. ' + projectName(id)
+  if d.round.status === 'closed' || d.round.status === 'published'
+    .section-heading.ballot-ledger-heading
+      div
+        h2 Ballot counting status
+        p.small Original ballots remain unchanged. A correction requires a reason, a new count and a superseding result.
+    .ballot-ledger
+      each ballot in d.ballots
+        article(data-key=ballot.id)
+          span.eyebrow= 'BALLOT / ' + number(ballot.id)
+          strong= decision(ballot.id) ? decision(ballot.id).decision : 'included'
+          p= decision(ballot.id) ? decision(ballot.id).reason : 'Original submitted ballot'
+          button.text-button(type='button' data-click='edit' data-kind='review-ballot' data-id=ballot.id) Record correction ↗
+    if d.ballot_decisions.length
+      details.correction-history
+        summary All recorded counting corrections
+        each change in d.ballot_decisions
+          p(data-key=change.id)= 'Ballot ' + number(change.ballot_id) + ' / ' + change.decision + ' / ' + change.reason

@@ -1,0 +1,98 @@
+a.back-link(href=card.archived ? '#/archive' : '#/') ← #{card.archived ? 'Back to archive' : 'Back to board'}
+.page-heading.card-heading
+  div
+    p.eyebrow CARD ##{card.id}#{card.archived ? ' / ARCHIVED' : ''}
+    h1= card.title
+  a.button.secondary(href='#/cards/' + card.id + '/edit') Edit card
+.detail-grid(data-key='detail-' + card.id)
+  .detail-main
+    section.panel
+      h2 Description
+      p.description= card.description || 'No description yet. Add a little context when you’re ready.'
+    section.panel.comments
+      h2 Conversation
+      p.subtitle A place for updates, questions, and the details in between.
+      if !comments.length
+        p.empty-comments No comments on this page. Start the conversation below.
+      each comment in comments
+        article.comment(data-key=comment.id)
+          .comment-heading
+            span.avatar(aria-hidden='true')= (comment.author || 'A').slice(0, 1).toUpperCase()
+            div
+              strong= comment.author || 'Anonymous'
+              time(datetime=comment.created_at)= timeLabel(comment.created_at)
+          if editingComment === comment.id
+            form.comment-form(data-submit='saveComment' data-comment-id=comment.id data-key='edit-comment-' + comment.id)
+              fieldset(disabled=busy)
+                label.field
+                  span Author
+                  input(name='author' maxlength='100' value=comment.author || '')
+                label.field
+                  span Comment
+                  textarea(name='content' required maxlength='1000' rows='3')= comment.content
+                .inline-actions
+                  button.button.primary(type='submit') Save comment
+                  button.text-button(type='button' data-click='cancelComment') Cancel
+          else
+            p.comment-content= comment.content
+            .inline-actions
+              button.text-button(type='button' data-click='editComment' data-comment-id=comment.id disabled=busy) Edit
+              button.text-button.danger(type='button' data-click='confirmDelete' data-target='comment-' + comment.id disabled=busy) Delete
+          if confirmDelete === 'comment-' + comment.id
+            .delete-confirm(role='alert')
+              p Delete this comment permanently?
+              .inline-actions
+                button.button.danger-button(type='button' data-click='deleteComment' data-comment-id=comment.id disabled=busy) Delete comment
+                button.text-button(type='button' data-click='cancelDelete' disabled=busy) Cancel
+      if commentOffset > 0 || commentMore
+        .pagination
+          button.button.secondary(type='button' data-click='commentPage' data-direction='-1' disabled=busy || commentOffset === 0) Previous
+          span Page #{Math.floor(commentOffset / 25) + 1}
+          button.button.secondary(type='button' data-click='commentPage' data-direction='1' disabled=busy || !commentMore || commentOffset >= 10000) Next
+      form.comment-form.new-comment(data-submit='saveComment' data-key='new-comment-' + card.id + '-' + commentVersion)
+        fieldset(disabled=busy)
+          label.field
+            span Your name (optional)
+            input(name='author' maxlength='100' placeholder='Your name')
+          label.field
+            span Add a comment
+            textarea(name='content' required maxlength='1000' rows='3' placeholder='Share an update…')
+          button.button.primary(type='submit')= busy ? 'Saving…' : 'Post comment'
+  aside.detail-sidebar
+    section.panel
+      h2 Details
+      dl.metadata
+        dt Status
+        dd
+          span.status-badge(class=laneClass(card.status))= card.status
+        dt Priority
+        dd
+          span.priority(class=card.priority)= card.priority
+        dt Assignee
+        dd= card.assignee || 'Unassigned'
+        dt Due date
+        dd= dateLabel(card.due_date) || 'No due date'
+        dt Position
+        dd= card.archived ? 'Archived' : card.position + 1
+      if !card.archived
+        form.move-form(data-submit='moveCard' data-key='move-' + card.status + '-' + card.position)
+          fieldset(disabled=busy)
+            label.field
+              span Move to
+              select(name='status')
+                each status in statuses
+                  option(value=status selected=card.status === status)= status
+            label.field
+              span Position (optional, starts at 0)
+              input(type='number' min='0' step='1' name='position' placeholder='Keep / append to new column')
+            button.button.secondary(type='submit') Move card
+    section.panel
+      h2= card.archived ? 'Bring it back' : 'Put it away'
+      p.subtitle= card.archived ? 'Restore this card to the end of its column.' : 'Archive keeps the card and conversation for later.'
+      button.button.secondary(type='button' data-click='archiveCard' disabled=busy)= card.archived ? 'Restore card' : 'Archive card'
+      button.text-button.danger.delete-card(type='button' data-click='confirmDelete' data-target='card' disabled=busy) Delete permanently
+      if confirmDelete === 'card'
+        .delete-confirm(role='alert')
+          p Delete this card and all its comments permanently? This cannot be undone.
+          button.button.danger-button(type='button' data-click='deleteCard' disabled=busy) Delete card and comments
+          button.text-button(type='button' data-click='cancelDelete' disabled=busy) Cancel

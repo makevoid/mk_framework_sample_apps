@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0934d-bd9f-7220-8ac1-a8109b618136",
+  "input": {
+    "prompt": "A single pressed olive green maidenhair fern frond on parchment paper, centered botanical specimen emblem, subtle natural paper texture. Botanical specimen notebook, parchment and moss green, terracotta, olive canvas, natural sunlight. No text, letters, words, logos, UI, or watermark. Intended as custom website illustration or icon asset.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:49:00Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 357166,
+  "completedAt": "2026-09-12T01:49:35Z"
+}

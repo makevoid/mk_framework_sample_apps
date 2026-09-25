@@ -1,0 +1,18 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08ef6-4582-71f1-94c4-ecfdc023806e",
+  "input": {
+    "prompt": "An elegant brand emblem: two parallel folded lilac paper ribbons rising diagonally, sculptural lowercase double l suggestion, on a perfectly plain pale lavender background. Centered symbol fills 65 percent of frame, restrained premium 3D studio art, soft shadow, no text or watermark.",
+    "image_size": "square_hd",
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:34:59Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 39890,
+  "completedAt": "2026-09-11T05:35:33Z"
+}

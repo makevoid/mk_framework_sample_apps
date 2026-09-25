@@ -1,0 +1,337 @@
+a.skip(href='#main' data-click='skip') Skip to content
+header.topbar
+  a.wordmark(href='#/' aria-label='Assembly home') assembly
+    span.mark +
+  nav(aria-label='Main navigation')
+    a(href='#/' class=view==='browse'?'active':'') What’s on
+    a(href='#/registrations' class=view==='registrations'?'active':'') My places
+    if management
+      a(href='#/organizer') Organizer desk
+  .account
+    if user
+      span= user.name
+      button.link(data-click='logout' disabled=busy) Sign out ↗
+    else
+      a(href='#/login') Sign in ↗
+main#main(tabindex='-1' aria-busy=loading?'true':'false')
+  if error
+    .alert(role='alert')
+      strong Something needs a second look.
+      p= error
+      button(data-click='retry') Reload page
+  if notice
+    .notice(role='status')= notice
+  if loading
+    .loading Getting the room ready…
+  if view==='browse'
+    section.hero
+      .hero-copy
+        p.eyebrow LOCAL PEOPLE. SHARED CURIOSITY.
+        h1 GOOD THINGS
+          br
+          | HAPPEN
+          br
+          em TOGETHER.
+        .hero-bottom
+          p Workshops, conversations, and a reason to get out there. Find your people. Make something happen.
+          button.round-arrow(data-click='explore' aria-label='Explore upcoming events') ↘
+      .hero-art
+        img(src=art.hero alt='Mint and black photographic collage of people creating together in a workshop' width='1536' height='1024' fetchpriority='high')
+        span.art-label IN GOOD COMPANY / ZURICH
+        .free-stamp FREE EVENTS
+          br
+          | OPEN MINDS
+    .ticker
+      span SHOW UP.
+      span GET CURIOUS.
+      span MAKE CONNECTIONS.
+      span TAKE SOMETHING HOME.
+    section.directory
+      .section-head
+        div
+          p.eyebrow THE LOCAL LINEUP
+          h2 Find your next thing.
+        span.small= total+' upcoming events'
+      form.filters(data-submit='filter' data-key=JSON.stringify(filters))
+        label Search events
+          input(type='search' name='q' value=filters.q||'' placeholder='A topic, a new curiosity…')
+        label Topic
+          select(name='tag')
+            option(value='') All topics
+            each tag in tags
+              option(value=tag selected=filters.tag===tag data-key=tag)= label(tag)
+        label Date (UTC)
+          input(type='date' name='date' value=filters.date||'')
+        button(type='submit') Find events ↗
+        a.clear(href='#/') Clear
+      .calendar-strip(aria-label='Next fourteen days, UTC')
+        each day in days
+          button(data-click='day' data-date=day.id data-key=day.id class=(day.active?'has-event ':'')+(filters.date===day.id?'selected':'') aria-label='Events on '+day.id)
+            span= day.label
+            strong= day.number
+            i(aria-hidden='true')
+      .events-grid
+        each item in events
+          article.event-card(data-key=item.id)
+            a.poster(href='#/events/'+item.id)
+              img(src=image(item.image_url) alt='' width='1536' height='1024' loading='lazy')
+              span.date-chip= date(item.starts_at)
+              span.poster-arrow(aria-hidden='true') ↗
+            .card-meta
+              span= item.tags.map(label).join(' / ')
+              span FREE ENTRY
+            h3
+              a(href='#/events/'+item.id)= item.title
+            p= item.venue
+            .card-tail
+              span= time(item.starts_at)+' UTC'
+              span= item.available+' places available'
+      if !loading && !events.length
+        .empty
+          h3 Nothing on this page yet.
+          p Try another topic or date. A good gathering is worth finding.
+          a(href='#/') See all upcoming events ↗
+      .pagination
+        if Number(filters.offset||0)>0
+          button(data-click='page' data-delta='-12') ← Previous
+        if Number(filters.offset||0)+events.length<total
+          button(data-click='page' data-delta='12') More events →
+  if view==='detail' && event
+    .page-head
+      a.back(href='#/') ← The lineup
+      .detail-top
+        div
+          p.eyebrow= event.tags.map(label).join(' / ')+' · FREE EVENT'
+          h1= event.title
+          p.lead= event.description
+          p.meta= event.venue+' · Hosted by '+event.organizer
+        img.detail-art(src=image(event.image_url) alt='' width='1536' height='1024')
+    section.content-grid
+      .sessions
+        p.eyebrow YOUR SEAT AT THE TABLE
+        h2 Pick a session.
+        p.muted All times shown in UTC. Full sessions have a local waitlist.
+        each w in event.workshops
+          article.session-card(data-key=w.id)
+            .session-time
+              strong= date(w.starts_at)
+              span= time(w.starts_at)+'–'+time(w.ends_at)+' UTC'
+            h3= w.title
+            p= w.agenda
+            if w.speaker
+              p.small= 'With '+w.speaker.name
+            .session-actions
+              span.badge= new Date(w.starts_at)<=new Date() ? 'Registration closed' : (w.available ? w.available+' places left' : 'Waitlist open')
+              if myRegistration(w.id)
+                a.button.secondary(href='#/registrations')= myRegistration(w.id).status==='confirmed'?'Your place is confirmed ↗':'View your waitlist place ↗'
+              else
+                button(data-click='register' data-id=w.id disabled=busy||new Date(w.starts_at)<=new Date())= w.available?'Count me in ↗':'Join the waitlist ↗'
+              a.small(href=calendar(w.id) download='assembly.ics') Add to calendar ↓
+      aside.speaker-panel
+        p.eyebrow PEOPLE TO MEET
+        h2 The voices in the room.
+        each speaker in event.speakers
+          article.speaker(data-key=speaker.id)
+            span.avatar= speaker.name.slice(0,1)
+            h3= speaker.name
+            p= speaker.bio
+        p.small A place opens up? The next person on the waitlist is automatically confirmed. Check My places for updates.
+  if view==='login'
+    section.login-layout
+      .login-art
+        img(src=art.footer alt='' width='1536' height='1024')
+        h1 YOU BELONG
+          br
+          | IN THE ROOM.
+      form.login-form(data-submit='login' data-key=registering?'register':'login')
+        p.eyebrow MAKE YOURSELF AT HOME
+        h2= registering?'Meet your community.':'Good to see you.'
+        p= registering?'Create an account to save your place.':'Sign in to see your registrations and waitlist updates.'
+        if registering
+          label Your name
+            input(name='name' required maxlength='100' autocomplete='name')
+        label Email
+          input(type='email' name='email' required autocomplete='email')
+        label Password
+          input(type='password' name='password' required minlength=registering?'10':undefined maxlength='128' autocomplete=registering?'new-password':'current-password')
+        button(type='submit' disabled=busy)= registering?'Create account ↗':'Sign in ↗'
+        button.link(type='button' data-click='toggleRegister')= registering?'Already part of it? Sign in':'New here? Join Assembly'
+        details.demo
+          summary Try a demo account
+          p Organizer: organizer@assembly.test / organizer164778
+          p Member: member@assembly.test / member164778
+          p Admin: admin@assembly.test / admin164778
+  if view==='registrations'
+    section.page-head
+      p.eyebrow YOUR NEXT GOOD STORY
+      h1 My places.
+      p.lead Confirmed seats, waitlist updates and everything you are looking forward to.
+    section.ticket-list
+      each r in registrations
+        article.ticket(data-key=r.id)
+          .ticket-date
+            strong= date(r.starts_at)
+            span= time(r.starts_at)+' UTC'
+          .ticket-body
+            span.badge= r.checked_in_at?'Checked in':label(r.status)+(r.position?' · position '+r.position:'')
+            h3= r.title
+            p= r.event_title+' · '+r.venue
+          .ticket-actions
+            if r.status!=='cancelled'
+              a(href='#/events/'+r.event_id) Event details ↗
+              a(href=calendar(r.workshop_id) download='assembly.ics') Calendar ↓
+            if canCancel(r)
+              button.link(data-click='cancel' data-id=r.id disabled=busy) Cancel my place
+      if !loading && !registrations.length
+        .empty
+          h2 Your next thing is out there.
+          a.button(href='#/') Explore the lineup ↗
+  if view==='organizer'
+    section.page-head
+      p.eyebrow BEHIND THE GATHERING
+      .section-head
+        h1 Organizer desk.
+        if management
+          a.button(href='#/edit/new') + Create an event
+    section.manage-list
+      each item in events
+        article.manage-row(data-key=item.id)
+          img(src=image(item.image_url) alt='' width='1536' height='1024')
+          div
+            span.badge= label(item.status)
+            h3= item.title
+            p= item.workshops.length+' sessions · '+item.venue
+          a(href='#/edit/'+item.id) Edit event ↗
+          a(href='#/attendees/'+item.id) Attendees ↗
+      if !loading && !events.length
+        .empty Your next gathering starts here. Create your first draft.
+      .pagination
+        if Number(filters.offset||0)>0
+          button(data-click='page' data-delta='-12') ← Previous
+        if Number(filters.offset||0)+events.length<total
+          button(data-click='page' data-delta='12') More events →
+  if view==='editor' && management
+    section.page-head
+      a.back(href='#/organizer') ← Organizer desk
+      h1= draft.id?'Shape the gathering.':'Start something good.'
+      p.lead Save a draft, add sessions, then publish when you’re ready.
+    .editor-grid
+      form.event-form(data-submit='saveEvent' data-key='event-'+version)
+        h2 01 / The event
+        label Event title
+          input(name='title' value=draft.title required minlength='2' maxlength='140')
+        label The story
+          textarea(name='description' required minlength='10' maxlength='6000' rows='5')= draft.description
+        label Venue
+          input(name='venue' value=draft.venue required minlength='2' maxlength='200')
+        .field-pair
+          label Status
+            select(name='status')
+              each status in ['draft','published','cancelled']
+                option(value=status selected=draft.status===status data-key=status)= label(status)
+          label Poster
+            select(name='image_url')
+              each key in ['code','repair','games','hero']
+                option(value=key selected=draft.image_url===key data-key=key)= label(key)
+              if draft.image_url.startsWith('/uploads/')
+                option(value=draft.image_url selected=true) Uploaded poster
+        label Upload a poster (up to 5 MB)
+          input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' disabled=busy)
+        img.upload-preview(src=image(draft.image_url) alt='Selected event poster' width='1536' height='1024')
+        fieldset
+          legend Topics
+          .checks
+            each tag in tags
+              label(data-key=tag)
+                input(type='checkbox' name='tags' value=tag checked=draft.tags.includes(tag))
+                span= label(tag)
+        h3 Speakers
+        each person in draft.speakers
+          .speaker-row(data-key=person.key data-id=person.id)
+            label Name
+              input(data-field='name' value=person.name required)
+            label Short profile
+              textarea(data-field='bio' required)= person.bio
+            button.link(type='button' data-click='removeSpeaker' data-key=person.key) Remove speaker
+        button.secondary(type='button' data-click='addSpeaker') + Add speaker
+        button(type='submit' disabled=busy) Save event ↗
+      .session-editor
+        h2 02 / The sessions
+        if !event
+          p Save your event first, then add sessions with their own capacity and agenda.
+        if event
+          each w in event.workshops
+            article.mini-session(data-key=w.id)
+              h3= w.title
+              p= date(w.starts_at)+' · '+time(w.starts_at)+' UTC · '+w.capacity+' places'
+              button.link(data-click='editSession' data-id=w.id) Edit
+              button.link(data-click='deleteSession' data-id=w.id disabled=busy) Remove
+          form.session-form(data-submit='saveSession' data-key='session-'+version)
+            h3= sessionDraft.id?'Edit session':'Add a session'
+            label Session title
+              input(name='title' value=sessionDraft.title required minlength='2')
+            label Agenda
+              textarea(name='agenda' required minlength='2' rows='4')= sessionDraft.agenda
+            label Starts at (UTC)
+              input(type='datetime-local' name='starts_at' value=sessionDraft.starts_at required)
+            label Ends at (UTC)
+              input(type='datetime-local' name='ends_at' value=sessionDraft.ends_at required)
+            .field-pair
+              label Places
+                input(type='number' name='capacity' value=sessionDraft.capacity min='1' max='1000' required)
+              label Speaker
+                select(name='speaker_id')
+                  option(value='') No speaker
+                  each person in event.speakers
+                    option(value=person.id selected=Number(sessionDraft.speaker_id)===person.id data-key=person.id)= person.name
+            button(type='submit' disabled=busy) Save session ↗
+            if sessionDraft.id
+              button.link(type='button' data-click='newSession') Add another session
+  if view==='attendees' && event
+    section.page-head
+      a.back(href='#/organizer') ← Organizer desk
+      p.eyebrow= event.title
+      h1 The guest list.
+      .stats
+        div
+          strong= report.confirmed||0
+          span Confirmed
+        div
+          strong= report.waitlisted||0
+          span On the waitlist
+        div
+          strong= report.checked_in||0
+          span Checked in
+      p.muted Check-in opens 24 hours before each session and closes when it ends.
+    section.attendee-list
+      each r in attendees
+        article.attendee(data-key=r.id)
+          div
+            h3= r.person.name
+            p= r.person.email
+          div
+            strong= r.title
+            p= label(r.status)+(r.position?' · #'+r.position:'')
+          if canCheckin(r)
+            button(data-click='checkin' data-id=r.id data-checked=r.checked_in_at?'true':'false' disabled=busy)= r.checked_in_at?'Undo check-in':'Check in ↗'
+          else
+            span.small= r.checked_in_at?'Checked in':'Check-in unavailable'
+      if !loading && !attendees.length
+        .empty The guest list is quiet for now. Share your published event to bring people together.
+  if view==='missing'
+    .empty
+      h1 This room is empty.
+      a(href='#/') Back to the lineup
+footer
+  .footer-main
+    img(src=art.footer alt='' width='1536' height='1024' loading='lazy')
+    div
+      p.eyebrow MORE THAN AN EVENT DIRECTORY
+      h2 A little less scrolling.
+        br
+        | A little more showing up.
+      a(href='#/') Find your next thing ↗
+  .footer-bottom
+    strong assembly +
+    span LOCAL EVENTS. REAL CONNECTIONS.
+    a(href='/samples.html') The sample collection ↗

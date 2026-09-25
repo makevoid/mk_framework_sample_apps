@@ -1,0 +1,57 @@
+[
+  {
+    "title": "Autumn issue / cover system",
+    "description": "Three covers. One visual language. The final color proof is on the desk.",
+    "deliverable": "Design",
+    "day_offset": 2,
+    "brief_ready": true,
+    "proof_ready": true,
+    "approved": false,
+    "blocker": "",
+    "status": "In Progress"
+  },
+  {
+    "title": "A moving portrait of the studio",
+    "description": "A 45-second film for the launch. Picture is locked.",
+    "deliverable": "Film",
+    "day_offset": 4,
+    "brief_ready": true,
+    "proof_ready": false,
+    "approved": false,
+    "blocker": "Final sound mix from the editor",
+    "status": "In Progress"
+  },
+  {
+    "title": "The September dispatch",
+    "description": "A short studio letter, ready for the next chapter.",
+    "deliverable": "Editorial",
+    "day_offset": 0,
+    "brief_ready": true,
+    "proof_ready": true,
+    "approved": true,
+    "blocker": "",
+    "status": "In Progress"
+  },
+  {
+    "title": "A home for the new collection",
+    "description": "Landing page design and a responsive prototype.",
+    "deliverable": "Digital",
+    "day_offset": -1,
+    "brief_ready": true,
+    "proof_ready": false,
+    "approved": false,
+    "blocker": "",
+    "status": "Todo"
+  },
+  {
+    "title": "Open studio / invitation",
+    "description": "The printed invitation, checked and handed over.",
+    "deliverable": "Design",
+    "day_offset": -2,
+    "brief_ready": true,
+    "proof_ready": true,
+    "approved": true,
+    "blocker": "",
+    "status": "Done"
+  }
+]

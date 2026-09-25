@@ -1,0 +1,34 @@
+a.back-link(href=card ? '#/cards/' + card.id : '#/') ← #{card ? 'Back to card' : 'Back to board'}
+.page-heading
+  div
+    p.eyebrow= card ? 'MAKE IT YOURS' : 'FROM IDEA TO ACTION'
+    h1= card ? 'Edit card' : 'What’s next?'
+    p.subtitle= card ? 'Keep the details up to date.' : 'Give your next step a name. The rest can come later.'
+form.editor.panel(data-submit='saveCard' data-key=card ? 'edit-' + card.id : 'new-' + newStatus)
+  fieldset(disabled=busy)
+    label.field
+      span Title
+      input(name='title' required maxlength='100' value=draft.title placeholder='What needs to happen?')
+    label.field
+      span Description
+      textarea(name='description' maxlength='10000' rows='6' placeholder='A little context, a checklist, or a definition of done…')= draft.description || ''
+    .field-grid
+      label.field
+        span Status
+        select(name='status')
+          each status in statuses
+            option(value=status selected=draft.status === status)= status
+      label.field
+        span Priority
+        select(name='priority')
+          each priority in priorities
+            option(value=priority selected=draft.priority === priority)= priority.charAt(0).toUpperCase() + priority.slice(1)
+      label.field
+        span Assignee
+        input(name='assignee' maxlength='100' value=draft.assignee || '' placeholder='Who’s taking this on?')
+      label.field
+        span Due date
+        input(type='date' name='due_date' value=draft.due_date || '')
+    .form-footer
+      a.button.secondary(href=card ? '#/cards/' + card.id : '#/') Cancel
+      button.button.primary(type='submit')= busy ? 'Saving…' : card ? 'Save changes' : 'Create card'

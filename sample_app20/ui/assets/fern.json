@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0934c-9ff5-7f03-83a2-7be6f3321d1a",
+  "input": {
+    "prompt": "Delicate arching Boston fern in an aged moss green ceramic pot on cream stone, sunlight, botanical editorial portrait, exquisite leaf detail. Botanical specimen notebook, parchment and moss green, terracotta, olive canvas, natural sunlight. No text, letters, words, logos, UI, or watermark. Intended as custom website illustration or icon asset.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:47:47Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 455238,
+  "completedAt": "2026-09-12T01:48:25Z"
+}

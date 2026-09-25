@@ -1,0 +1,66 @@
+.page-heading
+  div
+    p.eyebrow THE PROTOTYPE WORKBENCH
+    h1= d.game.name
+    p= d.game.description
+  .heading-actions
+    button.secondary(type='button' data-click='edit' data-kind='game' data-id=d.game.id) Design notes ↗
+    button(type='button' data-click='edit' data-kind='prototype' disabled=!d.rules.length || !d.revisions.length) Assemble prototype +
+if !prototype
+  .empty
+    h2 Every game starts on paper.
+    p Add a rules revision and a component proof, then assemble a prototype.
+    a.button(href='#/library') Open rules & cards ↗
+    if !d.rules.length && !d.definitions.length && !d.scenarios.length && !d.questions.length
+      button.text-button(type='button' data-click='remove' data-resource='games' data-id=d.game.id data-version=d.game.version) Remove unused game
+else
+  .prototype-tabs(aria-label='Select an exact prototype')
+    each p in d.prototypes
+      button(type='button' data-click='prototype' data-id=p.id data-key=p.id class=prototype.id === p.id ? 'selected' : '' aria-pressed=prototype.id === p.id ? 'true' : 'false')
+        span= 'P' + count(p.id)
+        b= p.title
+        small FROZEN
+  .workbench-grid
+    section.card-table
+      .table-caption
+        span.eyebrow THE COMPONENT RACK
+        span= manifest.components.reduce((sum, c) => sum + c.quantity, 0) + ' pieces / ' + manifest.components.length + ' proofs'
+      .card-rack
+        each card in manifest.components
+          article.playing-card(data-key=card.definition.id)
+            .card-art
+              img(src=image(card.revision.asset_key) alt=card.definition.name + ', illustrative game card' width='1024' height='1536')
+              span.card-index= count(card.definition.id)
+              span.quantity= '×' + card.quantity
+            .card-copy
+              small= card.definition.kind
+              h3= card.definition.name
+              p= card.revision.text
+              details
+                summary Proof details
+                p= card.revision.title
+                small= 'Original proof #' + card.revision.id
+      .table-foot
+        span ◈ Exact artwork, rules and quantities are preserved together.
+        a(href='#/library') Develop the next proof ↗
+    aside.rule-sheet
+      p.eyebrow THE RULES AT THIS TABLE
+      h2= manifest.rules.title
+      span.pill= manifest.rules.scoring_label
+      p.rules-text= manifest.rules.text
+      .rule-range
+        span Player score range
+        strong= manifest.rules.score_min + ' — ' + manifest.rules.score_max
+      p.small= 'Rules revision #' + manifest.rules.id + ' · frozen ' + date(prototype.created_at)
+      button(type='button' data-click='edit' data-kind='start' disabled=!d.scenarios.length) Play this prototype ↗
+  .workbench-bottom
+    .studio-photo
+      img(src=art.tabletop alt='A lavender tabletop with blank prototype cards and amber counters' width='1536' height='1024' loading='lazy')
+      div
+        span.eyebrow MAKE ROOM FOR DISCOVERY
+        h2 The next move is a question.
+    .next-session
+      p.eyebrow BACK AT THE TABLE
+      h2= d.sessions.filter(s => s.status === 'open').length + ' sessions in progress'
+      p Record what happened, how it felt and which version made it possible.
+      a.button.secondary(href='#/sessions') Open the session notebook ↗

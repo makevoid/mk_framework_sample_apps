@@ -1,0 +1,68 @@
+inherit_mode:
+  merge:
+    - Exclude
+
+AllCops:
+  Exclude:
+    - '**/vendor/**/*'
+    - '**/node_modules/**/*'
+    - 'artifacts/**/*'
+    - 'dist/**/*'
+
+Layout/ElseAlignment:
+  Enabled: true
+
+Layout/EndAlignment:
+  Enabled: true
+
+Layout/LineLength:
+  Max: 180
+
+Layout/SpaceAroundEqualsInParameterDefault:
+  Enabled: false
+
+Lint/UnusedBlockArgument:
+  Enabled: false
+
+Lint/UnusedMethodArgument:
+  Enabled: false
+
+Metrics/AbcSize:
+  Max: 30
+
+Metrics/MethodLength:
+  Max: 15
+
+Naming/RescuedExceptionsVariableName:
+  PreferredName: err
+
+Style/ClassAndModuleChildren:
+  Enabled: false
+
+Style/FrozenStringLiteralComment:
+  Enabled: false
+
+Style/StringLiterals:
+  Enabled: false
+
+Style/SymbolArray:
+  Enabled: true
+  EnforcedStyle: brackets
+
+Style/TrailingCommaInHashLiteral:
+  Enabled: true
+  EnforcedStyleForMultiline: no_comma
+
+Style/WordArray:
+  Enabled: false
+
+Style/Documentation:
+  Enabled: false
+
+# Spec groups collect explicit examples; individual examples still have a limit.
+Metrics/BlockLength:
+  AllowedMethods:
+    - describe
+
+Style/MixinUsage:
+  Enabled: false

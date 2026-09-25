@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a099a8-719d-7fb3-98b9-9cb9b21e8427",
+  "input": {
+    "prompt": "Intimate editorial documentary photograph inside a small independent print workshop. Close view of orderly metal movable type trays, cream paper proofs without readable words, ink roller with muted oxblood red ink, soft side daylight. Tactile materials, quiet craftsmanship, warm gray and ivory palette, subtle analog film grain. Landscape composition. No legible text, no logos, no watermarks. Used as secondary story photograph in an independent magazine newsroom.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-13T07:25:48Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 221890,
+  "completedAt": "2026-09-13T07:26:26Z"
+}

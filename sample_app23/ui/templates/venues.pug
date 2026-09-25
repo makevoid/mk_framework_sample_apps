@@ -1,0 +1,34 @@
+.page-heading
+  div
+    p.eyebrow HOME IS WHERE THE PITCH IS
+    h1 The grounds
+  .button-group
+    a.button(href='#/new/availability_windows') + Availability window
+    a.button.primary(href='#/new/venues') + Add a ground
+.venue-board
+  each venue in venues
+    article.venue-column(data-key=venue.id)
+      .venue-top
+        p.eyebrow= venue.surface
+        h2= venue.name
+        p= venue.address
+        a.text-link(href='#/edit/venues/' + venue.id) Ground details ↗
+      .venue-availability
+        h3 Availability · UTC
+        each window in windows.filter(w => w.venue_id === venue.id)
+          a.window-row(data-key=window.id href='#/edit/availability_windows/' + window.id)
+            span= date(window.starts_at) + ' ' + time(window.starts_at) + ' → ' + date(window.ends_at) + ' ' + time(window.ends_at)
+        if !windows.some(w => w.venue_id === venue.id)
+          p.warning-text No availability added. Publication will be blocked.
+      h3.ground-fixtures Next on this pitch
+      each match in fixtures.filter(item => item.venue_id === venue.id && ['draft','scheduled','started'].includes(item.status))
+        a.venue-fixture(data-key=match.id href='#/match/' + match.id)
+          span= date(match.starts_at) + ' · ' + time(match.starts_at)
+          strong= match.home.code + ' v ' + match.away.code
+          small(class=match.conflicts.length ? 'warning-text' : '')= match.conflicts.length ? match.conflicts.join(' · ') : 'Schedule clear'
+      if !fixtures.some(item => item.venue_id === venue.id && ['draft','scheduled','started'].includes(item.status))
+        p.muted No upcoming fixtures.
+if !venues.length
+  .empty
+    h2 A place to play.
+    p Add a ground and a time window before you generate the season.

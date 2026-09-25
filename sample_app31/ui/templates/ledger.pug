@@ -1,0 +1,59 @@
+.page-heading
+  div
+    p.eyebrow EVERY UNIT, ACCOUNTED FOR
+    h1 Nothing disappears.<br><em>Follow the balance.</em>
+    p Opening storage and source inflow become deliveries, losses, spill and closing storage.
+  if d.run && d.run.status === 'running'
+    button(type='button' data-click='edit' data-kind='advance') Resolve the next turn ↗
+if !d.run || !turns.length
+  .empty-ledger
+    img(src=art.cistern alt='A miniature reservoir holding clear blue water' width='1024' height='1024')
+    h2 A story in whole units.
+    p Choose a saved run above, or start one from the network and resolve its first turn.
+    a.button(href='#/') Back to the network ↗
+else
+  .history-chart
+    .section-heading
+      h2 A run, <em>in flow.</em>
+      .chart-legend
+        span.blue Delivered
+        span.orange Unmet demand
+        span.mint Stored
+    .chart-columns
+      each turn in turns
+        button.chart-column(type='button' data-click='chartTurn' data-number=turn.number data-key=turn.id aria-label='Inspect turn ' + turn.number class=d.selected_turn && d.selected_turn.id === turn.id ? 'selected' : '')
+          .bars
+            span.delivered(style='height:' + turn.delivered / maxChart * 100 + '%')
+            span.shortage(style='height:' + turn.shortage / maxChart * 100 + '%')
+            span.stored(style='height:' + turn.closing / maxChart * 100 + '%')
+          strong= String(turn.number).padStart(2,'0')
+    p.small Select a turn to inspect its exact balance and downstream records.
+  .table-scroll
+    table.water-table
+      caption Exact turn balances / whole units
+      thead
+        tr
+          each heading in ['Turn','Opening','Inflow','Delivered','Loss','Spill','Closing','Unmet']
+            th(scope='col' data-key=heading)= heading
+      tbody
+        each turn in turns
+          tr(data-key=turn.id class=d.selected_turn && d.selected_turn.id === turn.id ? 'selected' : '')
+            th(scope='row')
+              button.text-button(type='button' data-click='chartTurn' data-number=turn.number)= String(turn.number).padStart(2,'0')
+            each key in ['opening','inflow','delivered','lost','spilled','closing','shortage']
+              td(data-key=key)= format(turn[key])
+  if d.selected_turn
+    .section-heading
+      h2= 'Turn ' + d.selected_turn.number + ', place by place.'
+      a.text-button(href='#/') See it on the map ↗
+    .ledger-grid
+      each entry in ledger
+        article.ledger-card(data-key=entry.key)
+          p.eyebrow= entry.key
+          h3= nodeName(entry.key)
+          dl
+            each row in [{name:'Received from channels',key:'received'},{name:'Opening storage',key:'opening'},{name:'External inflow',key:'inflow'},{name:'Delivered to demand',key:'delivered'},{name:'Sent into channels',key:'sent'},{name:'Lost within those channels',key:'lost'},{name:'Spilled here',key:'spilled'},{name:'Closing storage',key:'closing'},{name:'Unmet demand',key:'shortage'}]
+              div(data-key=row.key)
+                dt= row.name
+                dd= format(entry[row.key])
+    p.boundary-note Channel loss is part of gross water sent, so it is not subtracted a second time from a node’s local balance. The whole-network balance counts loss once.

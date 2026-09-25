@@ -1,0 +1,77 @@
+.hexworld-shell
+  a.skip(href='#main' data-click='skip') Skip to the atlas
+  nav.rail(aria-label='Atlas chapters')
+    a.rail-brand(href='#/' aria-label='Hexworld atlas') ⬡
+    each item in [{path:'/',view:'atlas',name:'Atlas',icon:'◈'},{path:'/places',view:'places',name:'Places',icon:'⌂'},{path:'/factions',view:'factions',name:'Factions',icon:'⚑'},{path:'/chronicle',view:'chronicle',name:'Chronicle',icon:'◷'},{path:'/proposals',view:'proposals',name:'Proposals',icon:'⌁'},{path:'/compare',view:'compare',name:'Compare',icon:'⑂'}]
+      a(data-key=item.view href='#' + item.path class=view === item.view ? 'active' : '')
+        b= item.icon
+        span= item.name
+    a.rail-collection(href='/samples.html') ALL<br>WORLDS ↗
+  .atlas-workspace
+    header.topbar
+      a.brand(href='#/') hexworld
+      span.brand-note AN ATLAS OF<br>IMAGINED PLACES
+      .world-control
+        label.sr-only(for='world-select') Current world
+        select#world-select(data-controlled data-change='world')
+          if !d.worlds.length
+            option No worlds yet
+          each world in d.worlds
+            option(data-key=world.id value=world.id selected=d.world && d.world.id === world.id)= world.name
+      button.text-button(type='button' data-click='edit' data-kind='world') New world +
+    main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
+      if loading
+        .empty-state Unfolding the atlas…
+      else if error && !editor
+        .error(role='alert')
+          p= error
+          button(type='button' data-click='retry') Reload the current atlas
+      else if view === 'missing'
+        .empty-state This page is beyond the charted world.
+      else if !d.world
+        .welcome
+          img(src=art.atlas alt='An illustrated fictional peninsula with mountains, forests and waterways' width='1536' height='1024')
+          p.eyebrow EVERY WORLD STARTS WITH A MARK
+          h1 Somewhere,<br>yet unwritten.
+          p Give an imagined place its geography, its people and a history of its own.
+          button(type='button' data-click='edit' data-kind='world') Unfold a new world ↗
+      else
+        if notice
+          .notice(role='status')= notice
+        .draft-toolbar
+          .draft-select
+            label(for='draft-select') CURRENT MANUSCRIPT
+            select#draft-select(data-controlled data-change='draft')
+              if !d.drafts.length
+                option No drafts yet
+              each draft in d.drafts
+                option(data-key=draft.id value=draft.id selected=d.draft && d.draft.id === draft.id)= draft.title + ' / ' + draft.year
+          if d.draft
+            span.era-status= d.draft.status === 'published' ? '● Era preserved' : '○ Unwritten history'
+          button.text-button(type='button' data-click='edit' data-kind='draft') New blank atlas +
+        if !d.draft
+          .welcome.blank-atlas
+            img(src=art.atlas alt='A richly illustrated fictional landscape ready for its own history' width='1536' height='1024')
+            h1 A world awaiting<br>its first chapter.
+            p Begin a draft with a blank grassland grid. Paint every piece of geography yourself.
+            button(type='button' data-click='edit' data-kind='draft') Begin a manuscript +
+            if !d.factions.length
+              button.text-button(type='button' data-click='remove' data-resource='worlds' data-id=d.world.id data-version=d.world.version) Remove unused world
+        else
+          if view === 'atlas'
+            include atlas.pug
+          if view === 'places'
+            include places.pug
+          if view === 'factions'
+            include factions.pug
+          if view === 'chronicle'
+            include chronicle.pug
+          if view === 'proposals'
+            include proposals.pug
+          if view === 'compare'
+            include compare.pug
+      if editor
+        include editor.pug
+    footer
+      span HEXWORLD / A FICTIONAL WORLD, CAREFULLY KEPT.
+      p Manual geography. Imagined history. A world of your own.

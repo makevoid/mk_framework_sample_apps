@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09159-66b1-72c3-9a6e-868218c140ff",
+  "input": {
+    "prompt": "Editorial photograph of a peaceful contemporary design studio with lilac chairs, pale oak table, mint green architectural panels and large sunlit windows, no people, no visible screen content, aspirational but human work environment, sophisticated natural materials, no text no logos no watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T16:42:30Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 389652,
+  "completedAt": "2026-09-11T16:43:08Z"
+}

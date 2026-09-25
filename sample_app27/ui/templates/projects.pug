@@ -1,0 +1,55 @@
+.neighborhood-hero
+  .hero-copy
+    p.eyebrow THE WILLOW QUARTER / SHARED POSSIBILITIES
+    h1 A neighborhood<br>we make <em>together.</em>
+    p= d.round.description
+    .hero-action
+      a.button(href='#/ballot') Make your voice count ↗
+      span.status-pill(class=d.round.status)= d.round.status === 'voting' ? 'Voting is open' : d.round.status
+  .hero-model
+    img(src=art.neighborhood alt='A colorful architectural miniature of a fictional neighborhood with gardens and shared spaces' width='1536' height='1024' fetchpriority='high')
+    span.model-caption WILLOW QUARTER / AN ILLUSTRATED POSSIBILITY
+.budget-ribbon
+  .budget-amount
+    span.eyebrow ONE SHARED BUDGET
+    strong= money(rules ? rules.budget_cents : d.round.budget_cents)
+  .budget-context
+    h2 Small places. Shared possibilities.
+    p Approve the ideas you support. The count follows a clear, frozen order and funds what fits.
+  .round-stamp
+    span= number(eligible.length)
+    small ELIGIBLE IDEAS
+.section-heading.projects-heading
+  div
+    p.eyebrow LOOK AROUND. IMAGINE WHAT COULD CHANGE.
+    h2 The ideas on our doorstep.
+  form.project-search(data-submit='search')
+    label.sr-only(for='project-search') Search project ideas
+    input#project-search(name='q' type='search' value=query placeholder='Find an idea or theme…')
+    button.secondary(type='submit') Search
+.project-grid
+  if !filtered.length
+    .empty No matching ideas. Try another search or add a proposal from the round desk.
+  each project in filtered
+    article.project-card(data-key=project.id)
+      a.project-image(href='#/project/' + project.id)
+        img(src=image(project.asset_key) alt=project.title + ', illustrative miniature' width='1536' height='1024' loading='lazy')
+        span.project-number= number(project.id)
+        span.project-theme= project.category
+      .project-content
+        .project-cost= project.cost ? money(project.cost.amount_cents) : 'Estimate pending'
+        a(href='#/project/' + project.id)
+          h3= project.title
+        p= project.description
+        .project-card-foot
+          a.text-button(href='#/project/' + project.id) Take a closer look ↗
+          if canVote && project.eligibility && project.eligibility.decision === 'eligible'
+            button.approve(type='button' data-click='toggle' data-id=project.id class=choices.includes(project.id) ? 'chosen' : '' aria-pressed=choices.includes(project.id) ? 'true' : 'false' aria-label='Approve ' + project.title)= choices.includes(project.id) ? '✓ Approved' : '+ Approve'
+          else
+            span.small= project.eligibility && project.eligibility.decision === 'eligible' ? d.submitted ? 'Ballot preserved' : 'Eligible idea' : 'Not yet eligible'
+if canVote
+  .ballot-dock
+    div
+      b= choices.length + ' ideas on your ballot'
+      span= changed ? 'Unsaved choices / review and save' : d.draft ? 'Draft saved / ready to review' : 'Approve as many or as few as you wish'
+    a.button(href='#/ballot') Review your ballot ↗

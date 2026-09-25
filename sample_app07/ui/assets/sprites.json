@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08ef7-36e2-75b3-a67b-36cb9b3ffbaf",
+  "input": {
+    "prompt": "A perfectly aligned horizontal row of four separate lavender clay miniature icons: stacked cards, archive box, calendar, comment bubble. Each at center of its equal-width quarter of the canvas, identical scale with generous padding. Plain pale lavender background, soft shadows, tactile premium 3D icon sprite sheet, no text, letters or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:36:01Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 46072,
+  "completedAt": "2026-09-11T05:36:28Z"
+}

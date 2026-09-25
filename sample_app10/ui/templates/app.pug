@@ -1,0 +1,253 @@
+a.skip(href='#main' data-click='skipToContent') Skip to content
+.shell
+  header.header
+    a.wordmark(href='#/')
+      img(src=art.brand alt='' width='1024' height='1024')
+      span buildlog
+      span.wordmark-dot .
+    nav(aria-label='Main navigation')
+      a(href='#/journal' aria-current=kind === 'article' ? 'page' : null) Journal
+      a(href='#/projects' aria-current=kind === 'project' ? 'page' : null) Projects
+      a.nav-admin(href='#/admin') The workbench ↗
+  main#main(aria-busy=String(loading || busy) tabindex='-1')
+    if error
+      .alert(role='alert')
+        p= error
+        button(data-click='retry' type='button' disabled=busy) Retry
+    if notice
+      .notice(role='status')= notice
+    if loading
+      .loading(role='status') Opening the notebook…
+    else if view === 'home' || view === 'list'
+      if view === 'home'
+        section.hero
+          .hero-copy
+            p.eyebrow A DEVELOPER’S FIELD NOTES / VOL. 01
+            h1 Good things, built with intention.
+            p.intro Notes on software, systems, and the small decisions that make a difference. A journal from the workbench.
+            a.button(href='#/journal') Read the journal ↗
+            .hero-meta
+              span INDEPENDENT THINKING
+              span= catalog.articles + ' ARTICLES / ' + catalog.projects + ' PROJECTS'
+          .hero-art
+            img(src=art.hero alt='Sculptural orange keyboard and modular aluminium computer forms on a sunlit desk' width='1536' height='1024')
+            span.art-label IDEAS → EXPERIMENTS → SOMETHING REAL
+      else
+        .page-heading
+          p.eyebrow= kind === 'project' ? 'SELECTED WORK / BUILT & LEARNED' : 'FROM THE NOTEBOOK'
+          h1= kind === 'project' ? 'Things I’ve been building.' : 'Notes worth sharing.'
+          p.intro= kind === 'project' ? 'Small tools, useful experiments, and the decisions behind them.' : 'Software, craft, and making space for a little curiosity.'
+      section.collection
+        .section-heading
+          h2= view === 'home' ? 'Fresh from the workbench.' : kind === 'project' ? 'The projects' : 'The journal'
+          span.mono= total + ' ENTRIES'
+        form.filters(data-submit='search' data-key=kind + query + tag + series)
+          label
+            span.sr-only Search entries
+            input(name='q' value=query placeholder='Find an idea…' maxlength='120')
+          label
+            span.sr-only Technology or topic
+            select(name='tag')
+              option(value='') All topics
+              each item in catalog.tags
+                option(value=item.name selected=tag === item.name)= item.name
+          label
+            span.sr-only Article series
+            select(name='series')
+              option(value='') All series
+              each item in catalog.series
+                option(value=item selected=series === item)= item
+          button(type='submit') Search ↗
+        if !entries.length
+          .empty
+            span.empty-icon(style='background-image:url(' + art.sprites + ')' aria-hidden='true')
+            h3 A blank page, for now.
+            p Try another topic or search, or return after the next publication.
+        .cards
+          each item in entries
+            article.card(data-key=item.id)
+              a.card-art(href=url(item))
+                img(src=image(item.cover) alt='' width='1536' height='1024' loading='lazy')
+                span.type= item.kind === 'project' ? 'PROJECT / CASE STUDY' : 'ARTICLE / ' + item.reading_minutes + ' MIN'
+              .card-body
+                .tags
+                  each name in item.tags
+                    span(data-key=name)= name
+                a(href=url(item))
+                  h3= item.title
+                p= item.summary
+                .card-bottom
+                  span= date(item.published_at)
+                  a(href=url(item) aria-label='Read ' + item.title) Read story ↗
+        .pagination
+          button(data-click='previous' type='button' disabled=offset === 0) ← Previous
+          span= total ? (offset + 1) + '–' + Math.min(offset + entries.length, total) + ' / ' + total : '0 entries'
+          button(data-click='next' type='button' disabled=offset + entries.length >= total) Next →
+      if view === 'home'
+        section.bottom-art
+          div
+            p.eyebrow MADE WITH CURIOSITY
+            h2 Less noise. More making.
+            p A collection of small things, thoughtfully put together.
+          img(src=art.footer alt='' width='1536' height='1024' loading='lazy')
+    else if view === 'detail' && entry
+      article.detail
+        a.back(href=entry.kind === 'project' ? '#/projects' : '#/journal') ← Back to #{entry.kind === 'project' ? 'projects' : 'journal'}
+        .detail-heading
+          p.eyebrow= entry.kind + ' / ' + entry.reading_minutes + ' MIN READ / ' + date(entry.published_at)
+          h1= entry.title
+          p.intro= entry.summary
+          .tags
+            each name in entry.tags
+              a(data-key=name href='#/journal?tag=' + encodeURIComponent(name))= name
+          if entry.series
+            a.series-link(href='#/journal?series=' + encodeURIComponent(entry.series))= 'PART OF: ' + entry.series + ' →'
+        img.detail-cover(src=image(entry.cover) alt='' width='1536' height='1024')
+        .markdown!= markdown(entry.body)
+        if entry.source_url || entry.demo_url
+          .project-links
+            if entry.source_url
+              a.button(href=entry.source_url target='_blank' rel='noopener noreferrer') Source code ↗
+            if entry.demo_url
+              a.button.secondary(href=entry.demo_url target='_blank' rel='noopener noreferrer') Live demo ↗
+        if entry.images.length
+          section.gallery
+            h2 In detail.
+            each shot in entry.images
+              figure(data-key=shot.id)
+                img(src=image(shot.url) alt=shot.caption width='1536' height='1024' loading='lazy')
+                figcaption= shot.caption
+        if entry.related.length
+          section.related
+            p.eyebrow CONNECTED IDEAS
+            each related in entry.related
+              a(data-key=related.id href=url(related))
+                span= related.kind
+                h3= related.title
+                span ↗
+    else if view === 'login'
+      section.login
+        img(src=art.hero alt='' width='1536' height='1024')
+        div
+          p.eyebrow THE PRIVATE WORKBENCH
+          h1 A little space to make things.
+          p.intro Sign in to write, revise, and share your next idea.
+          form(data-submit='login')
+            label
+              span Editor password
+              input(name='password' type='password' autocomplete='current-password' required disabled=busy)
+            button.button(type='submit' disabled=busy) Enter the workbench ↗
+    else if view === 'admin'
+      section.workspace
+        .section-heading
+          div
+            p.eyebrow YOUR PRIVATE WORKBENCH
+            h1 The things in progress.
+          button(type='button' data-click='logout' disabled=busy) Sign out
+        .admin-toolbar
+          a.button(href='#/write/new') New entry +
+          span= total + ' articles & projects'
+        each item in entries
+          article.editor-row(data-key=item.id)
+            img(src=image(item.cover) alt='' width='1536' height='1024')
+            div
+              p.eyebrow= item.kind + ' / ' + item.status
+              h3= item.title
+              small= item.slug
+            a.button.secondary(href='#/write/' + item.id) Edit & preview ↗
+        if !entries.length
+          p.empty Start with an article or a project. Your drafts stay private.
+        .pagination
+          button(data-click='previous' type='button' disabled=offset === 0) ← Previous
+          span= total + ' entries'
+          button(data-click='next' type='button' disabled=offset + entries.length >= total) Next →
+    else if view === 'editor'
+      section.editor-page
+        a.back(href='#/admin') ← The workbench
+        .section-heading
+          div
+            p.eyebrow WRITE / REVISE / SHARE
+            h1= draft.id ? 'Make it your own.' : 'Start with an idea.'
+          if draft.id
+            button.danger(data-click='askDelete' type='button') Delete entry
+        if confirmDelete
+          .alert(role='alert')
+            p Delete this entry and its links permanently?
+            button(data-click='delete' type='button' disabled=busy) Delete permanently
+            button(data-click='cancelDelete' type='button') Cancel
+        form.editor(data-submit='save' data-key='editor-' + version)
+          fieldset(disabled=busy)
+            .two-columns
+              label
+                span Type
+                select(name='kind')
+                  option(value='article' selected=draft.kind === 'article') Article
+                  option(value='project' selected=draft.kind === 'project') Project
+              label
+                span Publication
+                select(name='status')
+                  option(value='draft' selected=draft.status === 'draft') Private draft
+                  option(value='published' selected=draft.status === 'published') Published
+            label
+              span Title
+              input(name='title' value=draft.title required maxlength='160')
+            label
+              span Slug · stays unchanged when the title changes
+              input(name='slug' value=draft.slug placeholder='generated-from-title' pattern='[a-z0-9]+(-[a-z0-9]+)*' maxlength='160')
+            label
+              span Short introduction
+              textarea(name='summary' rows='3' maxlength='600')= draft.summary
+            label
+              span Article or case study · Markdown supported
+              textarea.code-input(name='body' rows='18' required maxlength='100000')= draft.body
+            button(type='button' data-click='preview')= preview ? 'Hide preview' : 'Preview Markdown ↗'
+            if preview
+              .preview
+                p.eyebrow PRIVATE PREVIEW · NOT YET SAVED
+                h2= draft.title
+                .markdown!= markdown(draft.body)
+            .two-columns
+              label
+                span Topics & technologies · comma separated
+                input(name='tags' value=draft.tags.join(', ') placeholder='ruby, javascript, design')
+              label
+                span Series · optional
+                input(name='series' value=draft.series maxlength='80')
+            label.check-label
+              input(type='checkbox' name='featured' checked=draft.featured)
+              span Feature this entry
+            .cover-editor
+              img(src=image(draft.cover) alt='Entry cover' width='1536' height='1024')
+              label
+                span Upload cover · PNG, JPEG, WebP · max 5 MB
+                input(type='file' accept='image/png,image/jpeg,image/webp' data-change='cover')
+            .two-columns
+              label
+                span Source code URL · optional
+                input(name='source_url' type='url' value=draft.source_url)
+              label
+                span Live demo URL · optional
+                input(name='demo_url' type='url' value=draft.demo_url)
+            label
+              span Related articles & projects · hold Ctrl / Cmd to select several
+              select(name='related_ids' multiple size='5')
+                each item in choices
+                  option(data-key=item.id value=item.id selected=draft.related_ids.includes(item.id))= item.title + ' (' + item.status + ')'
+            label
+              span Project screenshots · up to 12
+              input(type='file' accept='image/png,image/jpeg,image/webp' multiple data-change='gallery')
+            .edit-gallery
+              each shot, index in draft.images
+                div(data-key=shot.url + '-' + index)
+                  img(src=image(shot.url) alt=shot.caption width='1536' height='1024')
+                  small= shot.caption
+                  button(data-click='removeImage' type='button' data-index=index) Remove
+            button.button(type='submit')= busy ? 'Saving…' : 'Save entry ↗'
+    else
+      .empty
+        h1 This page is still unwritten.
+        a.button(href='#/') Return to the journal
+  footer.footer
+    a.wordmark(href='#/') buildlog.
+    p AN INDEPENDENT JOURNAL OF SOFTWARE & CRAFT
+    a(href='/samples.html') All samples ↗

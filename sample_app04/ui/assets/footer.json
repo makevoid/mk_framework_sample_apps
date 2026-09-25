@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f06-cbb5-76f2-86e6-94776e494806",
+  "input": {
+    "prompt": "An intimate atmospheric close-up editorial photograph, a different angle of quiet design studio editorial photograph, open unprinted journal, moss green glass vase, architectural sunlight and cream cotton paper. Beautiful tactile materials, soft long shadows, poetic serene framing, premium design magazine photography, palette #3e6654 and #f6f6f0. Wide composition for a website footer feature, no words, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:53:02Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 192864,
+  "completedAt": "2026-09-11T05:53:36Z"
+}

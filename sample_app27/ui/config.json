@@ -1,0 +1,42 @@
+{
+  "number": 27,
+  "name": "Common Ground",
+  "mode": "crud",
+  "resource": "rounds",
+  "singular": "record",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Round name",
+      "required": true
+    },
+    {
+      "name": "description",
+      "label": "Scope",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "paper": "#f5f5ed",
+  "ink": "#263a36",
+  "accent": "#246eec",
+  "headline": "A neighborhood we make together.",
+  "intro": "Explore local ideas, approve what matters and follow every step of a shared budget.",
+  "nav": "The proposals",
+  "eyebrow": "THE WILLOW QUARTER",
+  "cta": "Explore the ideas",
+  "meta": "A fictional community budget",
+  "imageLabel": "Common Ground / Neighborhood ideas",
+  "heroAlt": "A colorful miniature neighborhood with shared public spaces",
+  "sectionLabel": "THE PEOPLE IN THE RECORD",
+  "sectionTitle": "Small places. Shared possibilities.",
+  "emptyTitle": "A new conversation.",
+  "emptyText": "Begin a round and invite ideas into the simulation.",
+  "newTitle": "What could change here?",
+  "footerEyebrow": "PRESERVED RESEARCH",
+  "footerTitle": "A little more common ground.",
+  "footerText": "A fictional local simulation. No funding is transferred.",
+  "footerNote": "Built with MK Framework and MkFrame.",
+  "direction": "Warm civic white, electric blue, lime accents, colorful isometric neighborhood miniatures",
+  "tagline": "People, and the evidence between them."
+}

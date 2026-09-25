@@ -1,0 +1,40 @@
+section.issue-opening
+  .issue-opening-intro
+    p.kicker OPEN A NEW ISSUE
+    h1 What holds these stories together?
+    p A theme, a title, and a little room to make something considered.
+    img(src=art['printing-room'] alt='Metal type and proofs in an independent printing room' width='1536' height='1024')
+  - const draft = form('issue', { name: '', theme: '', issue_number: ((desk.editions[0] || {}).issue_number || 0) + 1, page_count: 6 })
+  form.issue-colophon(data-submit='saveCatalog' data-resource='editions' data-form='issue' data-input='remember' data-change='remember')
+    .colophon-mark E.
+    label
+      span ISSUE NUMBER
+      input(type='number' name='issue_number' min='1' required value=draft.issue_number)
+    label
+      span WORKING TITLE
+      input(name='name' required value=draft.name maxlength='5000' placeholder='The things we keep')
+    label
+      span EDITORIAL THEME
+      textarea(name='theme' rows='3' maxlength='5000' placeholder='The thread running through this issue…')= draft.theme
+    label
+      span PAGES / ONE STORY PER PAGE
+      input(type='number' name='page_count' min='1' max='24' value=draft.page_count required)
+    p Page count is fixed when the issue opens. Begin with 1–24 pages.
+    button.button(type='submit' disabled=busy) Open the issue ↗
+section.section-desk
+  .rule-heading
+    h2 Editorial sections
+    span.kicker SHARED ACROSS ISSUES
+  .section-list
+    each section in sections
+      div(data-key=section.id)
+        strong= section.name
+        p= section.description
+  form.section-form(data-submit='saveCatalog' data-resource='sections' data-form='section' data-input='remember')
+    label
+      span New section name
+      input(name='name' required value=form('section').name || '' maxlength='100')
+    label
+      span Editorial remit
+      input(name='description' value=form('section').description || '' maxlength='5000')
+    button(type='submit' disabled=busy) Add section +

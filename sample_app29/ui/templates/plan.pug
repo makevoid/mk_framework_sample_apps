@@ -1,0 +1,109 @@
+.hero
+  .hero-copy
+    p.eyebrow THE COMMON GROUND ALMANAC / VOL. 01
+    h1 Your patch.<br><span>Our place.</span>
+    p A few square meters of possibility.<br>Let’s make something good grow, together.
+  .hero-art
+    img(src=art.garden alt='An abundant shared allotment with raised timber beds and generous communal paths' width='1536' height='1024')
+    .round-stamp A LITTLE LAND<br>✳<br>A LOT IN COMMON
+if !d.season
+  .empty-state
+    h2 Every garden starts with a season.
+    p Name a year, invite households and make a plan.
+    button(type='button' data-click='edit' data-kind='season') Begin a growing season +
+else
+  .section-heading
+    div
+      p.eyebrow= planning ? '01 / THE PLAN IN PROGRESS' : '01 / OUR PRESERVED GARDEN'
+      h2= d.garden.name
+    .heading-actions
+      if planning
+        button.secondary(type='button' data-click='edit' data-kind='allocation') New arrangement +
+        if d.draft
+          button(type='button' data-click='edit' data-kind='plot' disabled=!d.applications.length) Assign a patch +
+      else
+        a.button.secondary(href='#/seasons') See the season story ↗
+  if d.draft
+    .draft-bar
+      label.sr-only(for='draft-select') Allocation draft
+      select#draft-select(data-controlled data-change='allocation' disabled=!planning)
+        each draft in d.drafts
+          option(data-key=draft.id value=draft.id selected=draft.id === d.draft.id)= draft.name
+      span= assignedCount + ' of ' + bedCount + ' growing cells shared'
+      if planning
+        button.text-button(type='button' data-click='edit' data-kind='allocation' data-id=d.draft.id) Edit explanation ↗
+  .plan-layout
+    .map-panel
+      .map-top
+        span.eyebrow= (frozen ? frozen.garden.width : d.garden.width) + ' × ' + (frozen ? frozen.garden.height : d.garden.height) + ' / SELECT A SQUARE TO EXPLORE'
+        span NORTH ↑
+      include map.pug
+      .map-legend
+        each grower in households
+          span(data-key=grower.id)
+            i(class=grower.color)
+            b= number(grower.id)
+            span= grower.name
+        span
+          i.path
+          span Shared path
+        span
+          i.empty
+          span Available bed
+    aside.patch-inspector
+      .inspector-top
+        p.eyebrow YOUR LITTLE CORNER
+        span= cell ? String.fromCharCode(65 + cell.x) + (cell.y + 1) : '—'
+      if assignment
+        img.inspector-art(src=family ? image(family.asset_key) : art.pottingTable alt=family ? family.name + ' editorial produce illustration' : 'A potting table ready for a planting plan' width=family ? '1024' : '1536' height='1024')
+        span.household-label(class=household(assignment.household_id).color)= household(assignment.household_id).name
+        h2= assignment.title
+        p.inspector-note= cellIds(assignment).length + ' connected cells / ' + (family ? family.name : 'Planting plan to come')
+        if plan
+          p.small= plan.notes
+          if plan.warning_ack
+            p.small.warning= 'Acknowledged: ' + plan.warning_ack
+        .inspector-actions
+          if planning
+            button(type='button' data-click='edit' data-kind='planting' data-id=plan ? plan.id : null data-assignment=assignment.id)= plan ? 'Edit planting plan ↗' : 'Choose what grows ↗'
+            button.text-button(type='button' data-click='edit' data-kind='plot' data-id=assignment.id) Reshape this patch
+        if previousAt(cell.id)
+          .previous-note
+            p.eyebrow LAST PUBLISHED SEASON / #{d.previous.season.year}
+            p= previousAt(cell.id).family.name + ' grew in this square.'
+      else
+        img.inspector-art(src=art.pottingTable alt='An olive watering can, garden tools and seed packets on a sunlit potting table' width='1536' height='1024')
+        h2= cell && cell.kind === 'path' ? 'Room to wander.' : 'Room for something good.'
+        p.inspector-note= cell && cell.kind === 'path' ? 'This path belongs to everyone. Keep it open between the growing beds.' : 'An unassigned bed, ready for a household’s connected patch.'
+        if planning && d.draft && cell && cell.kind === 'bed'
+          button(type='button' data-click='edit' data-kind='plot') Assign a patch +
+  if d.draft
+    .review-panel
+      .review-title
+        span.review-icon= planning ? '✳' : '✓'
+        div
+          p.eyebrow= planning ? 'BEFORE WE CALL IT OURS' : 'A SEASON TO KEEP'
+          h2= planning ? 'Good neighbors. Clear plans.' : snapshot.title
+      p.explanation= d.draft.explanation
+      if d.review.errors.length
+        ul.review-errors
+          each issue, index in d.review.errors
+            li(data-key=index)= issue
+      else
+        p.review-ready= planning ? 'Every assigned patch is connected, fits its request and has an eligible planting plan.' : 'The complete allocation and crop history are preserved together.'
+      if d.review.unassigned.length
+        .unassigned
+          b= d.review.unassigned.length + ' household request(s) still unassigned'
+          p= d.review.unassigned.map(a => household(a.household_id).name).join(' · ')
+          p.small You may publish with unassigned requests; these remain explicit in the preserved record.
+      each warning, index in d.review.neighbor_warnings
+        p.neighbor-warning(data-key=index)= household(warning.household_id).name + ' prefers to grow beside ' + household(warning.preferred_household_id).name + '. These plots do not share an edge.'
+      if planning
+        button(type='button' data-click='edit' data-kind='publish') Publish this arrangement ↗
+      else
+        p.small Published plans stay unchanged. Water entries continue in the shared ledger.
+  else
+    .empty-state
+      h2 A blank page, a promising patch.
+      p Make an arrangement, then assign households with a seasonal request.
+      button(type='button' data-click='edit' data-kind='allocation') Begin the garden plan +

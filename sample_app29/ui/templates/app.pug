@@ -1,0 +1,68 @@
+.plotshare-shell
+  a.skip(href='#main' data-click='skip') Skip to the garden
+  header.topbar
+    a.brand(href='#/')
+      span.brand-mark ▦
+      span plotshare
+    span.brand-note A LITTLE LAND.<br>A LOT IN COMMON.
+    .garden-select
+      label.sr-only(for='garden-select') Current garden
+      select#garden-select(data-controlled data-change='garden')
+        if !d.gardens.length
+          option No gardens yet
+        each garden in d.gardens
+          option(data-key=garden.id value=garden.id selected=d.garden && d.garden.id === garden.id)= garden.name
+    button.text-button(type='button' data-click='edit' data-kind='garden') New garden +
+    a.collection(href='/samples.html') All projects ↗
+  nav.main-nav(aria-label='Garden notebook')
+    each item in [{path:'/',view:'plan',name:'The garden plan'},{path:'/neighbors',view:'neighbors',name:'Our neighbors'},{path:'/crops',view:'crops',name:'The seed box'},{path:'/water',view:'water',name:'Shared water'},{path:'/seasons',view:'seasons',name:'Through the seasons'},{path:'/garden',view:'garden',name:'Garden setup'}]
+      a(data-key=item.view href='#' + item.path class=view === item.view ? 'active' : '')= item.name
+  main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
+    if loading
+      .empty-state Opening the garden gate…
+    else if error && !editor
+      .error(role='alert')
+        p= error
+        button(type='button' data-click='retry') Reload the garden
+    else if view === 'missing'
+      .empty-state This path is outside the garden.
+    else if !d.garden
+      .welcome
+        img(src=art.garden alt='Sunlit community garden with timber beds and shared paths' width='1536' height='1024')
+        p.eyebrow A LITTLE LAND. A LOT IN COMMON.
+        h1 Your patch.<br>Our place.
+        p Make a garden, meet your neighbors and share the growing room.
+        button(type='button' data-click='edit' data-kind='garden') Open the garden gate +
+    else
+      if notice
+        .notice(role='status')= notice
+      if view !== 'garden' && view !== 'crops'
+        .season-bar
+          .season-control
+            label(for='season-select') GROWING SEASON
+            select#season-select(data-controlled data-change='season')
+              if !d.seasons.length
+                option No seasons yet
+              each season in d.seasons
+                option(data-key=season.id value=season.id selected=d.season && season.id === d.season.id)= season.year + ' / ' + season.name
+          if d.season
+            span.status-pill(class=planning ? 'planning' : 'published')= planning ? '● In the making' : '✓ Published & preserved'
+          button.text-button(type='button' data-click='edit' data-kind='season') New season +
+      if view === 'plan'
+        include plan.pug
+      if view === 'neighbors'
+        include neighbors.pug
+      if view === 'crops'
+        include crops.pug
+      if view === 'water'
+        include water.pug
+      if view === 'seasons'
+        include seasons.pug
+      if view === 'garden'
+        include garden.pug
+    if editor
+      include editor.pug
+  footer
+    a.brand(href='#/') plotshare
+    span GROWN TOGETHER. SHARED WITH CARE.
+    p A fictional community garden. Local planning, no automatic irrigation.

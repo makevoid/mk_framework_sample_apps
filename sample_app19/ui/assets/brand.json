@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09349-b6ca-7e90-b265-e34063f0c35a",
+  "input": {
+    "prompt": "A single delicate silver-blue orbital armillary sphere emblem on solid midnight blue, centered, antique precision instrument, sculptural still life. Midnight blue, silver blue, antique celestial maps, cinematic astronomy observatory. No text, letters, words, logos, UI, or watermark. Intended as custom website illustration or icon asset.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:44:36Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 141764,
+  "completedAt": "2026-09-12T01:45:18Z"
+}

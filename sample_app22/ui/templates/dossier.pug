@@ -1,0 +1,252 @@
+.dossier-nav
+  a(href='#/') ← THE RUNNING ORDER
+  span= 'STORY ' + stamp(d.story.id) + ' / REVISION ' + d.revision.number
+  .dossier-tabs
+    a(href='#/story/' + d.story.id aria-current=view === 'story' ? 'page' : null) Read
+    a(href='#/story/' + d.story.id + '/write' aria-current=view === 'write' ? 'page' : null) Write
+    a(href='#/story/' + d.story.id + '/review' aria-current=view === 'review' ? 'page' : null) Review
+if view === 'story'
+  article.story-dossier
+    aside.story-margin
+      p.kicker REPORTING DOSSIER
+      strong= d.section.name
+      p= 'By ' + d.story.reporter
+      hr
+      span.status(class=d.blockers.length ? 'attention' : 'verified')= d.blockers.length ? 'Checks outstanding' : d.revision.status
+      p= wordCount(d.revision.body) + ' words / R' + d.revision.number
+      a.text-link(href='#/story/' + d.story.id + '/review') Open review desk →
+      .margin-note Every claim has a source. Every decision leaves a record.
+    .story-manuscript
+      p.kicker= 'EDITION ' + stamp(d.edition.issue_number) + ' / ' + d.section.name
+      h1= d.revision.title
+      p.standfirst= d.revision.standfirst
+      if d.media.length
+        figure.manuscript-image
+          img(src=image(d.media[0].asset_key) alt=d.media[0].name width='1536' height='1024')
+          figcaption= d.media[0].credit
+      .prose
+        each paragraph, index in paragraphs(d.revision.body)
+          p(data-key=index)= paragraph
+      .manuscript-end(aria-hidden='true') ■
+    aside.evidence-margin
+      .rule-heading
+        h2 On the record
+        span= stamp(d.claims.length)
+      each claim, index in d.claims
+        a.margin-claim(href='#/story/' + d.story.id + '/review' data-key=claim.id)
+          small= 'CLAIM ' + stamp(index + 1)
+          p= claim.text
+          span.status(class=claim.state)= claimLabel(claim.state)
+      if !d.claims.length
+        p No claims recorded yet. Add the facts that need checking at the review desk.
+  section.revision-archive
+    .rule-heading
+      h2 The manuscript trail
+      span.kicker EARLIER WORDS STAY ON RECORD
+    each revision in d.revisions
+      details.revision-entry(data-key=revision.id)
+        summary
+          span= 'R' + revision.number
+          strong= revision.title
+          small= revision.status + ' / ' + date(revision.created_at)
+        p= revision.standfirst
+        .prose
+          each paragraph, index in paragraphs(revision.body)
+            p(data-key=index)= paragraph
+else if view === 'write'
+  - const draft = form('manuscript', d.revision)
+  form.manuscript-editor(data-submit='operation' data-operation='revise' data-form='manuscript' data-input='remember' data-change='remember' data-key='manuscript-' + epoch)
+    input(type='hidden' name='id' value=d.revision.id)
+    input(type='hidden' name='version' value=d.revision.version)
+    .editor-rail
+      p.kicker THE MANUSCRIPT
+      h2 Leave room for a better sentence.
+      p= d.story.reporter
+      dl
+        dt SECTION
+        dd= d.section.name
+        dt CURRENT REVISION
+        dd= 'R' + d.revision.number
+      p.margin-note Saving creates a new revision. Claims and image references carry forward for a fresh review.
+      if d.edition.status === 'planning' || d.correction
+        button.button(type='submit' disabled=busy) Save new revision ↗
+      else
+        p This issue is published. Start a correction from its publication record.
+    .writing-paper
+      .paper-topline
+        span= 'EDITION / ' + stamp(d.edition.issue_number)
+        span WORKING COPY
+      label.title-field
+        span.kicker 01 / HEADLINE
+        textarea(name='title' rows='2' maxlength='5000' required placeholder='Give this story a headline')= draft.title
+      label.standfirst-field
+        span.kicker 02 / THE STANDFIRST
+        textarea(name='standfirst' rows='3' maxlength='5000' placeholder='The reason to read on…')= draft.standfirst
+      .byline-rule= 'Reported by ' + d.story.reporter
+      label.body-field
+        span.kicker 03 / MANUSCRIPT
+        textarea(name='body' rows='20' maxlength='50000' required spellcheck='true')= draft.body
+      .paper-footline
+        span Plain text · Separate paragraphs with a blank line
+        span= 'R' + (d.revision.number + 1)
+else if view === 'review'
+  section.review-heading
+    p.kicker THE REVIEW DESK / FACTS, SOURCES & PERMISSIONS
+    h1= d.revision.title
+    .review-summary
+      span= d.claims.filter(c => c.state === 'verified').length + ' of ' + d.claims.length + ' claims verified'
+      span= d.media.filter(m => (m.permissions[0] || {}).decision === 'cleared').length + ' of ' + d.media.length + ' images cleared'
+      if d.revision.status === 'draft'
+        form(data-submit='operation' data-operation='approve' data-form='approve')
+          input(type='hidden' name='id' value=d.revision.id)
+          input(type='hidden' name='version' value=d.revision.version)
+          button.button(type='submit' disabled=busy) Approve manuscript ↗
+      else
+        span.status.verified Editorially approved
+  .review-instructions
+    p Attach the supporting source, compare its notes with the claim, and record a decision. Changed source material requires another review.
+    form.source-finder(data-submit='findSources')
+      label
+        span.sr-only Find a source to attach
+        input(name='q' type='search' placeholder='Find a source to attach…')
+      button.quiet(type='submit' disabled=busy) Find
+    a.text-link(href='#/source/new') + New source
+  each claim, index in d.claims
+    - const review = form('review-' + claim.id, { reviewer: '', result: 'verified', notes: '' })
+    article.claim-review(data-key=claim.id)
+      .claim-number
+        span= stamp(index + 1)
+        small CLAIM
+        span.status(class=claim.state)= claimLabel(claim.state)
+      .claim-evidence
+        blockquote= claim.text
+        if d.revision.status === 'draft'
+          details.inline-edit
+            summary Amend this claim
+            form(data-submit='operation' data-operation='edit_claim' data-form='edit-claim-' + claim.id data-input='remember')
+              input(type='hidden' name='id' value=claim.id)
+              input(type='hidden' name='version' value=claim.version)
+              label
+                span Claim wording
+                textarea(name='text' required maxlength='5000')= form('edit-claim-' + claim.id, claim).text
+              button.quiet(type='submit' disabled=busy) Save wording
+        each source in claim.sources
+          .source-excerpt(data-key=source.id)
+            a(href='#/source/' + source.id)= source.name + ' ↗'
+            small= source.kind + ' / ' + source.reference
+            p= source.excerpt
+            if d.revision.status === 'draft'
+              form(data-submit='operation' data-operation='unlink_source' data-form='unlink-' + claim.id + '-' + source.id)
+                input(type='hidden' name='id' value=claim.id)
+                input(type='hidden' name='version' value=claim.version)
+                input(type='hidden' name='source_id' value=source.id)
+                button.quiet(type='submit' disabled=busy) Detach source
+        if !claim.sources.length
+          p.no-evidence No supporting source attached yet.
+        if d.revision.status === 'draft'
+          form.attach-source(data-submit='operation' data-operation='link_source' data-form='link-' + claim.id data-input='remember' data-change='remember')
+            input(type='hidden' name='id' value=claim.id)
+            input(type='hidden' name='version' value=claim.version)
+            label
+              span.sr-only= 'Attach source to claim ' + (index + 1)
+              select(name='source_id' required)
+                option(value='') Choose supporting source
+                each source in sources.filter(s => !claim.sources.some(c => c.id === s.id))
+                  option(value=source.id)= source.name
+            button.quiet(type='submit' disabled=busy) Attach +
+      .review-verdict
+        p.kicker EDITOR’S FINDING
+        form.verdict-form(data-submit='operation' data-operation='review_claim' data-form='review-' + claim.id data-input='remember' data-change='remember')
+          input(type='hidden' name='id' value=claim.id)
+          input(type='hidden' name='version' value=claim.version)
+          input(type='hidden' name='evidence' value=JSON.stringify(claim.sources.map(s => ({id: s.id, version: s.version})).sort((a,b) => a.id - b.id)))
+          fieldset.decision-options
+            legend Decision
+            label
+              input(type='radio' name='result' value='verified' checked=review.result === 'verified')
+              span Verified
+            label
+              input(type='radio' name='result' value='rejected' checked=review.result === 'rejected')
+              span Needs reporting
+          label
+            span Review notes
+            textarea(name='notes' rows='3' required maxlength='5000' placeholder='What did you check?')= review.notes
+          label
+            span Reviewed by
+            input(name='reviewer' value=review.reviewer required maxlength='100' placeholder='Your name')
+          button(type='submit' disabled=busy) Record finding
+        if claim.findings.length
+          details.finding-history
+            summary= claim.findings.length + ' recorded findings'
+            each finding in claim.findings
+              .finding(data-key=finding.id)
+                strong= finding.result + ' / ' + finding.reviewer
+                p= finding.notes
+                small= date(finding.created_at)
+  if d.revision.status === 'draft'
+    form.add-claim(data-submit='operation' data-operation='add_claim' data-form='add-claim' data-input='remember')
+      input(type='hidden' name='revision_id' value=d.revision.id)
+      input(type='hidden' name='version' value=d.revision.version)
+      span.kicker + ANOTHER FACT TO CHECK
+      label
+        span.sr-only New factual claim
+        textarea(name='text' required maxlength='5000' rows='2' placeholder='Write one specific, verifiable claim…')= form('add-claim').text || ''
+      button(type='submit' disabled=busy) Add claim
+  section.media-review
+    .rule-heading
+      h2 Pictures & permissions
+      span.kicker THE IMAGE DESK
+    each media in d.media
+      - const permission = form('permission-' + media.id, { decision: 'cleared', reviewer: '', notes: '' })
+      article.media-clearance(data-key=media.id)
+        figure
+          img(src=image(media.asset_key) alt=media.name width='1536' height='1024' loading='lazy')
+          figcaption= media.credit
+        .media-caption
+          h3= media.name
+          span.status(class=(media.permissions[0] || {}).decision === 'cleared' ? 'verified' : 'attention')= (media.permissions[0] || {}).decision || 'Awaiting clearance'
+          each entry in media.permissions
+            p.permission-note(data-key=entry.id)= entry.reviewer + ': ' + entry.notes + ' (' + entry.decision + ')'
+        form.permission-form(data-submit='operation' data-operation='record_permission' data-form='permission-' + media.id data-input='remember' data-change='remember')
+          input(type='hidden' name='id' value=media.id)
+          input(type='hidden' name='version' value=media.version)
+          label
+            span Permission decision
+            select(name='decision')
+              option(value='cleared' selected=permission.decision === 'cleared') Cleared for this revision
+              option(value='denied' selected=permission.decision === 'denied') Permission denied
+          label
+            span Basis for the decision
+            textarea(name='notes' required rows='2' maxlength='5000')= permission.notes
+          label
+            span Reviewed by
+            input(name='reviewer' value=permission.reviewer required maxlength='100')
+          button(type='submit' disabled=busy) Record permission
+    if d.revision.status === 'draft'
+      details.add-picture
+        summary + Attach an image from the local picture desk
+        - const mediaDraft = form('add-media', { asset_key: 'harbor-report', name: '', credit: 'Edition / generated illustrative photograph' })
+        form.picture-form(data-submit='operation' data-operation='add_media' data-form='add-media' data-input='remember' data-change='remember')
+          input(type='hidden' name='revision_id' value=d.revision.id)
+          input(type='hidden' name='version' value=d.revision.version)
+          label
+            span Photograph
+            select(name='asset_key')
+              each key in Object.keys(art)
+                option(value=key selected=mediaDraft.asset_key === key)= key.replaceAll('-', ' ')
+          label
+            span Caption
+            input(name='name' value=mediaDraft.name required maxlength='5000')
+          label
+            span Credit line
+            input(name='credit' value=mediaDraft.credit required maxlength='5000')
+          button(type='submit' disabled=busy) Attach image
+  if d.correction
+    section.correction-banner
+      p.kicker CORRECTION IN PROGRESS
+      h2 A clearer record.
+      p= d.correction.reason
+      form(data-submit='operation' data-operation='publish_correction' data-form='publish-correction')
+        input(type='hidden' name='id' value=d.correction.id)
+        input(type='hidden' name='version' value=d.edition.version)
+        button.button(type='submit' disabled=busy) Publish the approved correction ↗

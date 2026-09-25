@@ -1,0 +1,54 @@
+.page-heading
+  div
+    p.eyebrow 02 / FIND THE RIGHT MOMENT
+    h1 Small shifts.<br><em>Brighter days.</em>
+    p Fixed needs follow their profile. Flexible tasks can find a better time within their window.
+  if editable
+    button(type='button' data-click='edit' data-kind='load') Add a load +
+.demand-list
+  each load in loads
+    article.demand-card
+      img(src=load.image alt='' width='1024' height='1024')
+      .demand-copy
+        p.eyebrow= load.kind + ' / PRIORITY ' + load.priority
+        h2= load.name
+        p= load.description
+        if load.kind === 'fixed'
+          .mini-profile.purple(aria-label='24 fixed hourly demand amounts')
+            each h in hours
+              span(data-key=h.id title=h.label + ': ' + parse(load.units)[h.number] style=profileHeight(load.units, h.number))
+          details
+            summary View hourly demand
+            .amount-grid
+              each h in hours
+                div(data-key=h.id)
+                  span= h.label
+                  strong= fmt(parse(load.units)[h.number])
+        else if load.window
+          .window-reading
+            strong= hour(load.window.scheduled_start)
+            span= 'scheduled start · ' + fmt(load.window.energy_units) + ' units needed'
+          .window-track(aria-label='Allowed from ' + hour(load.window.earliest) + ' through ' + hour(load.window.latest) + ', starts ' + hour(load.window.scheduled_start))
+            each h in hours
+              span(data-key=h.id class=h.number === load.window.scheduled_start ? 'start' : h.number >= load.window.earliest && h.number <= load.window.latest ? 'allowed' : '' title=h.label)
+          p.small= 'Allowed ' + hour(load.window.earliest) + '–' + hour(load.window.latest) + ' inclusive. Partial work carries forward until the deadline.'
+        else
+          p.small A task window is still needed.
+        if editable
+          .actions
+            if load.kind === 'flexible'
+              button(type='button' data-click='edit' data-kind='window' data-id=load.window ? load.window.id : null data-load=load.id)= load.window ? 'Shift the start time ↗' : 'Add task window +'
+            button.quiet(type='button' data-click='edit' data-kind='load' data-id=load.id) Edit demand
+            if load.window
+              button.quiet(type='button' data-click='remove' data-resource='task_windows' data-id=load.window.id data-version=load.window.version) Remove window
+            button.quiet(type='button' data-click='remove' data-resource='loads' data-id=load.id data-version=load.version disabled=!!load.window) Remove load
+  if !loads.length
+    .empty
+      img(src=art.studio alt='' width='1024' height='1024')
+      h2 Give the day a purpose.
+      p Add fixed demand or a flexible task with a deadline.
+.policy-note
+  img(src=art.clock alt='' width='1024' height='1024' loading='lazy')
+  div
+    h2 Timing is a possibility.
+    p Each eligible flexible task requests its remaining energy. Loads receive available energy in ascending priority order, then stable key order. A task only completes after all its energy arrives inside its window. Remaining energy counts as missed once, at its deadline.

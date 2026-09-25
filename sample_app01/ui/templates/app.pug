@@ -1,0 +1,183 @@
+a.skip(href='#main' data-click='skipToContent') Skip to content
+.workspace(style='--paper-image:url(' + paper + ')')
+  header.site-header
+    a.brand(href='#/' aria-label=config.name + ' home')
+      span.brand-mark(aria-hidden='true')= config.number === 1 ? '◒' : config.number === 2 ? '✳' : config.number === 3 ? '◈' : '↗'
+      span= config.name
+    nav(aria-label='Main navigation')
+      a(href='#/' aria-current=view === 'index' ? 'page' : null)= config.nav
+      a(href='#/new')= '+ New ' + config.noun
+      a.all-samples(href='/samples.html') All samples ↗
+    span.edition= 'VOL. 0' + config.number + ' / PERSONAL WORKSPACE'
+  main#main(aria-busy=String(loading || busy) tabindex='-1')
+    if error
+      .alert(role='alert')
+        strong= error
+        button.secondary(type='button' data-click='retry' disabled=busy) Retry
+    if notice
+      .notice(role='status')= notice
+    if view === 'index'
+      .daybook-layout
+        section.agenda
+          .page-heading
+            p.eyebrow YOUR DAY, WITH A LITTLE BREATHING ROOM
+            h1 Make time.
+              em  Leave space.
+            .date-heading
+              h2= dayLabel
+              button.secondary(type='button' data-click='today') Today
+          .date-strip(aria-label='Choose a day')
+            each day in days
+              button.day-tab(type='button' data-key=day.id data-click='chooseDay' data-day=day.id aria-pressed=String(selectedDay === day.id))
+                span= day.label
+                strong= day.number
+          .agenda-toolbar
+            .tabs
+              button(type='button' data-click='filterRecords' data-filter='' aria-pressed=String(!filter)) Agenda
+              button(type='button' data-click='filterRecords' data-filter='inbox' aria-pressed=String(filter === 'inbox'))= 'Inbox · ' + inbox.length
+            label.date-picker
+              span Jump to date
+              input(type='date' value=selectedDay data-change='dateChange' data-controlled='true' aria-label='Agenda date')
+            a.button(href='#/new') + Add a plan
+          .day-summary
+            strong= minutes + ' min'
+            span planned, still to do
+            span.summary-divider /
+            strong= finished + ' of ' + scheduled.length
+            span complete
+          form.search(data-submit='search')
+            input(name='q' type='search' value=query aria-label='Search plans' placeholder='Find a plan…')
+            button.secondary(type='submit') Search
+          if loading
+            p.empty(role='status') Opening your agenda…
+          else if !plans.length
+            .empty
+              h3= filter === 'inbox' ? 'Nothing waiting in the wings.' : 'A little room for possibility.'
+              p= query ? 'Try another search.' : filter === 'inbox' ? 'Unscheduled plans will appear here.' : 'Add a plan for this day, or bring one over from your inbox.'
+              a.text-link(href='#/new') Add a plan ↗
+          each group in groups
+            if group.records.length
+              section.daypart(data-key=group.id)
+                .daypart-label
+                  span.art-icon(aria-hidden='true' style=iconStyle(group.index))
+                  h3= group.name
+                  span= group.records.reduce((sum, r) => sum + r.minutes, 0) + ' min'
+                each item in group.records
+                  article.agenda-item(data-key=item.id class=item.completed ? 'is-done' : '')
+                    button.check(type='button' data-click='toggle' data-id=item.id disabled=busy aria-label=(item.completed ? 'Reopen ' : 'Complete ') + item.title aria-pressed=String(item.completed))= item.completed ? '✓' : '○'
+                    div.item-copy
+                      a(href='#/items/' + item.id)
+                        h3= item.title
+                      p= item.description
+                    span.duration= item.minutes + 'm'
+                    if filter === 'inbox'
+                      button.text-link(type='button' data-click='schedule' data-id=item.id disabled=busy)= 'Plan for ' + prettyDate(selectedDay) + ' ↗'
+                    else
+                      button.text-link(type='button' data-click='focusOn' data-id=item.id disabled=item.completed) Focus ↗
+          if more
+            button.secondary(type='button' data-click='more' disabled=busy || loading) Load more plans
+          p.collection-note= more ? 'Agenda and totals cover loaded plans. Load more to include older pages.' : 'Your plans are saved. Blank dates live in the inbox.'
+        aside.day-aside
+          figure.desk-art
+            img(src=hero width='1536' height='1024' alt='Apricot hourglass and a navy notebook in morning light' fetchpriority='high')
+            figcaption A small pause, before the next thing.
+          section.focus-card
+            .focus-top
+              p.eyebrow ONE THING AT A TIME
+              span.art-icon(aria-hidden='true' style=iconStyle(1))
+            h2 A pocket of focus.
+            p.focus-task= focus ? focus.title : 'Choose a plan, or take 25 quiet minutes.'
+            .timer(role='timer' aria-label='Focus time remaining')= clockText
+            .timer-actions
+              button.button(type='button' data-click='timer')= ticking ? 'Pause session' : remaining === 0 ? 'Begin again' : 'Start focus →'
+              button.text-link(type='button' data-click='resetTimer') Reset
+            p.small-note Timer runs on this page. It never marks a plan complete for you.
+          .margin-note
+            span 01 / A DAILY PRACTICE
+            p A full day doesn’t need a full page.
+    else if view === 'editor'
+      section.editor-page
+        a.back(href=record ? '#/items/' + record.id : '#/') ← Back to workspace
+        .editor-heading
+          span.art-icon(aria-hidden='true' style=iconStyle(1))
+          div
+            p.eyebrow= config.name + ' / ' + config.noun
+            h1= record ? 'Fine-tune the details.' : 'A new ' + config.noun + '.'
+        form.editor(data-submit='save' data-key='editor-' + (record ? record.id : 'new') + '-' + version)
+          fieldset(disabled=busy)
+            each field in fields
+              label.field(data-key=field.name class=field.type === 'checkbox' ? 'checkbox-field' : '')
+                span= field.label
+                if field.type === 'textarea'
+                  textarea(name=field.name required=field.required rows='4' maxlength=field.maxlength)= draft[field.name] || ''
+                else if field.type === 'select'
+                  select(name=field.name)
+                    each choice in field.options
+                      option(value=choice selected=draft[field.name] === choice)= choice
+                else if field.type === 'checkbox'
+                  input(type='checkbox' name=field.name checked=draft[field.name])
+                else
+                  input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength step=field.type === 'number' ? '1' : null)
+            button.button(type='submit')= busy ? 'Saving…' : 'Save ' + config.noun + ' ↗'
+    else if view === 'detail' && record
+      section.detail-page
+        a.back(href='#/') ← Back to workspace
+        .detail-heading
+          p.eyebrow= config.name + ' / ' + config.noun + ' ' + String(record.id).padStart(3, '0')
+          h1= record.title
+          p.detail-notes= record.description || 'No notes yet. Add the details that will help you get started.'
+        .detail-facts
+          each field in fields
+            if !['title', 'description', 'completed'].includes(field.name)
+              div.fact(data-key=field.name)
+                span= field.label
+                strong= field.type === 'checkbox' ? (record[field.name] ? 'Yes' : 'Not yet') : (record[field.name] === '' || record[field.name] === null || record[field.name] === undefined ? '—' : record[field.name])
+        .detail-actions
+          a.button(href='#/items/' + record.id + '/edit') Edit details ↗
+          if config.number !== 5
+            button.secondary(type='button' data-click='toggle' data-id=record.id disabled=busy)= config.number === 2 ? (record.completed ? 'Restore ritual' : 'Pause ritual') : (record.completed ? 'Reopen' : config.number === 3 ? 'Conclude experiment' : 'Mark completed')
+          if config.number === 5 && record.status !== 'Done'
+            button.secondary(type='button' data-click='deliver' data-id=record.id disabled=busy || !ready(record)) Mark delivered ↗
+          button.danger(type='button' data-click='askDelete' disabled=busy) Delete
+        if confirmDelete
+          .delete-confirm(role='alert')
+            p= 'Delete this ' + config.noun + '? Its saved history will also be removed.'
+            button.danger(type='button' data-click='remove' disabled=busy) Yes, delete
+            button.secondary(type='button' data-click='cancelDelete') Keep it
+        if config.number === 5
+          section.comments
+            p.eyebrow THE PAPER TRAIL
+            h2 Notes from the studio.
+            form.comment-form(data-submit='comment' data-key='comment-' + version)
+              label.field
+                span Your name
+                input(name='author' maxlength='100' placeholder='Studio team')
+              label.field
+                span Production note
+                textarea(name='content' required maxlength='10000' rows='3' placeholder='What should the next person know?')
+              button.button(type='submit' disabled=busy) Add note +
+            if !comments.length
+              p.empty No production notes yet.
+            each comment in comments
+              article.comment(data-key=comment.id)
+                form(data-submit='editComment')
+                  input(type='hidden' name='id' value=comment.id)
+                  label.field
+                    span Author
+                    input(name='author' maxlength='100' value=comment.author || '')
+                  label.field
+                    span Note
+                    textarea(name='content' required maxlength='10000' rows='2')= comment.content
+                  button.secondary(type='submit' disabled=busy) Save note
+                  button.danger(type='button' data-click='deleteComment' data-id=comment.id disabled=busy) Remove note
+            if commentMore
+              button.secondary(type='button' data-click='moreComments' disabled=busy) Load more notes
+    else if loading
+      p.empty(role='status') Opening your workspace…
+    else
+      section.empty
+        h1 This page is not here.
+        a.button(href='#/') Back to workspace
+  footer.site-footer
+    p= config.name + ' / ' + config.tagline
+    span Local, single-user sample · MK Framework + MkFrame

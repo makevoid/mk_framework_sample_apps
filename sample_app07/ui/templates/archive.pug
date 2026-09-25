@@ -1,0 +1,18 @@
+.archive-list
+  if !archived.length
+    .empty-page
+      h2 Nothing here right now
+      p Archived cards appear here. You can restore them with their comments intact.
+  each card in archived
+    a.archive-row(href='#/cards/' + card.id data-key=card.id)
+      span.card-number= '#' + card.id
+      div.archive-title
+        h2= card.title
+        p= card.assignee || 'Unassigned'
+      span.priority(class=card.priority)= card.priority
+      span= card.status
+      span(aria-hidden='true') ↗
+.pagination
+  button.button.secondary(type='button' data-click='archivePage' data-direction='-1' disabled=busy || archiveOffset === 0) Previous
+  span Page #{Math.floor(archiveOffset / 25) + 1}
+  button.button.secondary(type='button' data-click='archivePage' data-direction='1' disabled=busy || !archiveMore || archiveOffset >= 10000) Next

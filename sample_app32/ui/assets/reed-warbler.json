@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b807-64c8-7b01-aeb8-07c8b6ce0f73",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Asset for NIGHTJAR, an exceptionally beautiful contemporary wildlife field atlas, 2030 editorial design. Generated fictional wildlife illustration in the visual language of refined documentary photography, organic fine film grain, remarkable natural detail, muted olive greens and warm cream highlights, gentle cinematic shadows. No text, typography, logo, watermark, borders or UI. A small brown reed warbler gripping two upright reed stems, entire bird centered in frame, fine warm feathers, soft cream throat and slender bill, delicate wetland vegetation softly out of focus, early morning diffuse light.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T04:58:07Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 100702,
+  "completedAt": "2026-09-19T04:59:05Z"
+}

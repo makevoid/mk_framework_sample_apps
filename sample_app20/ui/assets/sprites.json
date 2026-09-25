@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0934e-45ee-7e01-92ca-b447132bb3f9",
+  "input": {
+    "prompt": "Four separate antique botanical field tool icons in one perfectly aligned horizontal row of equal quarter widths: watering can, pruning shears, terracotta pot, sun. Moss green and copper, parchment background, tactile still-life silhouettes. Botanical specimen notebook, parchment and moss green, terracotta, olive canvas, natural sunlight. No text, letters, words, logos, UI, or watermark. Intended as custom website illustration or icon asset.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:49:35Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 290846,
+  "completedAt": "2026-09-12T01:50:10Z"
+}

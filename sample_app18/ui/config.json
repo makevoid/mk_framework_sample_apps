@@ -1,0 +1,34 @@
+{
+  "number": 18,
+  "name": "Signalboard",
+  "mode": "request",
+  "resource": "requests",
+  "singular": "request",
+  "paper": "#faf9f6",
+  "accent": "#ed591e",
+  "intro": "A good idea deserves a signal.",
+  "headline": "A good idea deserves a signal.",
+  "direction": "Orange enamel, white perforated aluminium, warm grey surfaces, industrial product design.",
+  "fields": [
+    {
+      "name": "title",
+      "label": "Name",
+      "type": "text"
+    }
+  ],
+  "nav": "My groups",
+  "eyebrow": "FOR THE THINGS WE DO TOGETHER",
+  "cta": "Explore →",
+  "meta": "Local accounts · Private workspaces",
+  "imageLabel": "Fairshare",
+  "heroAlt": "Orange enamel, white perforated aluminium, warm grey surfaces, industrial product design.",
+  "sectionLabel": "YOUR SHARED CHAPTERS",
+  "sectionTitle": "A little collection of together.",
+  "emptyTitle": "A fresh page.",
+  "emptyText": "Create an entry to get started.",
+  "newTitle": "Start a group",
+  "footerEyebrow": "GOOD COMPANY IS THE POINT",
+  "footerTitle": "Share the moment.",
+  "footerText": "Private expense groups, exact splits, receipts, balances and reimbursements.",
+  "footerNote": "Built with MK Framework and MkFrame."
+}

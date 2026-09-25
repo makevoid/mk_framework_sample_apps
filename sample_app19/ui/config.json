@@ -1,0 +1,34 @@
+{
+  "number": 19,
+  "name": "Night Archive",
+  "mode": "entry",
+  "resource": "entries",
+  "singular": "entry",
+  "paper": "#0b1424",
+  "accent": "#b9ccf5",
+  "intro": "Keep a little of the universe.",
+  "headline": "Keep a little of the universe.",
+  "direction": "Midnight blue, silver blue, antique celestial maps, cinematic astronomy observatory.",
+  "fields": [
+    {
+      "name": "title",
+      "label": "Name",
+      "type": "text"
+    }
+  ],
+  "nav": "My groups",
+  "eyebrow": "FOR THE THINGS WE DO TOGETHER",
+  "cta": "Explore →",
+  "meta": "Local accounts · Private workspaces",
+  "imageLabel": "Fairshare",
+  "heroAlt": "Midnight blue, silver blue, antique celestial maps, cinematic astronomy observatory.",
+  "sectionLabel": "YOUR SHARED CHAPTERS",
+  "sectionTitle": "A little collection of together.",
+  "emptyTitle": "A fresh page.",
+  "emptyText": "Create an entry to get started.",
+  "newTitle": "Start a group",
+  "footerEyebrow": "GOOD COMPANY IS THE POINT",
+  "footerTitle": "Share the moment.",
+  "footerText": "Private expense groups, exact splits, receipts, balances and reimbursements.",
+  "footerNote": "Built with MK Framework and MkFrame."
+}

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09178-fa14-7903-9f8f-4f786111e788",
+  "input": {
+    "prompt": "Premium editorial still life for a secondhand electronics marketplace: a brushed silver laptop, graphite phone, compact camera-like game console and tactile keyboard arranged on pale warm limestone plinths, one restrained forest-green accent. Bright natural side light, actual believable electronics, generous breathing room, wide landscape, no text, no logos, no watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:16:59Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 265084,
+  "completedAt": "2026-09-11T17:17:51Z"
+}

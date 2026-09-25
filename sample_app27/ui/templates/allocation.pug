@@ -1,0 +1,74 @@
+.page-heading
+  div
+    p.eyebrow EVERY EURO HAS A REASON
+    h1 Follow the budget.<br>Understand the choices.
+    p Approval totals first. Frozen priority breaks ties. Fund each idea if it fits, then continue down the list.
+  if facilitator && (d.round.status === 'closed' || d.round.status === 'published')
+    button(type='button' data-click='edit' data-kind='count') Run a reproducible count ↗
+if !count
+  .awaiting-count
+    img(src=art.neighborhood alt='Illustrative miniature neighborhood' width='1536' height='1024')
+    h2= d.round.status === 'voting' ? 'The conversation is still open.' : 'A count, when the round is ready.'
+    p= facilitator ? 'Close voting, then run a count. Each step will explain what fits and what is skipped.' : 'The allocation appears here when a facilitator publishes a reviewed result.'
+    if facilitator
+      a.button.secondary(href='#/facilitator') Open the round desk ↗
+else
+  .count-controls
+    label(for='count-select')= facilitator ? 'Inspect a count run' : 'Inspect a published count'
+    select#count-select(data-controlled data-change='selectCount')
+      each run in d.counts
+        option(data-key=run.id value=run.id selected=count.id === run.id)= 'Count ' + number(run.id) + ' / ' + date(run.created_at)
+    if facilitator
+      button(type='button' data-click='edit' data-kind='publish' data-id=count.id disabled=d.results.some(r => r.count_id === count.id))= d.results.some(r => r.count_id === count.id) ? 'Result preserved ✓' : 'Review & publish ↗'
+  .allocation-budget
+    .allocation-totals
+      div
+        span.eyebrow AVAILABLE
+        strong= money(rules.budget_cents)
+      div
+        span.eyebrow ALLOCATED
+        strong= money(rules.budget_cents - count.remaining_cents)
+      div
+        span.eyebrow REMAINING
+        strong= money(count.remaining_cents)
+    .budget-segments(aria-label='Allocated project costs as a share of the total budget')
+      each entry in allocations.filter(a => a.funded)
+        .budget-segment(data-key=entry.id style='width:' + entry.cost_cents / rules.budget_cents * 100 + '%' title=projectName(entry.project_id) + ' / ' + money(entry.cost_cents))
+          span= number(entry.project_id)
+    .allocation-legend
+      each entry in allocations.filter(a => a.funded)
+        span(data-key=entry.id)= number(entry.project_id) + ' / ' + projectName(entry.project_id)
+      if count.remaining_cents
+        span= money(count.remaining_cents) + ' unallocated'
+  .section-heading
+    h2 The count, step by step.
+    span.eyebrow= 'COUNT / ' + number(count.id)
+  .allocation-ledger
+    each entry in allocations
+      article.allocation-row(data-key=entry.id class=entry.funded ? 'funded' : 'skipped')
+        .allocation-rank
+          span= number(entry.rank)
+          small IN ORDER
+        img(src=projectArt(entry.project_id) alt='' width='1536' height='1024')
+        .allocation-project
+          .section-heading
+            h3= projectName(entry.project_id)
+            span.funding-status= entry.funded ? '✓ Funded' : '↳ Skipped'
+          .approval-count
+            b= entry.approvals
+            span approval votes
+            if tie(entry)
+              small= 'Tie → frozen priority ' + (rules.tie_order.indexOf(entry.project_id) + 1)
+          p= entry.reason
+          details
+            summary See the budget arithmetic
+            .arithmetic
+              span= money(entry.before_cents) + ' available'
+              span= 'Project cost ' + money(entry.cost_cents)
+              strong= money(entry.after_cents) + ' remains'
+            if !entry.funded
+              p.small Skipping this idea does not consume budget. A later, smaller project can still fit.
+        .allocation-cost= money(entry.cost_cents)
+  .algorithm-note
+    span ◒
+    p This is a documented simple approval rule, not an optimal-packing solver. Eligible projects with zero approvals stay in the ranking. The same frozen inputs produce the same allocation.

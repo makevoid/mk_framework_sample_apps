@@ -1,0 +1,60 @@
+.page-heading
+  div
+    p.eyebrow 03 / SAVE SOME SUNSHINE
+    h1 A little energy<br>for <em>later.</em>
+    p One battery action each hour. Clear limits, explicit losses, every unit accounted for.
+.storage-layout
+  article.storage-card
+    img(src=art.battery alt='A conceptual violet storage pavilion' width='1024' height='1024')
+    div
+      h2= battery ? battery.name : 'A battery for this neighborhood'
+      if battery
+        dl
+          each item in [{id:'capacity',label:'Capacity',value:battery.capacity},{id:'initial',label:'Original storage',value:battery.initial_units},{id:'charge',label:'Hourly charge input limit',value:battery.charge_limit},{id:'discharge',label:'Hourly withdrawal limit',value:battery.discharge_limit},{id:'efficiency',label:'Charge / discharge efficiency',value:battery.charge_efficiency + '% / ' + battery.discharge_efficiency + '%'}]
+            div(data-key=item.id)
+              dt= item.label
+              dd= item.value
+      if editable
+        .actions
+          button(type='button' data-click='edit' data-kind='battery' data-id=battery ? battery.id : null)= battery ? 'Edit battery ↗' : 'Add battery +'
+          if battery
+            button.quiet(type='button' data-click='remove' data-resource='battery_definitions' data-id=battery.id data-version=battery.version) Remove battery
+  article.policy-card
+    p.eyebrow THE AUTOMATIC ROUTINE
+    h2 Serve. Save.<br>Give back.
+    ol
+      li Supply meets demand in priority order.
+      li Surplus charges the battery within its input limit and capacity.
+      li Shortfall draws from storage above the reserve, within its withdrawal limit.
+      li Usable energy rounds down after efficiency. Excess is curtailed; unmet demand stays visible.
+    p.small An automatic action that would yield zero usable units idles instead. Explicit manual discharge may lose its full amount through rounding.
+    .reserve-reading
+      strong= m.dispatch ? fmt(m.dispatch.minimum_reserve) : '—'
+      span units held in reserve
+    if m.dispatch
+      p= m.dispatch.notes
+    if editable
+      .actions
+        button.secondary(type='button' data-click='edit' data-kind='policy' data-id=m.dispatch ? m.dispatch.id : null disabled=!battery)= m.dispatch ? 'Edit reserve & notes' : 'Set dispatch policy +'
+        if m.dispatch
+          button.quiet(type='button' data-click='remove' data-resource='dispatch_policies' data-id=m.dispatch.id data-version=m.dispatch.version) Remove policy
+.section-heading
+  div
+    p.eyebrow HOUR-BY-HOUR OVERRIDES
+    h2 Give an hour a different job.
+  if editable
+    button(type='button' data-click='edit' data-kind='schedule' disabled=!battery) Add instruction +
+p.section-intro Unlisted hours use automatic dispatch. A manual charge must fit surplus after all requests; a discharge must fit available storage. Starting a day checks all 24 hours and rejects impossible instructions.
+.dispatch-grid
+  each h in hours
+    article.dispatch-cell(data-key=h.id class=m.schedules.find(s => s.interval === h.number) ? 'overridden' : '')
+      strong= h.label
+      if m.schedules.find(s => s.interval === h.number)
+        each s in m.schedules.filter(s => s.interval === h.number)
+          div(data-key=s.id)
+            span= s.mode + ' / ' + fmt(s.units)
+            if editable
+              button.quiet(type='button' data-click='edit' data-kind='schedule' data-id=s.id) Edit
+              button.quiet(type='button' data-click='remove' data-resource='battery_schedules' data-id=s.id data-version=s.version) Remove
+      else
+        span Automatic

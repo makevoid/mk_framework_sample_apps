@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09158-d294-72b1-b7df-dac548e0eb98",
+  "input": {
+    "prompt": "A minimal sculptural brand symbol: two interlocking angular lilac and dark violet folded forms suggesting an upward arrow and a connection, isolated centered on a warm ivory background, sophisticated physical enamel object with soft studio shadows, no text no letters no logo no watermark.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T16:41:52Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 52340,
+  "completedAt": "2026-09-11T16:42:29Z"
+}

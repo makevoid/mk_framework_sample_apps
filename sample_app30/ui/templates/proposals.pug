@@ -1,0 +1,31 @@
+.page-heading
+  div
+    p.eyebrow THE MARGINS / CHANGES UNDER CONSIDERATION
+    h1 Every new line<br><em>deserves a reason.</em>
+    p Propose a border with its historical event. Adoption records both together; rejected alternatives remain part of the manuscript.
+  if editable
+    button(type='button' data-click='edit' data-kind='proposal' disabled=!d.factions.length) Imagine a new border +
+.proposal-list
+  each proposal in map.proposals
+    - const payload = JSON.parse(proposal.value)
+    article.proposal-card(data-key=proposal.id)
+      .proposal-status(class=proposal.status)= proposal.status === 'pending' ? '◇ Under consideration' : proposal.status === 'applied' ? '✓ Adopted into history' : '× Preserved as rejected'
+      h2= proposal.title
+      p.proposal-description= proposal.description
+      .proposal-detail
+        if proposal.kind === 'territory'
+          strong= factionName(proposal.subject_id)
+          p= 'Proposed territory: ' + payload.cells.map(cellName).join(' · ')
+          small= payload.allow_enclaves ? 'Enclaves explicitly allowed' : 'Must be connected'
+        else
+          strong= 'Terrain change / ' + cellName(proposal.subject_id)
+          p= payload.terrain + (payload.outlet ? ' with configured outlet' : '')
+      .proposal-event
+        span.eyebrow ON ADOPTION, RECORD
+        h3= proposal.event_title
+      if editable && proposal.status === 'pending'
+        .proposal-actions
+          button(type='button' data-click='resolve' data-action='apply' data-id=proposal.id disabled=busy) Adopt border & event ↗
+          button.text-button(type='button' data-click='resolve' data-action='reject' data-id=proposal.id disabled=busy) Preserve as rejected
+if !map.proposals.length
+  .empty-state No proposals in this manuscript. Imagine a change and record the story behind it.

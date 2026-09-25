@@ -1,0 +1,35 @@
+if !project
+  .empty This proposal is not available.
+else
+  .backline
+    a.text-button(href='#/') ← All the neighborhood ideas
+    span.eyebrow= 'IDEA / ' + number(project.id)
+  .project-dossier
+    .dossier-model
+      img(src=image(project.asset_key) alt=project.title + ', illustrative architectural model' width='1536' height='1024')
+    .dossier-copy
+      p.eyebrow= project.category
+      h1= project.title
+      p= project.description
+      .estimate
+        span= d.round.status === 'draft' ? 'Current estimate' : 'Frozen project cost'
+        strong= project.cost ? money(project.cost.amount_cents) : 'Pending'
+      if project.cost
+        p.small= project.cost.notes
+      if project.eligibility
+        .eligibility-note
+          span.status-pill= project.eligibility.decision
+          p= project.eligibility.reason
+      if canVote && project.eligibility && project.eligibility.decision === 'eligible'
+        button(type='button' data-click='toggle' data-id=project.id aria-pressed=choices.includes(project.id) ? 'true' : 'false')= choices.includes(project.id) ? '✓ On your approval ballot' : 'Approve this idea +'
+      else if !d.user && d.round.status === 'voting'
+        button(type='button' data-click='edit' data-kind='login') Sign in to approve ↗
+      a.text-button(href='#/ballot') Review your ballot ↗
+  .cost-history
+    h2 How the estimate developed.
+    each cost in d.costs.filter(c => c.project_id === project.id)
+      article(data-key=cost.id)
+        span.eyebrow= 'ESTIMATE / ' + number(cost.id)
+        strong= money(cost.amount_cents)
+        p= cost.notes
+        small= date(cost.created_at)

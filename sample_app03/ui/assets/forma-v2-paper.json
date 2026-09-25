@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0976f-000a-7892-ad10-942bdabb3b28",
+  "input": {
+    "prompt": "Deep midnight indigo architectural drafting surface with extremely fine sparse cobalt technical grid and subtle paper grain, uniform ambient dark illumination, no objects, no numbers, no text.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T21:03:49Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 65656,
+  "completedAt": "2026-09-12T21:04:19Z"
+}

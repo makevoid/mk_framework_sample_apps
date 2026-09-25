@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f05-6cbd-79b1-9170-9e265f4df50c",
+  "input": {
+    "prompt": "One fictional deep burgundy red fully electric two-seat sports coupe inspired by the sculptural low mid-engine proportions of a modern Acura NSX, reimagined with original lighting and no badge. Full car visible, three-quarter front view in minimal concrete alpine architecture with soft morning light. Dramatic yet attainable premium automotive campaign photography, meticulous paint reflections. Beautifully art directed, realistic material detail. No text, license plate lettering, logos or watermarks.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:51:32Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 207110,
+  "completedAt": "2026-09-11T05:52:10Z"
+}

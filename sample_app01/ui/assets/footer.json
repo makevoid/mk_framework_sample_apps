@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f00-4f37-73a0-a418-d9495d8c0b9a",
+  "input": {
+    "prompt": "An intimate atmospheric close-up editorial photograph, a different angle of sage green linen notebook, sculptural olive branches, ivory paper, ceramic espresso cup on sunlit limestone desk. Beautiful tactile materials, soft long shadows, poetic serene framing, premium design magazine photography, palette #657346 and #f8f7ef. Wide composition for a website footer feature, no words, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:45:57Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 265164,
+  "completedAt": "2026-09-11T05:46:34Z"
+}

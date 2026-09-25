@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f0a-078e-7a23-bea5-608b43347364",
+  "input": {
+    "prompt": "Premium editorial website hero photograph: premium lifestyle still life of handmade ivory ceramic cup, linen throw, sculptural amber glass vase and oak tray on warm limestone plinths, morning sun. Rich tactile material detail, exceptionally art-directed studio photography, natural light, sophisticated magazine composition, generous breathing room, beautiful realistic textures. Horizontal frame suitable for a landscape image panel. No text, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:56:34Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 256426,
+  "completedAt": "2026-09-11T05:57:19Z"
+}

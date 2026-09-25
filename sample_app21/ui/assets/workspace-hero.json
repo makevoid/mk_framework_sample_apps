@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09941-e76f-7112-be59-7fbf957d4811",
+  "input": {
+    "prompt": "A beautifully photographed small-batch furniture workshop, pale ash wood components and brass hardware arranged on a navy workbench, cobalt metal fixtures, precise orderly craftsmanship, cinematic side light, architectural industrial photography, no people, no text, no logos",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-13T05:33:48Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 193164,
+  "completedAt": "2026-09-13T05:34:41Z"
+}

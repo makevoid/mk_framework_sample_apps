@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09179-ccdb-7640-ae79-b6e026516613",
+  "input": {
+    "prompt": "Architectural editorial photograph of a cozy independent Zurich cafe with arched windows, oak communal table, coffee cup, green plants, terracotta accents and afternoon sunlight. Fictional venue, no people, no legible text, no logos, no watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:17:53Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 288786,
+  "completedAt": "2026-09-11T17:18:35Z"
+}

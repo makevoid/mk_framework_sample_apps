@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f09-ab1b-70e3-8103-d2f28364e3cb",
+  "input": {
+    "prompt": "A horizontal sprite sheet with exactly four beautifully rendered separate miniature 3D icons in one row: sun, cloud, raindrop, wind swirl. One icon centered in each equal-width quarter with identical scale and generous padding. Plain #f1f5f4 background, colors #3f6875, tactile clay and paper, delicate realistic shadows. No words, letters or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:56:10Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 55212,
+  "completedAt": "2026-09-11T05:56:33Z"
+}

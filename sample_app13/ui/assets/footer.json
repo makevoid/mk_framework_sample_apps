@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0917c-2204-7f80-b160-f045e24a94ae",
+  "input": {
+    "prompt": "Wide architectural editorial photograph of a quiet Zurich side street with independent storefronts, bicycles, green planters, warm stone and terracotta in golden afternoon light. Fictional streetscape, no people, legible signage, logo or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:20:26Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 465208,
+  "completedAt": "2026-09-11T17:21:04Z"
+}

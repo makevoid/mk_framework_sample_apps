@@ -1,0 +1,37 @@
+.modal
+  section.editor(role='dialog' aria-modal='true' aria-labelledby='editor-title')
+    .editor-top
+      span.eyebrow ADD TO THE FIELD RECORD
+      button.text-button(type='button' data-click='close' disabled=busy) Close ×
+    h2#editor-title= editor.title
+    p.editor-help= editor.help
+    if error
+      p.editor-error(role='status')= error
+    form.nightjar-form(data-submit='save' data-key=editor.kind + '-' + (editor.id || 'new') + '-' + epoch)
+      each f in editor.fields
+        if f.type === 'checks'
+          fieldset(data-key=f.name)
+            legend= f.label
+            .check-options
+              each option in f.options
+                label.check-option(data-key=option.id)
+                  input(type='checkbox' name='check_' + f.name + '_' + option.id value=option.id data-group=f.name checked=checked(f.name,option.id) data-change='remember')
+                  span= option.name
+        else
+          label(data-key=f.name)
+            span= f.label
+            if f.type === 'textarea'
+              textarea(name=f.name rows='3' data-input='remember')= form[f.name] || ''
+            else if f.type === 'select'
+              select(name=f.name data-change='remember')
+                each option in f.options
+                  option(value=option.id data-key=option.id selected=String((form[f.name] === null || form[f.name] === undefined ? '' : form[f.name])) === String(option.id))= option.name
+            else if f.type === 'file'
+              input(type='file' name=f.name accept='image/png,image/jpeg,image/webp' required=!form.data data-change='file')
+              if form.data
+                img.upload-preview(src=form.data alt='Selected image preview')
+            else
+              input(name=f.name type=f.type value=(form[f.name] === null || form[f.name] === undefined ? '' : form[f.name]) required=f.required maxlength=f.type === 'text' ? '20000' : null step=f.type === 'number' ? '1' : null data-input='remember')
+      .form-footer
+        span Careful notes.<br>A record worth keeping.
+        button(type='submit' disabled=busy)= busy ? 'Saving…' : editor.kind === 'summarize' ? 'Preserve this record ↗' : 'Save to the field record ↗'

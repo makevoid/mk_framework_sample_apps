@@ -1,0 +1,60 @@
+{
+  "name": "Current",
+  "noun": "deliverable",
+  "nav": "Production desk",
+  "tagline": "From first proof to out the door.",
+  "fields": [
+    {
+      "name": "title",
+      "label": "Title",
+      "required": true,
+      "maxlength": 100
+    },
+    {
+      "name": "description",
+      "label": "Notes",
+      "type": "textarea",
+      "maxlength": 10000
+    },
+    {
+      "name": "deliverable",
+      "label": "Discipline",
+      "type": "select",
+      "options": [
+        "Design",
+        "Editorial",
+        "Film",
+        "Digital"
+      ],
+      "default": "Design"
+    },
+    {
+      "name": "due_on",
+      "label": "Delivery date",
+      "type": "date"
+    },
+    {
+      "name": "blocker",
+      "label": "Waiting on\u2026 \u00b7 leave blank when unblocked",
+      "maxlength": 500
+    },
+    {
+      "name": "brief_ready",
+      "label": "Brief agreed",
+      "type": "checkbox"
+    },
+    {
+      "name": "proof_ready",
+      "label": "Proof checked",
+      "type": "checkbox"
+    },
+    {
+      "name": "approved",
+      "label": "Final approval received",
+      "type": "checkbox"
+    }
+  ],
+  "number": 5,
+  "resource": "cards",
+  "singular": "card"
+}

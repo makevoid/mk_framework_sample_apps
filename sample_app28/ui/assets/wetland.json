@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b776-5c37-79d1-8385-e78453b34c57",
+  "input": {
+    "prompt": "Premium original miniature nature artwork for a futuristic fictional ecosystem sandbox named Biome. Tactile natural-history stop-motion realism, jewel-like botanical detail, deep almost-black forest-green studio backdrop, gentle luminous mint accents and faint lilac rim lighting, sophisticated curious mood, beautifully composed. No writing, text, labels, letters, numbers, logos, watermark or UI. Strict top-down overhead view of one square miniature wetland habitat tile. A small still dark teal pool framed by vivid moss, reeds and tiny round floating leaves, delicate lilac reflected highlights and gentle ripples. No border, buildings, animals or text. The entire frame is habitat texture.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:19:42Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 425528,
+  "completedAt": "2026-09-19T02:21:09Z"
+}

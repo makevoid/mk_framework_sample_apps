@@ -1,0 +1,11 @@
+@import '../../frontend/operations.css';
+.operations { --paper:#edf0f5; --ink:#192437; --accent:#315be8; --muted:#626f83; --line:#d1d8e2; --tint:#e0e7fa; }
+.operations .sidebar { background:#142033; color:#dce4f0; border:0; }
+.operations .sidebar .brand, .operations .sidebar a { color:inherit; }
+.operations .sidebar a[aria-current=page] { background:#315be8; color:white; }
+.operations .sidebar small { color:#a0acc0; }
+.operations .hero { background:#142033; color:#f7faff; }
+.operations .hero p { color:#c5cfe0; }
+.operations .hero h1 { font-family:Arial,sans-serif;font-weight:600;letter-spacing:-3px; }
+.operations .hero .eyebrow {color:#a9baff;}
+.operations .metrics {border-radius:0;}

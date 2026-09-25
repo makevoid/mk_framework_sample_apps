@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f0c-923c-7ea2-bfa7-e9706f4c92b2",
+  "input": {
+    "prompt": "Premium independent design store catalog photography. one sculptural amber glass vase on warm limestone plinth against ivory seamless background, delicate natural side lighting and botanical shadows, medium format camera, true material texture, impeccably tasteful, full object visible with breathing room. No text, watermark or logos.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:59:20Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 146690,
+  "completedAt": "2026-09-11T05:59:51Z"
+}

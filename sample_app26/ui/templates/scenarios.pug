@@ -1,0 +1,42 @@
+.page-heading
+  div
+    p.eyebrow DESIGN THE EXPERIMENT
+    h1 What are we testing?
+    p A clear setup. A useful question. Room for an unexpected answer.
+  button(type='button' data-click='edit' data-kind='scenario' disabled=!d.definitions.length) Create a setup +
+.test-design
+  section
+    .section-heading
+      h2 Set the table
+      span.eyebrow SCENARIOS
+    if !d.scenarios.length
+      p.empty Build a component first, then specify a setup and its required quantities.
+    each scenario in d.scenarios
+      article.scenario(data-key=scenario.id)
+        .scenario-symbol ◇
+        .scenario-body
+          p.eyebrow= scenario.seat_count + ' PLAYERS / SETUP V' + scenario.version
+          h3= scenario.title
+          p= scenario.description
+          .supply-list= quantities(scenario)
+          .inline-actions
+            button.text-button(type='button' data-click='edit' data-kind='scenario' data-id=scenario.id) Revise future setup ↗
+            if !d.sessions.some(s => s.scenario_id === scenario.id)
+              button.text-button(type='button' data-click='remove' data-resource='scenarios' data-id=scenario.id data-version=scenario.version) Remove unused setup
+  section.question-board
+    .section-heading
+      h2 Ask the table
+      button.text-button(type='button' data-click='edit' data-kind='question') Add question +
+    p.small Starting a session preserves the questions and which answers are required.
+    if !d.questions.length
+      p.empty No test questions yet.
+    each question in d.questions
+      article.question-note(data-key=question.id)
+        .section-heading
+          span.eyebrow= 'QUESTION / ' + count(question.id)
+          span.pill= question.required ? 'Required' : 'Optional'
+        h3= question.prompt
+        .inline-actions
+          button.text-button(type='button' data-click='edit' data-kind='question' data-id=question.id) Refine ↗
+          if !d.sessions.some(s => JSON.parse(s.setup).questions.some(q => q.id === question.id))
+            button.text-button(type='button' data-click='remove' data-resource='test_questions' data-id=question.id data-version=question.version) Remove unused question

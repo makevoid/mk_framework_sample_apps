@@ -1,0 +1,32 @@
+.page-heading
+  div
+    p.eyebrow THE SEASON, MATCH BY MATCH
+    h1 Fixtures & results
+  a.button(href='#/operations') Manage the schedule ↗
+.filters
+  label Matchweek
+    select(name='round' data-change='filter')
+      option(value='all' selected=round === 'all') Every matchweek
+      each week in rounds
+        option(data-key=week.id value=week.id selected=round === String(week.id))= week.name
+  label Match status
+    select(name='status' data-change='filter')
+      option(value='all' selected=status === 'all') All matches
+      option(value='scheduled' selected=status === 'scheduled') Upcoming
+      option(value='started' selected=status === 'started') In play
+      option(value='confirmed' selected=status === 'confirmed') Full time
+      option(value='pending' selected=status === 'pending') Awaiting confirmation
+      option(value='disputed' selected=status === 'disputed') Under review
+      option(value='draft' selected=status === 'draft') Draft
+  form.search(data-submit='search')
+    label Search clubs or grounds
+      input(name='query' type='search' value=query placeholder='Find your club…')
+    button(type='submit') Search
+p.list-caption= filtered.length + ' matches · All kickoff times in UTC'
+.fixture-grid
+  each f in filtered
+    include fixture-card.pug
+if !filtered.length
+  .empty
+    h2 No matches in this selection.
+    p Try another matchweek or status, or generate the season in the league office.

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b750-f8fa-7fd2-82ea-a5557e731d8e",
+  "input": {
+    "prompt": "Original premium isometric architectural miniature illustration for a fictional neighborhood participation website. A beautifully crafted physical scale model photographed from an elevated three-quarter angle, soft warm ivory seamless background, clear blue accents, fresh green planting, coral and butter-yellow details, realistic tactile paper and painted wood, warm diffuse daylight and precise soft shadows. Contemporary 2030 civic design magazine art direction, rich inviting detail and generous composition. No people, writing, letters, labels, logos, watermarks or UI elements. An urban rain garden with lush reeds, native-looking plants, a shallow reflective water basin, a small timber boardwalk and stepping stones, beside a fragment of pale paving and a low blue handrail. Beautiful miniature ecological public space.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T01:38:52Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 310172,
+  "completedAt": "2026-09-19T01:39:40Z"
+}

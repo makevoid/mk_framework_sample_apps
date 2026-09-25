@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b771-4459-78b1-a6d0-4c0e3f5fd80c",
+  "input": {
+    "prompt": "Premium original miniature nature artwork for a futuristic fictional ecosystem sandbox named Biome. Tactile natural-history stop-motion realism, jewel-like botanical detail, deep almost-black forest-green studio backdrop, gentle luminous mint accents and faint lilac rim lighting, sophisticated curious mood, beautifully composed. No writing, text, labels, letters, numbers, logos, watermark or UI. Macro natural-history portrait of a tiny fictional woodland predator: a slender six-inch foxlike creature with velvety deep aubergine fur, broad soft leaf-shaped ears, a long curling tail tipped in pale mint, luminous attentive amber eyes, standing on a dark mossy log. Elegant friendly specimen rather than threatening, finely crafted miniature realism.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:14:08Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 195814,
+  "completedAt": "2026-09-19T02:15:21Z"
+}

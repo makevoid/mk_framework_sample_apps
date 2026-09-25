@@ -1,0 +1,25 @@
+.page-heading
+  div
+    p.eyebrow 06 / MAKE SOME COMMON GROUND
+    h1 Room<br><span>to grow.</span>
+    p Set shared paths and growing squares for future plans. Published seasonal maps keep their original layout.
+  button(type='button' data-click='edit' data-kind='garden' data-id=d.garden.id) Edit garden notes ↗
+.plan-layout
+  .map-panel
+    .map-top
+      p.eyebrow WORKING GARDEN LAYOUT
+      span NORTH ↑
+    include map.pug
+  aside.patch-inspector
+    img.inspector-art(src=art.garden alt='Raised beds beside a communal gravel path' width='1536' height='1024')
+    if cell
+      p.eyebrow= 'SQUARE ' + String.fromCharCode(65 + cell.x) + (cell.y + 1)
+      h2= cell.kind === 'path' ? 'A shared path.' : 'A growing bed.'
+      p.inspector-note Keep space for both growing and getting around. Existing published allocations stay preserved.
+      button(type='button' data-click='edit' data-kind='cell' data-id=cell.id) Set square type ↗
+.garden-notes
+  h2= d.garden.name
+  p= d.garden.description
+  p.small= d.garden.width + ' columns × ' + d.garden.height + ' rows. Grid dimensions are fixed after creation.'
+  if !d.seasons.length && !d.households.length && !d.families.length
+    button.text-button(type='button' data-click='remove' data-resource='gardens' data-id=d.garden.id data-version=d.garden.version disabled=busy) Remove this unused garden

@@ -1,0 +1,71 @@
+a.skip(href='#main' data-click='skip') Skip to content
+.matchday-app
+  header.masthead
+    a.wordmark(href='#/' aria-label='Matchday home')
+      span.brand-mark M/
+      | MATCHDAY
+      span.brand-dot ●
+    .brand-caption FOR THE LOVE OF THE GAME.
+    a.collection(href='/samples.html') The collection ↗
+  .competition-bar
+    .competition-identity
+      span.league-symbol NS
+      div
+        label(for='competition') YOUR COMPETITION
+        select#competition(data-change='choose')
+          if !board.competitions.length
+            option No competitions yet
+          each competition in board.competitions
+            option(data-key=competition.id value=competition.id selected=c && competition.id === c.id)= competition.name
+    span.season= c ? c.season + ' SEASON' : 'A NEW SEASON STARTS HERE'
+    a.button.small(href='#/operations') League office ↗
+  nav.main-nav(aria-label='Main navigation')
+    a(href='#/' aria-current=view === 'home' ? 'page' : null) Overview
+    a(href='#/fixtures' aria-current=['fixtures','match'].includes(view) ? 'page' : null) Fixtures & results
+    a(href='#/standings' aria-current=view === 'standings' ? 'page' : null) League table
+    a(href='#/bracket' aria-current=view === 'bracket' ? 'page' : null) The final four
+    a(href='#/teams' aria-current=['teams','team'].includes(view) ? 'page' : null) Clubs & players
+    a(href='#/venues' aria-current=view === 'venues' ? 'page' : null) Grounds
+  main#main(tabindex='-1' aria-busy=String(loading || busy))
+    if error
+      .error-banner(role='alert')
+        div
+          strong Play paused. Check this change.
+          p= error
+        button(type='button' data-click='retry' disabled=busy) Reload current record
+    if notice
+      .notice(role='status')= notice
+    if loading
+      .empty(role='status') Opening the matchday programme…
+    else if view === 'edit'
+      include editor.pug
+    else if !c
+      section.empty
+        p.eyebrow YOUR FIRST WHISTLE
+        h1 Give your league a home.
+        p Register clubs and players, generate fixtures, and take the season all the way to the final.
+        a.button.primary(href='#/new/competitions') + Create a competition
+    else if view === 'home'
+      include home.pug
+    else if view === 'fixtures'
+      include fixtures.pug
+    else if view === 'standings'
+      include standings.pug
+    else if view === 'match' && d
+      include dossier.pug
+    else if view === 'bracket'
+      include bracket.pug
+    else if ['teams','team'].includes(view)
+      include teams.pug
+    else if view === 'venues'
+      include venues.pug
+    else if view === 'operations'
+      include operations.pug
+    else
+      .empty
+        h1 That page is out of play.
+        a.button(href='#/') Back to Matchday
+  footer
+    a.wordmark(href='#/') MATCHDAY.
+    span Grassroots football. Every game matters.
+    small Fictional local competition · All times UTC

@@ -1,0 +1,38 @@
+section.page-heading
+  div
+    p.eyebrow LIFE & TIME
+    h1 Some dates have soft edges.
+    p Bounds preserve uncertainty. Blank dates remain unknown.
+  .heading-actions
+    button.secondary(type='button' data-click='edit' data-kind='participate' disabled=!people.length || !d.events.length) Connect a person
+    button(type='button' data-click='edit' data-kind='event') Record event +
+.timeline-banner
+  img(src=art['river-village'] alt='Illustrative fictional riverside village' width='1536' height='1024')
+  p The places people shared.
+    br
+    em The years we can only bound.
+.timeline
+  each event in d.events.slice().sort((a,b) => (a.earliest || 9999) - (b.earliest || 9999))
+    article.life-event(data-key=event.id)
+      .time-marker
+        strong= span(event.earliest, event.latest)
+        small= event.earliest === event.latest && event.earliest !== null ? 'RECORDED YEAR' : 'UNCERTAIN DATE'
+        i
+      .event-content
+        p.eyebrow= event.kind + ' / ' + event.place
+        h2= event.title
+        p= event.notes
+        .participants
+          each participant in d.participations.filter(p => p.event_id === event.id)
+            a(href='#/person/' + participant.person_id data-key=participant.id)
+              img(src=image(people.find(p => p.id === participant.person_id).portrait) alt='' width='1024' height='1024')
+              div
+                strong= personName(participant.person_id)
+                small= participant.role + ' / ' + participant.notes
+        button.link-button(type='button' data-click='edit' data-kind='event' data-id=event.id) Revisit this record ↗
+        if !d.participations.some(p => p.event_id === event.id)
+          button.link-button(type='button' data-click='remove' data-resource='events' data-id=event.id data-version=event.version disabled=busy) Delete unused event
+  if !d.events.length
+    .empty
+      h2 An unwritten timeline.
+      p Record an event and connect the people named in its evidence.

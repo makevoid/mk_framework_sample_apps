@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b76f-03d7-7de0-a630-063a66c80f38",
+  "input": {
+    "prompt": "Premium original miniature nature artwork for a futuristic fictional ecosystem sandbox named Biome. Tactile natural-history stop-motion realism, jewel-like botanical detail, deep almost-black forest-green studio backdrop, gentle luminous mint accents and faint lilac rim lighting, sophisticated curious mood, beautifully composed. No writing, text, labels, letters, numbers, logos, watermark or UI. Macro portrait of a fictional producer species: a lush small cushion of moss with delicate translucent mint-green leaf tips and tiny softly luminous pale seedlike structures, nestled on a little dark earthy mound, centered specimen with breathing room, exquisitely tactile botanical fibers.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:11:41Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 208990,
+  "completedAt": "2026-09-19T02:12:58Z"
+}

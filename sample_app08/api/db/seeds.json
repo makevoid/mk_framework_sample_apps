@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Morning stoneware cup",
+    "description": "A quietly sculptural cup in warm ivory. Glazed by hand, made for daily rituals.",
+    "price_cents": 2800,
+    "stock": 12,
+    "category": "Ceramics",
+    "image_url": "catalog-cup"
+  },
+  {
+    "name": "Amber glass vase",
+    "description": "Warm amber glass with a generous sculptural silhouette. Lovely with a single stem.",
+    "price_cents": 6800,
+    "stock": 6,
+    "category": "Objects",
+    "image_url": "catalog-vase"
+  },
+  {
+    "name": "Everyday linen throw",
+    "description": "Natural oatmeal linen with a soft washed finish and an easy drape.",
+    "price_cents": 12400,
+    "stock": 8,
+    "category": "Textiles",
+    "image_url": "catalog-throw"
+  },
+  {
+    "name": "Round oak tray",
+    "description": "Solid oak, carefully finished. A considered place for your favorite little things.",
+    "price_cents": 5400,
+    "stock": 10,
+    "category": "Objects",
+    "image_url": "catalog-tray"
+  }
+]

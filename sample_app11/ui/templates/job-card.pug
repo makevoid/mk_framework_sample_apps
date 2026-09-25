@@ -1,0 +1,38 @@
+article.job-card(data-key=item.id)
+  .job-card-top
+    a.company-mark(href='#/companies/' + item.company.id)
+      img(src=image(item.company.logo) alt=item.company.name width='1024' height='1024')
+    div.job-title
+      a.company-name(href='#/companies/' + item.company.id)= item.company.name
+      if item.effective_status === 'published'
+        a(href='#/jobs/' + item.id)
+          h3= item.title
+      else
+        h3= item.title
+      p= item.location + ' · ' + label(item.remote_policy)
+    if !user || user.role === 'candidate'
+      button.save-button(type='button' data-click='saveJob' data-id=item.id disabled=busy aria-label=item.saved ? 'Remove saved job' : 'Save job' aria-pressed=String(item.saved))= item.saved ? '♥' : '♡'
+  .job-skills
+    each skill in item.required_skills
+      span(data-key=skill)= skill
+  .job-card-bottom
+    strong= salary(item)
+    span= label(item.seniority) + ' · ' + label(item.employment_type)
+    span.status(class=item.effective_status)= item.effective_status === 'published' ? 'Open role' : item.effective_status
+  if view === 'dashboard'
+    .manage-actions
+      a.button.secondary(href='#/post/' + item.id) Edit listing ↗
+      if user.role === 'admin'
+        form.review-form(data-submit='review')
+          input(type='hidden' name='id' value=item.id)
+          label
+            span.sr-only Review status
+            select(name='status')
+              each status in ['pending','published','rejected','closed','expired']
+                option(value=status selected=item.status === status)= status
+          label
+            span.sr-only Review note
+            input(name='review_note' value=item.review_note placeholder='Review note (optional)' maxlength='1000')
+          button(type='submit' disabled=busy) Apply
+      if item.review_note
+        p.review-note= item.review_note

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a099a9-09e4-7960-9a21-1310812fbb4e",
+  "input": {
+    "prompt": "Editorial documentary photograph of an urban community garden at blue hour, a greenhouse glowing warmly from within, dark green vegetable beds, a narrow path and small wooden toolshed. Quiet poetic atmosphere, natural analog medium format photography, restrained green and golden palette, realistic tactile detail. Wide landscape composition. No people close up, no text, no logos, no watermark. An independent magazine story photograph.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-13T07:26:27Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 372550,
+  "completedAt": "2026-09-13T07:27:09Z"
+}

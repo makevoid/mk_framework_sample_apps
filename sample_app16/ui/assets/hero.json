@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09208-1664-77c3-9bc4-9c4a25ee25cb",
+  "input": {
+    "prompt": "An experimental Swiss cultural festival poster artwork, no letters or text. Dramatic grainy black-and-white analogue photo collage of diverse young adults at a creative community meetup in an industrial hall, hands building a sculptural project, cutout silhouettes, large pale mint green circular disc and tiny vermilion registration marks, xerox texture, dark forest-black background, sophisticated underground art publication. Composition concentrated center and right, edge-to-edge.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T19:53:18Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 453796,
+  "completedAt": "2026-09-11T19:54:13Z"
+}

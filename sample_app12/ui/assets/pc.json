@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0917a-e14d-7302-9e2a-17365b348bfd",
+  "input": {
+    "prompt": "Photorealistic catalog photograph of a compact cream desktop PC with transparent side panel revealing graphics card and tidy components, quiet forest green lighting, on pale gray tabletop. Premium used electronics catalog, no text, logo or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:19:04Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 190974,
+  "completedAt": "2026-09-11T17:19:38Z"
+}

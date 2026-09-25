@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b770-321a-7eb3-a832-3185307a7660",
+  "input": {
+    "prompt": "Premium original miniature nature artwork for a futuristic fictional ecosystem sandbox named Biome. Tactile natural-history stop-motion realism, jewel-like botanical detail, deep almost-black forest-green studio backdrop, gentle luminous mint accents and faint lilac rim lighting, sophisticated curious mood, beautifully composed. No writing, text, labels, letters, numbers, logos, watermark or UI. Macro natural-history portrait of a charming fictional small grassland animal: a round seed-shaped creature with fine velvety sage-green fur, four delicate springy legs, two short fern-shaped antennae and curious obsidian eyes. One creature perched on moss, believable miniature puppet craftsmanship, sweet but refined, no cartoon outlines.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:12:58Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 162128,
+  "completedAt": "2026-09-19T02:14:08Z"
+}

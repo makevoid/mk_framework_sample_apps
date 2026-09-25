@@ -1,0 +1,77 @@
+section.bracket-hero
+  img(src=cup alt='Silver football cup with green ribbons under stadium lights' width='1536' height='1024')
+  div
+    p.eyebrow THE ROAD TO SILVERWARE
+    h1 The final four.
+    p Two semifinals. One final. Everything on the line.
+    span.tag= knockout ? knockout.status : 'Not created'
+.bracket-layout
+  section.bracket-round
+    .section-heading
+      h2 01 / Semifinals
+      span.eyebrow 1ST v 4TH · 2ND v 3RD
+    if slots.length
+      each slot in slots.filter(item => item.round === 1)
+        - const f = fixture(slot.fixture_id)
+        if f
+          include fixture-card.pug
+    else
+      .bracket-placeholder
+        span SEED 01
+        strong League winner
+        span VS
+        strong Fourth place
+        span SEED 04
+      .bracket-placeholder
+        span SEED 02
+        strong League runner-up
+        span VS
+        strong Third place
+        span SEED 03
+  section.bracket-round.final-round
+    .section-heading
+      h2 02 / The final
+      span.eyebrow ONE CHAMPION
+    if slots.some(item => item.round === 2)
+      each slot in slots.filter(item => item.round === 2)
+        - const f = fixture(slot.fixture_id)
+        if f
+          include fixture-card.pug
+          if f.result && f.result.status === 'confirmed'
+            .champion
+              p.eyebrow YOUR CHAMPIONS
+              h2= team(f.result.winner_team_id).name
+    else
+      .bracket-placeholder.final-placeholder
+        span THE CHAMPIONSHIP MATCH
+        strong Winner of semifinal 1
+        span VS
+        strong Winner of semifinal 2
+        p Confirmed winners advance here.
+section.bracket-control
+  div
+    p.eyebrow EARNED ON THE PITCH
+    h2= slots.length ? 'The next round awaits.' : 'Who makes the cut?'
+    p Every league result must be confirmed, disputes resolved, and remaining ties decided before seeding. Advancement runs once per round.
+    if issues.length
+      p.warning-text= issues.length + ' match decisions outstanding.'
+  if slots.length < 3
+    form.form-stack.advance-form(data-submit='operation' data-operation='advance' data-key='advance-' + epoch)
+      input(type='hidden' name='id' value=c.id)
+      input(type='hidden' name='version' value=c.version)
+      label= slots.length ? 'Final kickoff (UTC)' : 'First semifinal kickoff (UTC)'
+        input(type='datetime-local' name='starts_at' required value='2026-09-27T14:00')
+      label Ground
+        select(name='venue_id' required)
+          each venue in venues
+            option(data-key=venue.id value=venue.id)= venue.name
+      p.hint Semifinals use the same ground, with kickoffs two hours apart.
+      button.primary(type='submit' disabled=busy)= slots.length ? 'Advance to the final →' : 'Seed the semifinals →'
+  else
+    a.button(href='#/fixtures') Open the match centre ↗
+if knockout && knockout.status === 'published'
+  form.action-box(data-submit='operation' data-operation='start_stage')
+    input(type='hidden' name='id' value=knockout.id)
+    input(type='hidden' name='version' value=knockout.version)
+    h3 The knockout stage is ready.
+    button.primary(type='submit' disabled=busy) Start the final four

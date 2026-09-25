@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b837-9462-7512-9850-20bba99c0c9d",
+  "input": {
+    "prompt": "Use case: stylized-3d. Beautiful editorial artwork for GRIDLIGHT, a playful premium neighborhood energy design studio. Sculptural miniature architecture in matte terracotta orange, butter yellow, lavender and warm white, deep violet soft shadows, finely textured ceramic and painted wood, sophisticated physical model photographed with studio lighting, remarkable craft, elegant negative space. No text, numbers, typography, logos, watermark, UI or borders. A sculptural orange circular sun with 24 subtle radial grooves and a lavender crescent orbit, standing on a warm white plinth, an abstract physical model of a day, no digits or hands. Centered on pale cream studio background.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T05:50:45Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 112224,
+  "completedAt": "2026-09-19T05:51:29Z"
+}

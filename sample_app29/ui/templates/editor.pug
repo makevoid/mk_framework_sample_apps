@@ -1,0 +1,41 @@
+.modal
+  section.editor(role='dialog' aria-modal='true' aria-label=editor.title)
+    .editor-top
+      span.eyebrow A NOTE IN THE GARDEN ALMANAC
+      button.text-button(type='button' data-click='close' disabled=busy aria-label='Close garden form') Close ×
+    h2= editor.title
+    if editor.help
+      p.editor-help= editor.help
+    if error
+      .editor-error(role='status')= error
+    form.plotshare-form(data-submit='save' data-input='remember' data-change='remember' data-key=editor.kind + '-' + epoch)
+      each field in editor.fields
+        label(data-key=field.name class=field.type === 'textarea' ? 'wide' : '')
+          span= field.label
+          if field.type === 'textarea'
+            textarea(name=field.name rows='3' required=field.name !== 'warning_ack' maxlength='20000')= form[field.name] || ''
+          else if field.type === 'select'
+            select(name=field.name required=field.name !== 'preferred_household_id')
+              each option in field.options
+                option(data-key=option.id value=option.id selected=String(form[field.name]) === String(option.id))= option.name
+          else
+            input(name=field.name type=field.type value=form[field.name] === undefined ? '' : form[field.name] required min=field.type === 'number' ? '0' : null step=field.type === 'number' ? '1' : null maxlength='300')
+      if editor.kind === 'plot'
+        fieldset.plot-picker.wide
+          legend Choose this household’s connected squares
+          .picker-grid(style='--columns:' + d.garden.width)
+            each patch in d.cells
+              - const existing = d.assignments.find(a => cellIds(a).includes(patch.id))
+              label(data-key=patch.id class=patch.kind === 'path' ? 'path' : existing ? household(existing.household_id).color : 'empty')
+                input(type='checkbox' name='cell_' + patch.id checked=Boolean(form['cell_' + patch.id]) disabled=patch.kind === 'path')
+                span= String.fromCharCode(65 + patch.x) + (patch.y + 1)
+                small= patch.kind === 'path' ? 'Path' : existing ? number(existing.household_id) : 'Free'
+          p.small Colored squares belong to the shown household. Overlapping a different plot will be rejected; your choices will stay here to repair.
+      if editor.kind === 'planting' && assignment && conflicts.length
+        .rotation-help.wide
+          p.eyebrow PREVIOUS CROP HISTORY IN THIS PATCH
+          each issue, index in conflicts
+            p(data-key=index)= issue.previous + ' → ' + familyName(issue.to_family_id) + ': ' + (issue.severity === 'block' ? 'choose another family' : 'acknowledge before saving')
+      .form-footer.wide
+        span A little care goes a long way.
+        button(type='submit' disabled=busy)= busy ? 'Saving…' : 'Save to the almanac ↗'

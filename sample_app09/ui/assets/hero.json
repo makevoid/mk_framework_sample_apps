@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f02-41ef-7c90-8d69-2919b4b3138b",
+  "input": {
+    "prompt": "Two fictional premium all-electric sports cars: a sleek silver sage four-door mid-tier luxury sedan and a low charcoal NSX-inspired two-door electric sports coupe, both parked elegantly beside an alpine lake on pale concrete with minimal contemporary architecture. Refined automotive campaign photography, early morning mountain mist, muted sage and platinum color palette, dramatic low three-quarter view. Cars occupy center and lower right, generous cinematic breathing room. Beautifully art directed, realistic material detail. No text, license plate lettering, logos or watermarks.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:48:05Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 209810,
+  "completedAt": "2026-09-11T05:48:49Z"
+}

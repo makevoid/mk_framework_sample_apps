@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b74e-cbc7-72f1-8d7a-7797673d9395",
+  "input": {
+    "prompt": "Original premium isometric architectural miniature illustration for a fictional neighborhood participation website. A beautifully crafted physical scale model photographed from an elevated three-quarter angle, soft warm ivory seamless background, clear blue accents, fresh green planting, coral and butter-yellow details, realistic tactile paper and painted wood, warm diffuse daylight and precise soft shadows. Contemporary 2030 civic design magazine art direction, rich inviting detail and generous composition. No people, writing, letters, labels, logos, watermarks or UI elements. A small neighborhood reading room shown as an open architectural cutaway, warm timber shelving with blank colorful book spines, cream curved chairs, large blue framed windows, a generous shared table and planted entrance. A warm miniature cultural space.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T01:36:29Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 335058,
+  "completedAt": "2026-09-19T01:37:17Z"
+}

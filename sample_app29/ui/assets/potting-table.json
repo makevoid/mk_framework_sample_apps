@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b797-9917-7583-806c-c67158a8216f",
+  "input": {
+    "prompt": "Original high-end editorial photography for a modern community allotment planning app. Beautiful natural materials, tactile imperfect produce, restrained warm butter-cream and olive palette with vermilion accents, clean directional morning sunlight and soft realistic shadows, contemporary independent garden magazine styling, artful composition, no text, labels, writing, letters, logos, watermark or screens. A warm overhead editorial still life on a weathered pale timber potting table: a terracotta seedling tray, blank folded kraft seed packets with absolutely no markings, a small olive-green watering can, garden twine, a hand trowel, a few tomatoes and leafy seedlings. Beautifully arranged tools of a shared growing season, rich tactile detail and generous cream negative space.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:56:00Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 402630,
+  "completedAt": "2026-09-19T02:56:52Z"
+}

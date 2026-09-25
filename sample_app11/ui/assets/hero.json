@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09158-1470-7ce2-a7e7-17115751be35",
+  "input": {
+    "prompt": "Premium editorial photograph for a creative technology job board: a sculptural stairway made of lilac translucent glass, pale mint solid blocks and brushed aluminium, rising toward warm sunlight in a calm ivory architectural space. An abstract metaphor for a next career chapter, refined textures, strong geometric composition, tactile materials, no text no letters no logo no watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T16:41:03Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 124556,
+  "completedAt": "2026-09-11T16:41:51Z"
+}

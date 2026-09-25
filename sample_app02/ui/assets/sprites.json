@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f03-29e9-7e91-a0d2-3fd53cf30646",
+  "input": {
+    "prompt": "A horizontal sprite sheet with exactly four beautifully rendered separate miniature 3D icons in one row: notebook, checkmark, folded paper card, speech bubble. One icon centered in each equal-width quarter with identical scale and generous padding. Plain #fbf5ef background, colors #986344, tactile clay and paper, delicate realistic shadows. No words, letters or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:49:04Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 68346,
+  "completedAt": "2026-09-11T05:49:31Z"
+}

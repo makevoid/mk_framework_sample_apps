@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0914e-b244-7080-9684-ff461c58fe29",
+  "input": {
+    "prompt": "High end abstract software project cover art: a cobalt blue sphere orbiting a brushed aluminium ring, tiny orange geometric nodes, floating sculptural arrangement on pale ice blue background, beautiful shadows, sophisticated spatial composition, tangible materials, no text no letters no logos.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T16:30:48Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 106512,
+  "completedAt": "2026-09-11T16:31:33Z"
+}

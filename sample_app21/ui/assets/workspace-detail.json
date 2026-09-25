@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09942-b7b1-7be2-8803-c8b7cbc6cf28",
+  "input": {
+    "prompt": "Close-up editorial still life of a finished ash wood desk organizer with brass fittings next to carefully cut timber components on a dark navy workshop surface, soft directional daylight, cobalt accents, precise craft, no text or logos",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-13T05:34:41Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 218476,
+  "completedAt": "2026-09-13T05:35:13Z"
+}

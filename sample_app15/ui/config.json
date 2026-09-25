@@ -1,0 +1,10 @@
+{
+  "number": 15,
+  "name": "Pantry Table",
+  "mode": "recipes",
+  "resource": "recipes",
+  "singular": "recipe",
+  "paper": "#fff7e8",
+  "accent": "#3b1738",
+  "intro": "A little planning. A lot of good food."
+}

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09208-f097-7062-95f4-d8d6913f9ec1",
+  "input": {
+    "prompt": "Vintage travel journal watercolor and burgundy pen illustration, Mediterranean terracotta houses above a calm dusty blue bay, a striped parasol, cypress trees, hand-drawn delicate linework on warm ivory paper, generous airy margins, refined editorial vignette. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T19:54:14Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 511432,
+  "completedAt": "2026-09-11T19:54:52Z"
+}

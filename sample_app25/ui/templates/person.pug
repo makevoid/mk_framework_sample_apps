@@ -1,0 +1,41 @@
+aside.person-dossier
+  if person
+    .dossier-top
+      span.eyebrow= 'PERSON / ' + count(person.id)
+      button.link-button(type='button' data-click='edit' data-kind='person' data-id=person.id) Edit ↗
+    img.dossier-portrait(src=image(person.portrait) alt='Illustrative fictional portrait for ' + person.display_name width='1024' height='1024')
+    h2= person.display_name
+    p.person-years= birth(person)
+    if person.merged_into_id
+      .alias-note Original identity retained.
+        a(href='#/person/' + person.merged_into_id)= 'View ' + personName(person.merged_into_id) + ' ↗'
+    p.biography= person.biography
+    dl.date-bounds
+      dt Born
+      dd= span(person.birth_earliest, person.birth_latest)
+      dt Died
+      dd= span(person.death_earliest, person.death_latest)
+    .dossier-section
+      .section-heading
+        span.eyebrow RECORDED NAMES
+        button.link-button(type='button' data-click='edit' data-kind='name') Add +
+      each name in names
+        .name-record(data-key=name.id)
+          strong= name.text
+          small= name.kind + ' · original #' + name.person_id
+          p= name.notes
+      if !names.length
+        p.muted No alternate names recorded.
+    if personEvents.length
+      .dossier-section
+        span.eyebrow LIFE EVENTS
+        each event in personEvents
+          a.event-reference(href='#/timeline' data-key=event.id)
+            strong= event.title
+            small= span(event.earliest, event.latest)
+    if !personClaims.length && !names.length && !personEvents.length && !person.merged_into_id
+      button.link-button(type='button' data-click='remove' data-resource='people' data-id=person.id data-version=person.version disabled=busy) Delete unused person
+  else
+    p.eyebrow A NAME, A LIFE, A QUESTION
+    h2 Every record starts somewhere.
+    p Add the first person, keeping unknown dates blank.

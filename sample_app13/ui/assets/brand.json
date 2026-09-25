@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0917b-b767-76e2-8f81-4724d1e7494f",
+  "input": {
+    "prompt": "A single sculptural map pin emblem made of warm terracotta ceramic with small round opening, upright on an ivory surface, elegant minimal brand object, soft natural shadow, no text, letters, logo or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:19:59Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 94186,
+  "completedAt": "2026-09-11T17:20:26Z"
+}

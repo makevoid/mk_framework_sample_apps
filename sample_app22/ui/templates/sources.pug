@@ -1,0 +1,92 @@
+if view === 'sources'
+  section.page-title
+    div
+      p.kicker THE SOURCE ARCHIVE
+      h1 The story behind the story.
+      p Documents, conversations, and observations kept on the record.
+    a.button(href='#/source/new') File a source +
+  form.archive-search(data-submit='search')
+    label
+      span.sr-only Search source archive
+      input(name='q' type='search' value=query placeholder='Find a name, reference, or a line in the notes…')
+    button(type='submit') Search archive
+  .archive-list
+    each item in sources
+      a.source-index(href='#/source/' + item.id data-key=item.id)
+        span.accession= 'SRC / ' + stamp(item.id)
+        div
+          small= item.kind
+          h2= item.name
+          p= item.excerpt.slice(0, 180)
+        span.index-arrow ↗
+    if !sources.length
+      .empty-desk
+        h2 No sources found.
+        p Try another search or file a new reporting source.
+  .pagination
+    button.quiet(type='button' data-click='page' data-delta='-1' disabled=offset === 0) ← Previous
+    span= total ? (offset + 1) + '–' + Math.min(offset + sources.length, total) + ' of ' + total : '0 sources'
+    button.quiet(type='button' data-click='page' data-delta='1' disabled=offset + sources.length >= total) Next →
+else if view === 'source' && source
+  .archive-breadcrumb
+    a.text-link(href='#/sources') ← THE SOURCE ARCHIVE
+    span= 'ACCESSION / SRC–' + stamp(source.id)
+  article.source-dossier
+    .source-spine
+      span= stamp(source.id)
+      small= source.kind
+      .archive-stamp ON
+        br
+        | RECORD
+    .source-document
+      p.kicker= 'SOURCE FILE / REVISION ' + source.version
+      h1= source.name
+      .document-reference
+        span FILE REFERENCE
+        p= source.reference || 'No external reference recorded'
+      h2 From the reporting notes
+      .source-transcript
+        each paragraph, index in paragraphs(source.excerpt)
+          p(data-key=index)= paragraph
+      .document-bottom
+        span= 'Filed ' + date(source.created_at)
+        a.text-link(href='#/source/' + source.id + '/edit') Amend the source record ↗
+  .source-footnote
+    p Edits keep this source linked to its claims and make earlier reviews require another check. Published snapshots retain the source text they were sealed with.
+    if confirmDelete
+      p Delete this source? Linked evidence is protected.
+      button.quiet(type='button' data-click='remove' data-resource='sources' data-record=source.id disabled=busy) Delete source
+      button.quiet(type='button' data-click='cancelDelete') Keep it
+    else
+      button.quiet(type='button' data-click='askDelete') Delete unused source
+else
+  - const draft = form('source', source || { name: '', kind: 'document', reference: '', excerpt: '' })
+  .archive-breadcrumb
+    a.text-link(href=source ? '#/source/' + source.id : '#/sources') ← BACK TO THE ARCHIVE
+    span SOURCE ACCESSION FORM
+  form.source-accession(data-submit='saveCatalog' data-resource='sources' data-record=(source && source.id) data-form='source' data-input='remember' data-change='remember' data-key='source-' + epoch)
+    if source
+      input(type='hidden' name='version' value=source.version)
+    .accession-title
+      p.kicker= source ? 'AMEND AN EXISTING FILE' : 'A NEW FILE FOR THE ARCHIVE'
+      h1 Keep the evidence close.
+      p Record the material that supports the reporting. Use fictional source details in this shared workspace.
+    .accession-fields
+      fieldset.source-kind
+        legend 01 / SOURCE TYPE
+        each kind in ['document', 'interview', 'observation']
+          label
+            input(type='radio' name='kind' value=kind checked=draft.kind === kind)
+            span= kind
+      label
+        span 02 / NAME OR DOCUMENT TITLE
+        input(name='name' required value=draft.name maxlength='5000' placeholder='A name you can find again')
+      label
+        span 03 / REFERENCE OR LOCATION
+        input(name='reference' value=draft.reference maxlength='5000' placeholder='Notebook page, archive reference, or interview date')
+    label.accession-notes
+      span 04 / SOURCE EXCERPT & REPORTING NOTES
+      textarea(name='excerpt' required rows='12' maxlength='5000' placeholder='Keep the relevant words and context together…')= draft.excerpt
+    .accession-save
+      p= source ? 'Changes invalidate reviews that used an earlier version of this source.' : 'You can attach this source to claims at the review desk.'
+      button.button(type='submit' disabled=busy)= source ? 'Save amended record ↗' : 'File this source ↗'

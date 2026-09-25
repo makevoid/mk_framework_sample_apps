@@ -1,0 +1,10 @@
+{
+  "number": 10,
+  "name": "Buildlog",
+  "mode": "publishing",
+  "resource": "entries",
+  "singular": "entry",
+  "paper": "#f5f3ee",
+  "intro": "Notes from the workbench. Software, systems, and the things we build.",
+  "accent": "#da593d"
+}

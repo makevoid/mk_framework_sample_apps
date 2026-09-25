@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b836-d829-7c70-83ad-f88a5df2e374",
+  "input": {
+    "prompt": "Use case: stylized-3d. Beautiful editorial artwork for GRIDLIGHT, a playful premium neighborhood energy design studio. Sculptural miniature architecture in matte terracotta orange, butter yellow, lavender and warm white, deep violet soft shadows, finely textured ceramic and painted wood, sophisticated physical model photographed with studio lighting, remarkable craft, elegant negative space. No text, numbers, typography, logos, watermark, UI or borders. A beautiful friendly futuristic battery storage pavilion, rounded deep violet rectangular building with three luminous amber horizontal segments, tiny orange access door and pale lavender ground. Sculptural conceptual object, no symbols. Isolated miniature centered on pale lavender background.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T05:49:57Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 94710,
+  "completedAt": "2026-09-19T05:50:44Z"
+}

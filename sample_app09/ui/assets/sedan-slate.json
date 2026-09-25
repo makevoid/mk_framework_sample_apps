@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f04-f3b9-7c02-b708-8802c7c8edf1",
+  "input": {
+    "prompt": "One fictional slate blue all-electric four-door luxury sport sedan, elegant body with flush handles and slim LED lamps, silver multi-spoke wheels. Full car visible, three-quarter front view outside a quiet concrete-and-glass alpine showroom, soft cool daylight. Photoreal premium automotive inventory campaign. Beautifully art directed, realistic material detail. No text, license plate lettering, logos or watermarks.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:51:01Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 219106,
+  "completedAt": "2026-09-11T05:51:32Z"
+}

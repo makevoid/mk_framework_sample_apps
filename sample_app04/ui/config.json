@@ -1,0 +1,40 @@
+{
+  "number": 4,
+  "name": "Fieldnotes",
+  "mode": "blog",
+  "resource": "posts",
+  "singular": "post",
+  "fields": [
+    {
+      "name": "title",
+      "label": "Title",
+      "required": true,
+      "maxlength": 100
+    },
+    {
+      "name": "description",
+      "label": "Description",
+      "type": "textarea"
+    }
+  ],
+  "accent": "#3e6654",
+  "paper": "#f6f6f0",
+  "headline": "Ideas worth keeping.",
+  "intro": "Notes on making, thinking, and finding the extraordinary in the everyday. A journal with room for your perspective.",
+  "nav": "Journal",
+  "eyebrow": "THE INDEPENDENT JOURNAL",
+  "cta": "Find your focus ↗",
+  "meta": "Thoughtfully made · MkFrame",
+  "imageLabel": "Fieldnotes / A new perspective",
+  "heroAlt": "quiet design studio editorial photograph, open unprinted journal, moss green glass vase, architectural sunlight and cream cotton paper",
+  "sectionLabel": "YOUR SPACE",
+  "sectionTitle": "From the journal.",
+  "emptyTitle": "A fresh page. A new possibility.",
+  "emptyText": "Create something small. Give it a place to grow.",
+  "newTitle": "A thought worth sharing.",
+  "footerEyebrow": "ROOM TO EXPLORE",
+  "footerTitle": "Make space for what’s next.",
+  "footerText": "Notes on making, thinking, and finding the extraordinary in the everyday. A journal with room for your perspective.",
+  "footerNote": "Built with MK Framework and MkFrame. Designed for the everyday.",
+  "direction": "quiet design studio editorial photograph, open unprinted journal, moss green glass vase, architectural sunlight and cream cotton paper"
+}

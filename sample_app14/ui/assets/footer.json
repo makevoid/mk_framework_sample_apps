@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a091cb-48f8-7ef2-85ff-b44712b5d4a5",
+  "input": {
+    "prompt": "Wide quiet architectural photograph of empty creative studio at late afternoon, orange chair and long shadows, potted olive tree, rough warm white plaster, beautiful peaceful negative space. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T18:46:53Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 330910,
+  "completedAt": "2026-09-11T18:47:27Z"
+}

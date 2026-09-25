@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b833-e213-7723-acc4-bb32928fbfef",
+  "input": {
+    "prompt": "Use case: stylized-3d. Beautiful editorial artwork for GRIDLIGHT, a playful premium neighborhood energy design studio. Sculptural miniature architecture in matte terracotta orange, butter yellow, lavender and warm white, deep violet soft shadows, finely textured ceramic and painted wood, sophisticated physical model photographed with studio lighting, remarkable craft, elegant negative space. No text, numbers, typography, logos, watermark, UI or borders. One sculptural contemporary orange-roofed house with a precise dark purple solar panel grid, soft yellow sunlight, rounded white walls, little lavender tree. Isolated miniature centered on pale cream studio background.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T05:46:43Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 107338,
+  "completedAt": "2026-09-19T05:47:31Z"
+}

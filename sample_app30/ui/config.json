@@ -1,0 +1,42 @@
+{
+  "number": 30,
+  "name": "Hexworld",
+  "mode": "crud",
+  "resource": "worlds",
+  "singular": "record",
+  "fields": [
+    {
+      "name": "name",
+      "label": "World name",
+      "required": true
+    },
+    {
+      "name": "description",
+      "label": "A note about this world",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "paper": "#e8deca",
+  "ink": "#26353b",
+  "accent": "#b25740",
+  "headline": "A world worth getting lost in.",
+  "intro": "Shape a fictional region, trace its rivers and keep its alternate histories.",
+  "nav": "Atlas",
+  "eyebrow": "THE LUMEN MARCHES",
+  "cta": "Unfold the atlas",
+  "meta": "A fictional world atlas",
+  "imageLabel": "Hexworld / An atlas of imagined places",
+  "heroAlt": "An illustrated imaginary peninsula",
+  "sectionLabel": "THE PEOPLE IN THE RECORD",
+  "sectionTitle": "Every world has a story.",
+  "emptyTitle": "Begin an imagined place.",
+  "emptyText": "Make a bounded hex grid and shape its geography.",
+  "newTitle": "Unfold a new world.",
+  "footerEyebrow": "PRESERVED RESEARCH",
+  "footerTitle": "History begins with a choice.",
+  "footerText": "Manual fictional geography, preserved eras and alternate histories.",
+  "footerNote": "Built with MK Framework and MkFrame.",
+  "direction": "Full-page parchment hex atlas inside a midnight cartographic instrument, hand-inked terrain and restrained coral/cyan political layers",
+  "tagline": "An atlas of imagined places."
+}

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a091c9-858e-7c52-8401-489f22c1ed0b",
+  "input": {
+    "prompt": "Editorial food photograph of velvety roasted tomato and white bean soup in a rustic cream bowl, fresh basil and olive oil swirl, sourdough toast on side, warm sunlight on ivory linen, inviting real kitchen food. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T18:44:58Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 383582,
+  "completedAt": "2026-09-11T18:45:39Z"
+}

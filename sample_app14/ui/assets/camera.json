@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a091c9-f575-7990-aeb0-67472ae0adb0",
+  "input": {
+    "prompt": "Product editorial photograph of a fictional unbranded professional mirrorless camera with lens and folded tripod on a warm cream studio plinth, soft sunlight and elegant shadows, no brand markings. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T18:45:26Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 147616,
+  "completedAt": "2026-09-11T18:46:18Z"
+}

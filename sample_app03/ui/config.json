@@ -1,0 +1,61 @@
+{
+  "name": "Forma",
+  "noun": "experiment",
+  "nav": "Experiment lab",
+  "tagline": "Make space for the next good idea.",
+  "fields": [
+    {
+      "name": "title",
+      "label": "Title",
+      "required": true,
+      "maxlength": 100
+    },
+    {
+      "name": "description",
+      "label": "Notes",
+      "type": "textarea",
+      "maxlength": 10000
+    },
+    {
+      "name": "hypothesis",
+      "label": "Hypothesis \u00b7 what will you test?",
+      "type": "textarea",
+      "maxlength": 2000
+    },
+    {
+      "name": "impact",
+      "label": "Potential impact \u00b7 1 low, 5 high",
+      "type": "number",
+      "min": 1,
+      "max": 5,
+      "default": 3,
+      "required": true
+    },
+    {
+      "name": "effort",
+      "label": "Effort \u00b7 1 small, 5 large",
+      "type": "number",
+      "min": 1,
+      "max": 5,
+      "default": 3,
+      "required": true
+    },
+    {
+      "name": "confidence",
+      "label": "Confidence \u00b7 percent",
+      "type": "number",
+      "min": 0,
+      "max": 100,
+      "default": 50,
+      "required": true
+    },
+    {
+      "name": "completed",
+      "label": "Experiment concluded",
+      "type": "checkbox"
+    }
+  ],
+  "number": 3,
+  "resource": "todos",
+  "singular": "todo"
+}

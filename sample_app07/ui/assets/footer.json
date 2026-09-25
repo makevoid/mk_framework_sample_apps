@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08ef6-cbb6-77b3-83d3-9a3da9d13753",
+  "input": {
+    "prompt": "Quiet lavender paper landscape, layered folded sheets with a meandering purple ribbon disappearing into the distance. Soft minimal studio lighting, deep mauve and ivory, wide horizontal decorative footer photograph. No text or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:35:33Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 140828,
+  "completedAt": "2026-09-11T05:36:00Z"
+}

@@ -1,0 +1,28 @@
+.page-heading
+  div
+    p.eyebrow PEOPLE, BANNERS & BOUNDARIES
+    h1 A border is<br><em>a story agreed upon.</em>
+    p Factions keep their identities across histories. Each era gives their territories a different shape.
+  button(type='button' data-click='edit' data-kind='faction') Introduce a faction +
+.faction-grid
+  each faction in d.factions
+    - const territory = map.territory_drafts.find(t => t.faction_id === faction.id)
+    article.faction-card(data-key=faction.id style='--faction:' + colors[faction.color])
+      .faction-art
+        img(src=image(faction.crest) alt=faction.name + ' heraldic emblem' width='1024' height='1024')
+        span= 'BANNER / ' + number(faction.id)
+      .faction-copy
+        h2= faction.name
+        p= faction.description
+        .territory-summary
+          strong= territory ? ids(territory).length : '—'
+          span= territory ? 'land hexes' : 'no territory in this era'
+          if territory
+            small= territory.allow_enclaves ? 'Enclaves explicitly allowed' : 'Connected territory'
+        if editable
+          button.secondary(type='button' data-click='edit' data-kind='territory' data-id=territory ? territory.id : null data-faction=faction.id)= territory ? 'Reshape territory ↗' : 'Claim a territory +'
+          if territory
+            button.text-button(type='button' data-click='remove' data-resource='territory_drafts' data-id=territory.id data-version=territory.version disabled=busy) Release this territory
+if !d.factions.length
+  .empty-state Give the first community a name, a crest and a place in this world.
+p.boundary-note Territory hexes cannot overlap or include water. Disconnected enclaves require an explicit exception. Faction identities are preserved reference records.

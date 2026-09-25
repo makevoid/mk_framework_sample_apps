@@ -1,0 +1,11 @@
+{
+  "number": 12,
+  "name": "Reboot Market",
+  "mode": "marketplace",
+  "resource": "listings",
+  "singular": "listing",
+  "paper": "#f5f5ef",
+  "intro": "Good tech. Next chapter.",
+  "accent": "#235b43",
+  "ink": "#154b3d"
+}

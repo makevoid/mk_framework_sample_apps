@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0920a-0e04-70b2-8814-456d95263b52",
+  "input": {
+    "prompt": "Experimental workshop poster artwork, closeup of hands on a laptop in a dark community hall, electric mint green light and cream halftone shapes, analogue photocopier grain, diagonal cut-paper composition, black background. No legible screens, no text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T19:55:27Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 459994,
+  "completedAt": "2026-09-11T19:56:01Z"
+}

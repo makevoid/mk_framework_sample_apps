@@ -1,0 +1,18 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08eff-c802-75b2-94ac-54d467f039f0",
+  "input": {
+    "prompt": "A single elegant sculptural brand emblem inspired by sage green linen notebook, sculptural olive branches, ivory paper, ceramic espresso cup on sunlit limestone desk. One simple abstract symbolic form centered large on plain #f8f7ef background. Use the palette #657346. Premium tactile 3D art with refined shadows. No words, letters or watermark. Designed to remain legible as a 44px circular brand mark.",
+    "image_size": "square_hd",
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:45:22Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 101800,
+  "completedAt": "2026-09-11T05:45:56Z"
+}

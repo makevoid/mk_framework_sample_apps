@@ -1,0 +1,41 @@
+{
+  "number": 33,
+  "name": "Gridlight",
+  "mode": "crud",
+  "resource": "neighborhoods",
+  "singular": "record",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Neighborhood name",
+      "required": true
+    },
+    {
+      "name": "description",
+      "label": "About this neighborhood",
+      "type": "textarea"
+    }
+  ],
+  "paper": "#f4f0e8",
+  "ink": "#252041",
+  "accent": "#fd7143",
+  "headline": "A brighter kind of what if.",
+  "intro": "Shift a little energy. See a different day.",
+  "nav": "Day board",
+  "eyebrow": "THE NEIGHBORHOOD ENERGY LAB",
+  "cta": "Explore the day",
+  "meta": "A fictional neighborhood energy sandbox",
+  "imageLabel": "Gridlight / make room for tomorrow",
+  "heroAlt": "A playful sculptural neighborhood with orange rooftops and lavender shadows",
+  "sectionLabel": "FOLLOW THE ENERGY",
+  "sectionTitle": "Every hour has a story.",
+  "emptyTitle": "A little place. A bright idea.",
+  "emptyText": "Create a neighborhood to explore a day of energy.",
+  "newTitle": "Start a neighborhood.",
+  "footerEyebrow": "MAKE ROOM FOR TOMORROW",
+  "footerTitle": "Same sun. New possibilities.",
+  "footerText": "Twenty-four hours. Every unit accounted for.",
+  "footerNote": "Built with MK Framework and MkFrame.",
+  "direction": "Warm white energy studio with electric orange timelines, lavender sculptural neighborhood miniatures, deep purple battery gauge and bold editorial typography",
+  "tagline": "A brighter kind of what if."
+}

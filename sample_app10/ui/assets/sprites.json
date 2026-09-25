@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0914e-385e-7d81-943b-126a8ade1437",
+  "input": {
+    "prompt": "Exactly four clean miniature three dimensional icons in a 2 by 2 grid: top left open notebook, top right abstract code brackets, bottom left stacked project blocks, bottom right small lock. Brushed silver with orange enamel accents on solid ivory background. Equal sized and centered within each quadrant, ample separation, no letters, no text, no watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T16:30:17Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 80312,
+  "completedAt": "2026-09-11T16:30:48Z"
+}

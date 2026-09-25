@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0976f-783a-7b52-9572-30388e819f8b",
+  "input": {
+    "prompt": "Four separate futuristic laboratory instrument icons: glass prism, orbital sphere, chrome target, small conical flask. Cobalt glass, chrome and fluorescent chartreuse highlights on a deep midnight indigo background. Exactly four objects in one horizontal row centered in four equal square cells, no letters or text, crisp silhouettes, no crossing cell boundaries.",
+    "image_size": {
+      "width": 2048,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T21:04:20Z",
+  "width": 2048,
+  "height": 1024,
+  "bytes": 140114,
+  "completedAt": "2026-09-12T21:04:46Z"
+}

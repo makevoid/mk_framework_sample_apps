@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b791-95ff-70c3-b76a-21b88c7e8be3",
+  "input": {
+    "prompt": "Original high-end editorial photography for a modern community allotment planning app. Beautiful natural materials, tactile imperfect produce, restrained warm butter-cream and olive palette with vermilion accents, clean directional morning sunlight and soft realistic shadows, contemporary independent garden magazine styling, artful composition, no text, labels, writing, letters, logos, watermark or screens. A sculptural still life of orange and purple carrots, striped beets, small golden onions and radishes with fresh greens on a warm pale apricot background. Beautiful earthy textures and a few natural soil flecks, a cream linen corner, overhead three-quarter crop portrait.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:49:26Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 334254,
+  "completedAt": "2026-09-19T02:50:36Z"
+}

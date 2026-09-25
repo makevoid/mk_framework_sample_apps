@@ -1,0 +1,29 @@
+.page-heading
+  div
+    p.eyebrow THE PLAY NOTEBOOK
+    h1 Every table tells you something.
+    p Sessions stay connected to the exact prototype, setup and questions used.
+  button(type='button' data-click='edit' data-kind='start' disabled=!d.prototypes.length || !d.scenarios.length) Start a session +
+.session-banner
+  img(src=art.tabletop alt='' width='1536' height='1024')
+  div
+    span.eyebrow MANUALLY PLAYED. CAREFULLY RECORDED.
+    h2 Test the choices.
+    h2.emphasis Not the players.
+form.session-search(data-submit='search')
+  label.sr-only(for='session-search') Search sessions
+  input#session-search(name='q' type='search' value=query placeholder='Find a session…')
+  button.secondary(type='submit') Search
+.session-list
+  if !filteredSessions.length
+    .empty No matching sessions. Start a test or change your search.
+  each session in filteredSessions
+    a.session-row(href='#/session/' + session.id data-key=session.id)
+      span.session-number= count(session.id)
+      div
+        span.eyebrow= prototypeName(session.prototype_id)
+        h3= session.title
+        p= progress(session)
+      .session-row-end
+        span.pill(class=session.status)= session.status === 'open' ? 'At the table' : 'Closed'
+        span= date(session.created_at) + ' ↗'

@@ -1,0 +1,73 @@
+.page-heading
+  div
+    p.eyebrow SAME BEGINNING. ANOTHER POSSIBILITY.
+    h1 Follow the<br><em>difference.</em>
+    p Compare recorded population paths under one exact scenario and seed. A food shortage can change where an otherwise identical branch goes.
+if !d.run || !counterpart
+  .empty-comparison
+    img(src=art.island alt='A small fictional island ecosystem' width='1536' height='1024')
+    h2 Two paths begin at the same place.
+    p Create another run using the same scenario and seed, or branch from a recorded season.
+    a.button(href='#/experiments') Open the experiment shelf ↗
+else
+  .comparison-controls
+    .comparison-current
+      span.line-key
+      div
+        span.eyebrow CURRENT EXPERIMENT
+        strong= d.run.title
+        a.text-button(href='#/') Change on the island ↗
+    span.comparison-vs ×
+    .comparison-other
+      span.line-key.other
+      label(for='comparison-select') Compare with
+      select#comparison-select(data-controlled data-change='comparison')
+        each run in d.comparable.filter(r => r.id !== d.run.id)
+          option(data-key=run.id value=run.id selected=counterpart.id === run.id)= run.title
+  .comparison-finding(class=identical ? 'same' : 'different')
+    span= identical ? '≈' : '⌁'
+    div
+      h2= identical ? 'The same conditions. The same pattern.' : 'A small change takes a different path.'
+      p= overlap.length ? (identical ? 'Population fingerprints match at all ' : 'Population fingerprints differ across the ') + overlap.length + ' shared recorded seasons.' : 'There are no shared recorded seasons yet. Advance the shorter run to compare.'
+    small= 'EXACT SCENARIO ' + d.run.scenario_id + ' / SEED ' + d.run.seed
+  .population-charts
+    each chart in charts
+      article.population-chart(data-key=chart.species.id)
+        .chart-heading
+          img(src=image(chart.species.asset_key) alt='' width='1024' height='1024')
+          div
+            span.eyebrow POPULATION / INDIVIDUALS
+            h2= chart.species.name
+          span= chart.species.kind
+        svg(viewBox='0 0 620 220' role='img' aria-label=chart.species.name + ' population over recorded seasons for ' + d.run.title + ' and ' + counterpart.title)
+          line.chart-grid(x1='36' y1='29' x2='600' y2='29')
+          line.chart-grid(x1='36' y1='106' x2='600' y2='106')
+          line.chart-grid(x1='36' y1='184' x2='600' y2='184')
+          text.axis-label(x='6' y='34')= chart.max
+          text.axis-label(x='6' y='188') 0
+          text.axis-label(x='36' y='211') Season 0
+          text.axis-label(x='600' y='211' text-anchor='end')= 'Season ' + chart.maxTurn
+          polyline.population-line(points=chart.first fill='none')
+          polyline.population-line.other(points=chart.second fill='none')
+        .chart-legend
+          span
+            i.line-key
+            = d.run.title
+          span
+            i.line-key.other
+            = counterpart.title
+        details.chart-table
+          summary Inspect the recorded counts
+          table
+            thead
+              tr
+                th Season
+                th= d.run.title
+                th= counterpart.title
+            tbody
+              each season in [...new Set([...first.map(p => p.number), ...second.map(p => p.number)])].sort((a,b) => a-b)
+                tr(data-key=season)
+                  td= season
+                  td= first.find(p => p.number === season) ? first.find(p => p.number === season).totals[chart.species.id] || 0 : '—'
+                  td= second.find(p => p.number === season) ? second.find(p => p.number === season).totals[chart.species.id] || 0 : '—'
+  p.comparison-foot Branches start at their recorded parent season. Missing earlier points are not zeros. Curves connect recorded seasons; no forecast or statistical inference is implied.

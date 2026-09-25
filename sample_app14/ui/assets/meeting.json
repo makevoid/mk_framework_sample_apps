@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a091c8-e763-7413-9b43-c074b16050f4",
+  "input": {
+    "prompt": "Architectural photograph of an intimate contemporary meeting room, oak table with six burnt orange chairs, white board without writing, large factory windows, cream plaster and green plants, warm natural morning light, design magazine. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T18:44:17Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 305744,
+  "completedAt": "2026-09-11T18:44:51Z"
+}

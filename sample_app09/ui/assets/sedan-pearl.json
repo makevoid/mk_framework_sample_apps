@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f04-5122-7260-a8f0-291477584e61",
+  "input": {
+    "prompt": "One fictional pearl white all-electric four-door luxury sports sedan, elegant coupe-like roof and restrained thin LED lights, large graphite multi-spoke wheels. Full car visible, three-quarter front view on pale concrete in a minimal contemporary alpine showroom with mountains reflected in glass. Photoreal premium used-car inventory campaign, immaculate car, medium-wide frame. Beautifully art directed, realistic material detail. No text, license plate lettering, logos or watermarks.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:50:20Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 171792,
+  "completedAt": "2026-09-11T05:51:01Z"
+}

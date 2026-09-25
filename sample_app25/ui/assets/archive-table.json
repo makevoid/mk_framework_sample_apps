@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b713-cd41-7b61-b157-87ac5689f42c",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Asset type: original illustrative archival plate for Kinship, a fictional family history atlas with an airy pale-blue and ivory 2030 interface. Highly detailed museum editorial photography. Entirely fictional people and places. No writing, letters, text, logos or watermarks. Overhead still life of carefully preserved blank archival paper, closed letters, photographic corners, translucent tracing paper, a magnifying glass and a narrow blue silk ribbon, softly lit on a warm ivory table. Subtle powder-blue shadows. Tactile calm, asymmetrical arrangement, no readable handwriting, no portraits. Contemporary museum publication style.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T00:32:03Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 235056,
+  "completedAt": "2026-09-19T00:32:51Z"
+}

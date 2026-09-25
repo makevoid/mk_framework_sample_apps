@@ -1,0 +1,10 @@
+{
+  "number": 11,
+  "name": "Rolecraft",
+  "mode": "jobs",
+  "resource": "jobs",
+  "singular": "job",
+  "paper": "#f5f4f0",
+  "intro": "Find your people. Build what comes next. Considered roles for digital makers.",
+  "accent": "#6551ad"
+}

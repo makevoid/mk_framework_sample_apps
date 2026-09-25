@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b839-0273-72f3-bc0c-2dff1d9a2f85",
+  "input": {
+    "prompt": "Use case: stylized-3d. Beautiful editorial artwork for GRIDLIGHT, a playful premium neighborhood energy design studio. Sculptural miniature architecture in matte terracotta orange, butter yellow, lavender and warm white, deep violet soft shadows, finely textured ceramic and painted wood, sophisticated physical model photographed with studio lighting, remarkable craft, elegant negative space. No text, numbers, typography, logos, watermark, UI or borders. An intimate miniature lavender neighborhood at blue hour, orange lit windows in tiny houses, a violet battery pavilion, deep purple sky and a giant matte orange setting sun. Warm inviting cinematic model landscape, architecture centered.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T05:52:19Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 228676,
+  "completedAt": "2026-09-19T05:53:03Z"
+}

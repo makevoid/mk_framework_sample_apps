@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09348-dccb-7e80-80e6-524718531066",
+  "input": {
+    "prompt": "Immense dramatic crescent moon above an empty remote mountaintop observatory dome, tiny telescope silhouette, rich midnight blue starry sky, subtle silver-blue glow, analog cinematic photography, wide composed night landscape. Decorative imagined scene, not a scientific NASA photograph. Midnight blue, silver blue, antique celestial maps, cinematic astronomy observatory. No text, letters, words, logos, UI, or watermark. Intended as custom website background artwork.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:43:41Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 274248,
+  "completedAt": "2026-09-12T01:44:36Z"
+}

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0976f-2d0c-78b1-b468-d854ea642c00",
+  "input": {
+    "prompt": "Warm off-white printmaking paper, fine subtle fibers and delicate sparse blue ink flecks, flat evenly lit quiet background, no objects, no lettering.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T21:04:00Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 201106,
+  "completedAt": "2026-09-12T21:04:38Z"
+}

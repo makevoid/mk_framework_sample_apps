@@ -1,0 +1,689 @@
+{
+  "number": 21,
+  "name": "Batchline",
+  "tagline": "From raw material to ready.",
+  "intro": "Plan materials, coordinate the workshop and follow each batch from its first cut to final dispatch.",
+  "resources": [
+    {
+      "id": "suppliers",
+      "label": "Suppliers",
+      "singular": "Supplier",
+      "readonly": false,
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "contact",
+          "label": "Contact",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "lead_days",
+          "label": "Lead days",
+          "type": "integer",
+          "resource": null,
+          "default": "7",
+          "protected": false
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "label": "Materials",
+      "singular": "Material",
+      "readonly": false,
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "sku",
+          "label": "Sku",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "unit",
+          "label": "Unit",
+          "type": "string",
+          "resource": null,
+          "default": "pieces",
+          "protected": false
+        },
+        {
+          "name": "reorder_point",
+          "label": "Reorder point",
+          "type": "integer",
+          "resource": null,
+          "default": "10",
+          "protected": false
+        }
+      ]
+    },
+    {
+      "id": "stock_lots",
+      "label": "Stock lots",
+      "singular": "StockLot",
+      "readonly": true,
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "material_id",
+          "label": "Material",
+          "type": "ref",
+          "resource": "materials",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "supplier_id",
+          "label": "Supplier",
+          "type": "ref",
+          "resource": "suppliers",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "quantity",
+          "label": "Quantity",
+          "type": "integer",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "reserved",
+          "label": "Reserved",
+          "type": "integer",
+          "resource": null,
+          "default": "0",
+          "protected": false
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "label": "Products",
+      "singular": "Product",
+      "readonly": false,
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "sku",
+          "label": "Sku",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "description",
+          "label": "Description",
+          "type": "text",
+          "resource": null,
+          "default": "",
+          "protected": false
+        }
+      ]
+    },
+    {
+      "id": "components",
+      "label": "Components",
+      "singular": "Component",
+      "readonly": false,
+      "fields": [
+        {
+          "name": "product_id",
+          "label": "Product",
+          "type": "ref",
+          "resource": "products",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "material_id",
+          "label": "Material",
+          "type": "ref",
+          "resource": "materials",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "quantity",
+          "label": "Quantity",
+          "type": "integer",
+          "resource": null,
+          "default": "1",
+          "protected": false
+        }
+      ]
+    },
+    {
+      "id": "workstations",
+      "label": "Workstations",
+      "singular": "Workstation",
+      "readonly": false,
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "description",
+          "label": "Description",
+          "type": "text",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "string",
+          "resource": null,
+          "default": "ready",
+          "protected": false
+        }
+      ]
+    },
+    {
+      "id": "work_orders",
+      "label": "Work orders",
+      "singular": "WorkOrder",
+      "readonly": false,
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "product_id",
+          "label": "Product",
+          "type": "ref",
+          "resource": "products",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "quantity",
+          "label": "Quantity",
+          "type": "integer",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "due_on",
+          "label": "Due on",
+          "type": "date",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "string",
+          "resource": null,
+          "default": "draft",
+          "protected": true
+        }
+      ]
+    },
+    {
+      "id": "reservations",
+      "label": "Reservations",
+      "singular": "Reservation",
+      "readonly": true,
+      "fields": [
+        {
+          "name": "work_order_id",
+          "label": "Work order",
+          "type": "ref",
+          "resource": "work_orders",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "stock_lot_id",
+          "label": "Stock lot",
+          "type": "ref",
+          "resource": "stock_lots",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "quantity",
+          "label": "Quantity",
+          "type": "integer",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "string",
+          "resource": null,
+          "default": "reserved",
+          "protected": false
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "label": "Operations",
+      "singular": "Operation",
+      "readonly": false,
+      "fields": [
+        {
+          "name": "work_order_id",
+          "label": "Work order",
+          "type": "ref",
+          "resource": "work_orders",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "workstation_id",
+          "label": "Workstation",
+          "type": "ref",
+          "resource": "workstations",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "position",
+          "label": "Position",
+          "type": "integer",
+          "resource": null,
+          "default": "1",
+          "protected": false
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "string",
+          "resource": null,
+          "default": "pending",
+          "protected": true
+        }
+      ]
+    },
+    {
+      "id": "production_runs",
+      "label": "Production runs",
+      "singular": "ProductionRun",
+      "readonly": true,
+      "fields": [
+        {
+          "name": "work_order_id",
+          "label": "Work order",
+          "type": "ref",
+          "resource": "work_orders",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "operation_id",
+          "label": "Operation",
+          "type": "ref",
+          "resource": "operations",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "quantity",
+          "label": "Quantity",
+          "type": "integer",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "notes",
+          "label": "Notes",
+          "type": "text",
+          "resource": null,
+          "default": "",
+          "protected": false
+        }
+      ]
+    },
+    {
+      "id": "quality_checks",
+      "label": "Quality checks",
+      "singular": "QualityCheck",
+      "readonly": true,
+      "fields": [
+        {
+          "name": "work_order_id",
+          "label": "Work order",
+          "type": "ref",
+          "resource": "work_orders",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "result",
+          "label": "Result",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "notes",
+          "label": "Notes",
+          "type": "text",
+          "resource": null,
+          "default": "",
+          "protected": false
+        }
+      ]
+    },
+    {
+      "id": "shipments",
+      "label": "Shipments",
+      "singular": "Shipment",
+      "readonly": true,
+      "fields": [
+        {
+          "name": "work_order_id",
+          "label": "Work order",
+          "type": "ref",
+          "resource": "work_orders",
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "quantity",
+          "label": "Quantity",
+          "type": "integer",
+          "resource": null,
+          "default": "",
+          "protected": false
+        }
+      ]
+    },
+    {
+      "id": "audit_events",
+      "label": "Audit events",
+      "singular": "AuditEvent",
+      "readonly": true,
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "entity",
+          "label": "Entity",
+          "type": "string",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "entity_id",
+          "label": "Entity",
+          "type": "integer",
+          "resource": null,
+          "default": "",
+          "protected": false
+        },
+        {
+          "name": "details",
+          "label": "Details",
+          "type": "text",
+          "resource": null,
+          "default": "",
+          "protected": false
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "receive_stock",
+      "label": "Receive materials",
+      "help": "Create a traceable stock lot in integer material units.",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "string",
+          "resource": null,
+          "options": []
+        },
+        {
+          "name": "material_id",
+          "label": "Material",
+          "type": "ref",
+          "resource": "materials",
+          "options": []
+        },
+        {
+          "name": "supplier_id",
+          "label": "Supplier",
+          "type": "ref",
+          "resource": "suppliers",
+          "options": []
+        },
+        {
+          "name": "quantity",
+          "label": "Quantity",
+          "type": "integer",
+          "resource": null,
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "reserve",
+      "label": "Reserve a work order",
+      "help": "Allocate every recipe component in receipt order. A shortage leaves the entire order unchanged.",
+      "fields": [
+        {
+          "name": "id",
+          "label": "Work order",
+          "type": "ref",
+          "resource": "work_orders",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "cancel_order",
+      "label": "Cancel a work order",
+      "help": "Cancel draft or reserved work and release its material reservations.",
+      "fields": [
+        {
+          "name": "id",
+          "label": "Work order",
+          "type": "ref",
+          "resource": "work_orders",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "start_operation",
+      "label": "Start an operation",
+      "help": "Earlier steps must be complete, and the workstation must be free and ready.",
+      "fields": [
+        {
+          "name": "id",
+          "label": "Operation",
+          "type": "ref",
+          "resource": "operations",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "finish_operation",
+      "label": "Finish an operation",
+      "help": "Record the complete batch. The final step consumes reserved materials and opens quality review.",
+      "fields": [
+        {
+          "name": "id",
+          "label": "Operation",
+          "type": "ref",
+          "resource": "operations",
+          "options": []
+        },
+        {
+          "name": "notes",
+          "label": "Notes",
+          "type": "text",
+          "resource": null,
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "quality_check",
+      "label": "Record a quality check",
+      "help": "Failed batches stay blocked until a later passing inspection.",
+      "fields": [
+        {
+          "name": "id",
+          "label": "Work order",
+          "type": "ref",
+          "resource": "work_orders",
+          "options": []
+        },
+        {
+          "name": "result",
+          "label": "Result",
+          "type": "enum",
+          "resource": null,
+          "options": [
+            "pass",
+            "fail"
+          ]
+        },
+        {
+          "name": "notes",
+          "label": "Notes",
+          "type": "text",
+          "resource": null,
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "ship",
+      "label": "Dispatch a batch",
+      "help": "Record a whole-batch dispatch after quality approval.",
+      "fields": [
+        {
+          "name": "id",
+          "label": "Work order",
+          "type": "ref",
+          "resource": "work_orders",
+          "options": []
+        },
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "string",
+          "resource": null,
+          "options": []
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "Planning",
+      "name": "Planning",
+      "resources": [
+        "work_orders",
+        "operations",
+        "products",
+        "components",
+        "workstations"
+      ]
+    },
+    {
+      "id": "Materials",
+      "name": "Materials",
+      "resources": [
+        "materials",
+        "suppliers",
+        "stock_lots",
+        "reservations"
+      ]
+    },
+    {
+      "id": "Traceability",
+      "name": "Traceability",
+      "resources": [
+        "production_runs",
+        "quality_checks",
+        "shipments",
+        "audit_events"
+      ]
+    }
+  ]
+}

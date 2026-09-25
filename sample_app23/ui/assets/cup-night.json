@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a099dd-50fa-7343-be04-94a541524ebb",
+  "input": {
+    "prompt": "Editorial sports still life: one classic polished silver amateur football cup with two curved handles and dark green ribbons, standing on a dark plinth near a football pitch at night. Emerald stadium floodlight bokeh, deep midnight navy background, dramatic elegant reflective silver metal. Trophy to right half, generous dark negative space to left. Authentic photographic materials, aspirational grassroots sport. No text, no engraving, no logos, no watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-13T08:23:33Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 124798,
+  "completedAt": "2026-09-13T08:24:04Z"
+}

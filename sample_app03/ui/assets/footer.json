@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f04-bec0-7e11-8a0c-f9da8bd72cc9",
+  "input": {
+    "prompt": "An intimate atmospheric close-up editorial photograph, a different angle of cobalt blue geometric glass forms, sculptural folded blank paper, brushed aluminum and pale ice-blue studio backdrop. Beautiful tactile materials, soft long shadows, poetic serene framing, premium design magazine photography, palette #435c83 and #f2f5f9. Wide composition for a website footer feature, no words, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:50:48Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 132226,
+  "completedAt": "2026-09-11T05:51:14Z"
+}

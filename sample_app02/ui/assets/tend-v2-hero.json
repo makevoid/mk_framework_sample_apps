@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0976e-50d0-7ed3-9626-13fbaf6629b4",
+  "input": {
+    "prompt": "Whimsical contemporary botanical illustration in cut paper and gouache. Three extraordinary oversized flowers growing from small plum purple rounded pots, butter yellow backdrop, lavender petals, orange and coral stems, deep burgundy leaves, playful handcut shapes with paper grain. Stylish independent magazine illustration, joyful but sophisticated, frontal composition, no text, no letters, no UI, no logos.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T21:03:04Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 249888,
+  "completedAt": "2026-09-12T21:03:45Z"
+}

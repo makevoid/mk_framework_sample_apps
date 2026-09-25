@@ -1,0 +1,41 @@
+{
+  "number": 32,
+  "name": "Nightjar",
+  "mode": "crud",
+  "resource": "projects",
+  "singular": "record",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Field group name",
+      "required": true
+    },
+    {
+      "name": "description",
+      "label": "About this project",
+      "type": "textarea"
+    }
+  ],
+  "paper": "#f0eee5",
+  "ink": "#252923",
+  "accent": "#dcf55c",
+  "headline": "Pay attention. Leave a trace.",
+  "intro": "A local atlas of encounters, uncertainty and returning to the same place.",
+  "nav": "Field atlas",
+  "eyebrow": "MARSHLIGHT FIELD GROUP",
+  "cta": "Open the field notes",
+  "meta": "A wildlife observation atlas",
+  "imageLabel": "Nightjar / the living field",
+  "heroAlt": "An imagined wetland in the first light of dawn",
+  "sectionLabel": "THE LIVING FIELD",
+  "sectionTitle": "What we noticed.",
+  "emptyTitle": "Every atlas begins outside.",
+  "emptyText": "Create a field group and name the places you return to.",
+  "newTitle": "Start a field group.",
+  "footerEyebrow": "KEEP LOOKING",
+  "footerTitle": "The same place. Another day.",
+  "footerText": "Careful notes. Open questions. A record worth returning to.",
+  "footerNote": "Built with MK Framework and MkFrame.",
+  "direction": "Charcoal and warm-paper wildlife field atlas with acid-yellow locator tabs, atmospheric habitat map, photographic contact sheets and retained evidence folios",
+  "tagline": "The living field."
+}

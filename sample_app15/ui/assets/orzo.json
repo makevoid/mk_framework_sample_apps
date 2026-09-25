@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a091c8-f104-70d1-8836-af3d502a4d4b",
+  "input": {
+    "prompt": "Overhead editorial food photograph of lemon chickpea orzo pasta with spinach and roasted cherry tomatoes, in a handmade cream ceramic bowl, fresh basil leaves, lemon half, linen napkin on warm pale wooden table, rich natural food color, magazine quality. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T18:44:20Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 462346,
+  "completedAt": "2026-09-11T18:44:57Z"
+}

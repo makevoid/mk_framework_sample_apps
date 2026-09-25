@@ -1,0 +1,259 @@
+a.skip(href='#content' data-click='skip') Skip to content
+.operations
+  aside.sidebar
+    a.brand(href='#/')
+      span.brand-icon(aria-hidden='true')= config.number === 23 ? '↗' : '▥'
+      span= config.name
+    p.workspace-label= config.number === 23 ? 'THE CIRCULATION DESK' : 'PRODUCTION CONTROL'
+    nav(aria-label='Workspace navigation')
+      a.nav-home(href='#/' aria-current=view === 'dashboard' ? 'page' : null) Overview
+      each group in config.groups
+        .nav-group(data-key=group.id)
+          small= group.name
+          each id in group.resources
+            a(href='#/records/' + id data-key=id aria-current=resource && resource.id === id && view !== 'dashboard' && view !== 'action' ? 'page' : null)= resourceById(id).label
+    .sidebar-footer
+      span.local-dot
+      span Local staff workspace
+      a(href='/samples.html') All samples ↗
+  .workspace-body
+    header.topbar
+      span= view === 'dashboard' ? 'Workspace / Overview' : view === 'action' ? 'Workspace / Operations' : 'Workspace / ' + (resource ? resource.label : 'Not found')
+      time= today
+    main#content(tabindex='-1' aria-busy=String(loading || busy))
+      if error
+        .alert(role='alert')
+          strong= error
+          button.secondary(type='button' data-click='retry' disabled=busy) Reload view
+      if notice
+        .notice(role='status')= notice
+      if loading
+        p.loading(role='status') Opening your workspace…
+      else if view === 'dashboard'
+        section.hero
+          .hero-copy
+            p.eyebrow= config.number === 23 ? 'A NEIGHBORHOOD OF SHARED POSSIBILITIES' : 'THE SMALL-BATCH WORKSHOP'
+            h1= config.tagline
+            p= config.intro
+            a.button(href='#/actions/' + config.actions[0].id)= config.actions[0].label + ' ↗'
+          figure
+            img(src=hero width='1536' height='1024' alt=config.number === 23 ? 'A sunlit neighborhood library with warm shelves and a terracotta circulation desk' : 'Ash wood components arranged on a navy workbench in a small workshop' fetchpriority='high')
+            figcaption= config.number === 23 ? 'SHARED OBJECTS. LONGER STORIES.' : 'CONSIDERED MATERIALS. TRACEABLE WORK.'
+        section.metrics(aria-label='Workspace totals')
+          each metric in metrics
+            .metric(data-key=metric.name)
+              span= metric.name
+              strong= String(metric.value).padStart(2, '0')
+        if config.number === 21
+          section.panel.production-plan
+            .section-heading
+              div
+                p.eyebrow THE PRODUCTION PIPELINE
+                h2 Every batch has a next step.
+              a.text-link(href='#/records/work_orders/new') + New work order
+            .stages
+              each stage in stages
+                .stage(data-key=stage)
+                  strong= stageCount(stage)
+                  span= human(stage)
+            if !orders.length
+              p.empty Create a product recipe and a work order to begin.
+            each order in orders
+              a.order-row(href='#/records/work_orders/' + order.id data-key=order.id)
+                .order-name
+                  small= 'WO—' + String(order.id).padStart(3, '0')
+                  strong= order.name
+                span= order.quantity + ' units'
+                span.badge= human(order.status)
+                span= order.due_on
+        .dashboard-grid
+          section.panel.quick-desk
+            .section-heading
+              div
+                p.eyebrow= config.number === 23 ? 'AT THE COUNTER' : 'ON THE FLOOR'
+                h2= config.number === 23 ? 'Keep things moving.' : 'Move the work forward.'
+            .quick-actions
+              each item in config.actions
+                a.quick-action(href='#/actions/' + item.id data-key=item.id)
+                  span= item.label
+                  span(aria-hidden='true') ↗
+          section.panel.attention
+            p.eyebrow ATTENTION BOARD
+            h2= config.number === 23 ? 'Between chapters.' : 'Before the next batch.'
+            p.muted= config.number === 23 ? 'Copies in inspection, repair or transit.' : 'Materials below their reorder point.'
+            if !attention.length
+              p.empty Everything is in good shape. Nothing needs attention here.
+            each item in attention
+              a.attention-row(href='#/records/' + (config.number === 23 ? 'copies' : 'materials') + '/' + item.id data-key=item.id)
+                strong= item.name
+                span.badge= human(item.status)
+        if config.number === 23
+          section.panel.collection-preview
+            .section-heading
+              div
+                p.eyebrow FROM THE SHELVES
+                h2 Stories with somewhere to go.
+              a.text-link(href='#/records/titles') Explore the catalog ↗
+            .book-grid
+              each title in titles
+                a.book-card(href='#/records/titles/' + title.id data-key=title.id)
+                  small= 'LW / ' + String(title.id).padStart(3, '0')
+                  h3= title.name
+                  p= title.creator
+                  span ↗
+        .dashboard-grid.bottom-grid
+          section.panel
+            p.eyebrow THE ACTIVITY JOURNAL
+            h2 A record of the work.
+            if !activity.length
+              p.empty Your first operation will appear here.
+            each item in activity
+              .activity-row(data-key=item.id)
+                span.activity-dot
+                div
+                  strong= item.name
+                  small= item.created_at.replace('T', ' ').slice(0, 16) + ' UTC'
+            a.text-link(href='#/records/audit_events') Open activity journal ↗
+          figure.detail-art
+            img(src=detail width='1536' height='1024' alt=config.number === 23 ? 'Library ledger, linen books and a brass date stamp' : 'Finished ash desk organizer with brass fittings' loading='lazy')
+            figcaption= config.number === 23 ? 'A LITTLE CARE GOES A LONG WAY.' : 'EVERY DETAIL HAS A HISTORY.'
+      else if view === 'list'
+        .page-heading
+          div
+            p.eyebrow= config.name + ' / REGISTER'
+            h1= resource.label
+            p.muted= total + ' records · Search runs across the complete register.'
+          if !resource.readonly
+            a.button(href='#/records/' + resource.id + '/new') + New record
+        section.panel
+          form.toolbar(data-submit='search')
+            label.search-field
+              span.sr-only Search records
+              input(type='search' name='q' value=query placeholder='Search text or a numeric reference…' aria-label='Search records')
+            if states.length
+              label
+                span.sr-only Status
+                select(name='status' aria-label='Filter by status')
+                  option(value='') All statuses
+                  each status in states
+                    option(value=status selected=filter === status data-key=status)= human(status)
+            button.secondary(type='submit' disabled=busy) Search
+          if resource.readonly
+            p.register-note History is recorded through the operation forms. Open a record to see its relationships.
+          if !records.length
+            .empty
+              h2 No records here yet.
+              p Create a record or adjust your filters to start a new chapter.
+          else
+            .table-scroll
+              table
+                thead
+                  tr
+                    th(scope='col') Reference
+                    each field in columns
+                      th(scope='col' data-key=field.name)= field.label
+                    th(scope='col')
+                      span.sr-only Open
+                tbody
+                  each row in records
+                    tr(data-key=row.id)
+                      td.reference= '#' + String(row.id).padStart(3, '0')
+                      each field in columns
+                        td(data-key=field.name)
+                          if field.name === 'status'
+                            span.badge= human(row.status)
+                          else
+                            span= display(row, field)
+                      td
+                        a.row-open(href='#/records/' + resource.id + '/' + row.id aria-label='Open record ' + row.id) Open ↗
+          .pagination
+            span= total ? (page * 25 + 1) + '–' + Math.min(page * 25 + 25, total) + ' of ' + total : '0 records'
+            div
+              button.secondary(type='button' data-click='page' data-delta='-1' disabled=page === 0 || loading) Previous
+              button.secondary(type='button' data-click='page' data-delta='1' disabled=(page + 1) * 25 >= total || loading) Next
+      else if view === 'detail' && record
+        .page-heading
+          div
+            a.text-link(href='#/records/' + resource.id)= '← ' + resource.label
+            p.eyebrow= resource.label + ' / #' + String(record.id).padStart(3, '0')
+            h1= record.name || resource.singular.replace(/([a-z])([A-Z])/g, '$1 $2') + ' #' + record.id
+          if !resource.readonly
+            a.button(href='#/records/' + resource.id + '/' + record.id + '/edit') Edit record
+        .detail-grid
+          section.panel
+            dl.record-fields
+              each field in resource.fields
+                div(data-key=field.name)
+                  dt= field.label
+                  dd
+                    if field.type === 'ref'
+                      a.text-link(href='#/records/' + field.resource + '/' + record[field.name])= display(record, field)
+                    else
+                      span= display(record, field) || '—'
+            p.register-note= 'Revision ' + record.version + ' · Last updated ' + record.updated_at.replace('T', ' ').slice(0,16) + ' UTC'
+            if !resource.readonly
+              if confirmDelete
+                .delete-confirm
+                  p Delete this record? Records with related history are protected.
+                  button.danger(type='button' data-click='remove' disabled=busy) Confirm deletion
+                  button.secondary(type='button' data-click='cancelDelete' disabled=busy) Keep record
+              else
+                button.text-link(type='button' data-click='askDelete') Delete record
+          aside.panel
+            p.eyebrow AVAILABLE OPERATIONS
+            h2 The next step.
+            if !relevantActions.length
+              p.muted No direct operation for this record. Related registers appear below.
+            each item in relevantActions
+              a.quick-action(href='#/actions/' + item.id + '/' + record.id data-key=item.id)
+                span= item.label
+                span ↗
+        each group in related
+          section.panel.related(data-key=group.id)
+            h2= group.label
+            each row in group.records
+              a.related-row(href='#/records/' + group.resource + '/' + row.id data-key=row.id)= label(group.resource, row.id) + ' ↗'
+      else if view === 'editor' || view === 'action'
+        .page-heading
+          div
+            a.text-link(href=view === 'action' ? '#/' : '#/records/' + resource.id) ← Back to workspace
+            p.eyebrow= view === 'action' ? 'CARRY THE WORK FORWARD' : config.name + ' / EDITOR'
+            h1= view === 'action' ? action.label : (record ? 'Edit ' : 'New ') + resource.singular.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
+            if view === 'action'
+              p.muted= action.help
+        .editor-layout
+          form.panel.record-form(data-key=epoch data-submit=view === 'action' ? 'perform' : 'save')
+            each field in fields
+              label.form-field(data-key=field.name)
+                span= field.label
+                if field.type === 'ref'
+                  select(name=field.name required=true)
+                    option(value='') Choose a record…
+                    each option in options(field)
+                      option(value=option.id selected=String(draft[field.name]) === String(option.id) data-key=option.id)= label(field.resource, option.id)
+                  if !options(field).length
+                    small No related records yet. Create one in its register first.
+                else if field.type === 'enum'
+                  select(name=field.name required=true)
+                    each option in field.options
+                      option(value=option data-key=option)= human(option)
+                else if field.type === 'text'
+                  textarea(name=field.name rows='4' maxlength='5000')= draft[field.name] || ''
+                else
+                  input(name=field.name type=field.type === 'integer' ? 'number' : field.type === 'date' ? 'date' : 'text' min=field.type === 'integer' ? '0' : null step=field.type === 'integer' ? '1' : null value=draft[field.name] required=!['address','description','notes','contact'].includes(field.name) maxlength='5000')
+            .form-footer
+              button.button(type='submit' disabled=busy)= busy ? 'Saving…' : view === 'action' ? action.label : 'Save record'
+              a.text-link(href=view === 'action' ? '#/' : '#/records/' + resource.id) Cancel
+          aside.editor-note
+            img(src=detail width='1536' height='1024' alt='' loading='lazy')
+            p.eyebrow A CONSIDERED WORKSPACE
+            h2= config.number === 23 ? 'A place for every story.' : 'Make the next step count.'
+            p= view === 'action' ? 'Your changes are saved together. If a condition is not met, the operation leaves all related records unchanged.' : 'Connect this record to the people, places and materials around it. Related history stays linked as your workspace grows.'
+            p.muted Local staff demo · all changes persist in this workspace.
+      else
+        .empty
+          h1 Page not found.
+          a.button(href='#/') Return to the overview
+    footer.site-footer
+      span= config.name + ' / WORKSPACE ' + config.number
+      span Local staff demonstration · UTC activity times

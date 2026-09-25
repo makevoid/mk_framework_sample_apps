@@ -1,0 +1,56 @@
+section.title-strip
+  div
+    p.eyebrow INTERPRETATION / KEEP THE ALTERNATIVES
+    h1 More than one reading.
+  p An argument is a version of the evidence.
+    br
+    | Preserve the uncertainty alongside it.
+  button(type='button' data-click='edit' data-kind='interpret' disabled=!contexts.length) Write a reading +
+if readings.length
+  .comparison-controls
+    label
+      span READING A
+      select(data-change='compare' data-side='compareA')
+        each reading in readings
+          option(data-key=reading.id value=reading.id selected=compare[0] && reading.id === compare[0].id)= reading.title
+    span.comparison-sign ↔
+    label
+      span READING B
+      select(data-change='compare' data-side='compareB')
+        each reading in readings
+          option(data-key=reading.id value=reading.id selected=compare[1] && reading.id === compare[1].id)= reading.title
+  .reading-comparison
+    each reading, index in compare
+      article.reading(data-key=index)
+        .reading-top
+          span.eyebrow= 'READING / ' + count(reading.id)
+          span.badge(class=reading.stale ? 'pending' : 'accepted')= reading.stale ? 'Evidence changed' : 'Current evidence'
+        h2= reading.title
+        p.argument= reading.narrative
+        if reading.parent_id
+          p.muted= 'Developed from reading ' + count(reading.parent_id) + '. The previous argument is preserved.'
+        h3 The supporting field record
+        each context in reading.frozen.contexts
+          .frozen-context(data-key=context.id)
+            strong= context.name
+            span= 'v' + context.version
+            p= context.description
+            small= context.dating
+        p.muted= reading.frozen.links.length + ' observed contacts · ' + reading.frozen.equivalents.length + ' accepted equivalences · ' + reading.frozen.finds.length + ' finds'
+        if reading.review
+          .review-note
+            span.badge(class=reading.review.decision)= reading.review.decision
+            p= reading.review.notes
+            small= reading.review.reviewer
+        .reading-actions
+          if !reading.review
+            button(type='button' data-click='edit' data-kind='review-reading' data-id=reading.id) Review reading
+          if reading.review && reading.review.decision === 'accepted' && !reading.snapshot
+            button(type='button' data-click='archive' data-id=reading.id disabled=busy) Seal in archive ↗
+          if reading.snapshot
+            a.text-button(href='#/archive') Archived / immutable ↗
+          button.text-button(type='button' data-click='edit' data-kind='interpret' data-id=reading.id) Develop a new reading +
+else
+  .empty
+    h2 The evidence is waiting for an argument.
+    p Write two readings to compare alternative interpretations side by side.

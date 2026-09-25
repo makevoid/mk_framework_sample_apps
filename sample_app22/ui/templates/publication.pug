@@ -1,0 +1,59 @@
+section.publication-heading
+  p.kicker= 'SEALED PUBLICATION / NO. ' + stamp(publication.number)
+  h1= publication.manifest.edition.name
+  p= publication.manifest.edition.theme
+  .publication-imprint= 'Issue ' + stamp(publication.manifest.edition.issue_number) + ' / Recorded ' + date(publication.created_at) + ' / ' + publication.manifest.pages.length + ' pages'
+  p This is the exact manuscript, evidence and permission record sealed at publication.
+  a.text-link(href='#/flatplan') ← Return to the issue desk
+.publication-pages
+  each page in publication.manifest.pages
+    article.published-story(data-key=page.page_number)
+      .published-folio= stamp(page.page_number)
+      div
+        p.kicker= page.section.name + ' / ' + page.story.reporter + ' / R' + page.revision.number
+        h2= page.revision.title
+        p.standfirst= page.revision.standfirst
+        if page.media.length
+          figure
+            img(src=image(page.media[0].asset_key) alt=page.media[0].name width='1536' height='1024' loading='lazy')
+            figcaption= page.media[0].credit
+        .prose
+          each paragraph, index in paragraphs(page.revision.body)
+            p(data-key=index)= paragraph
+        if page.correction_reason
+          p.correction-note= 'Correction: ' + page.correction_reason
+        details.frozen-evidence
+          summary Evidence & permission record
+          each claim in page.claims
+            h3= claim.text
+            each source in claim.sources
+              p= source.name + ': ' + source.excerpt
+            if claim.finding
+              p= claim.finding.reviewer + ' — ' + claim.finding.notes
+          each media in page.media
+            p= media.name + ' / ' + (media.permission ? media.permission.decision + ': ' + media.permission.notes : 'No permission record')
+        details.correction-form-wrap
+          summary Record a correction to this story
+          - const current = stories.find(s => s.id === page.story.id)
+          if current
+            - const correction = form('correction-' + page.story.id, { title: current.revision.title, standfirst: current.revision.standfirst, body: current.revision.body, reason: '' })
+            form.correction-form(data-submit='operation' data-operation='begin_correction' data-form='correction-' + page.story.id data-input='remember')
+              input(type='hidden' name='id' value=publication.id)
+              input(type='hidden' name='story_id' value=page.story.id)
+              input(type='hidden' name='version' value=current.revision.version)
+              label
+                span What needs correcting?
+                textarea(name='reason' required rows='2' maxlength='5000')= correction.reason
+              label
+                span Corrected headline
+                input(name='title' required value=correction.title maxlength='5000')
+              label
+                span Corrected standfirst
+                textarea(name='standfirst' rows='2' maxlength='5000')= correction.standfirst
+              label
+                span Corrected manuscript
+                textarea(name='body' required rows='8' maxlength='50000')= correction.body
+              p A new revision goes through evidence and image review before a corrected publication can be sealed.
+              button(type='submit' disabled=busy) Begin correction review ↗
+          else
+            p Open this publication’s issue from the selector to work on its corrections.

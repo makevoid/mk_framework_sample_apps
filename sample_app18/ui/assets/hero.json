@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09346-e417-7f30-a2b6-84bad5d68787",
+  "input": {
+    "prompt": "A striking monumental orange translucent acrylic satellite dish sculpture on a white perforated aluminium plinth, tiny chrome spheres orbiting, bright studio, physical product photograph, white background, premium Swiss industrial design, sculpture on right with negative space on left. Orange enamel, white perforated aluminium, warm grey surfaces, industrial product design. No text, letters, words, logos, UI, or watermark. Intended as custom website background artwork.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:41:31Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 113486,
+  "completedAt": "2026-09-12T01:42:11Z"
+}

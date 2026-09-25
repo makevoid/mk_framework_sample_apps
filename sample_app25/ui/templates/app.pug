@@ -1,0 +1,149 @@
+a.skip(href='#main' data-click='skip') Skip to research workspace
+header.masthead
+  a.brand(href='#/')
+    span.orbit-mark ◌
+    | kinship
+  p People, and the evidence between them.
+  a.collection(href='/samples.html') The collection ↗
+.workspace-shell
+  aside.sidebar
+    .collection-switch
+      label
+        span YOUR RESEARCH TREE
+        select(data-controlled data-change='tree' aria-label='Research tree')
+          if !d.trees.length
+            option No trees yet
+          each tree in d.trees
+            option(data-key=tree.id value=tree.id selected=d.tree && tree.id === d.tree.id)= tree.name
+      button.link-button(type='button' data-click='edit' data-kind='tree') + New collection
+    nav(aria-label='Research navigation')
+      a(href='#/' aria-current=['tree','person'].includes(view) ? 'page' : null)
+        span ⌘
+        | Family atlas
+      a(href='#/timeline' aria-current=view === 'timeline' ? 'page' : null)
+        span ⏤
+        | Life & time
+      a(href='#/sources' aria-current=['sources','claim'].includes(view) ? 'page' : null)
+        span ≡
+        | The evidence
+      a(href='#/identities' aria-current=view === 'identities' ? 'page' : null)
+        span ∞
+        | Identity desk
+      a(href='#/snapshots' aria-current=view === 'snapshots' ? 'page' : null)
+        span ◫
+        | Preserved trees
+    .sidebar-note
+      span.live-dot
+      span A LOCAL RESEARCH SPACE
+      p Fictional records.
+        br
+        | Real questions, carefully kept.
+  main#main(tabindex='-1' aria-busy=String(loading || busy))
+    if error
+      .error-banner(role='alert')
+        p= error
+        button.link-button(type='button' data-click='retry') Reload current research
+    if notice
+      .notice(role='status')= notice
+    if loading
+      .empty(role='status') Opening the archive…
+    else if !d.tree
+      section.welcome
+        img(src=art['archive-table'] alt='Illustrative archival papers and photographic materials' width='1536' height='1024')
+        div
+          p.eyebrow EVERY FAMILY STARTS WITH A QUESTION
+          h1 Who belongs in the story?
+          p Begin a research tree. Preserve the people, the sources and the uncertainty between them.
+          button(type='button' data-click='edit' data-kind='tree') Begin a family archive +
+    else if ['tree', 'person'].includes(view)
+      section.page-heading
+        div
+          p.eyebrow THE FAMILY ATLAS / FICTIONAL RESEARCH
+          h1= d.tree.name
+          p= people.length + ' original identities · ' + d.sources.length + ' sources · ' + claims.filter(c => c.status === 'proposed').length + ' open claims'
+        .heading-actions
+          button.secondary(type='button' data-click='edit' data-kind='claim' disabled=people.length < 2) Propose relationship
+          button(type='button' data-click='edit' data-kind='person') Add person +
+      .atlas-layout
+        section.atlas-board
+          .atlas-toolbar
+            span.eyebrow RELATIONSHIPS, AS UNDERSTOOD TODAY
+            button.link-button(type='button' data-click='edit' data-kind='tree' data-id=d.tree.id) Research notes ↗
+          .graph-scroll(tabindex='0' aria-label='Family relationship graph; scroll horizontally to explore')
+            .family-graph(style='min-width:' + graphWidth + 'px;height:' + graphHeight + 'px')
+              svg.family-lines(viewBox='0 0 1000 ' + graphHeight preserveAspectRatio='none' aria-hidden='true')
+                each edge in edges
+                  path(data-key=edge.id class=edge.status + (state(edge.id).stale ? ' stale' : '') d='M ' + edge.from.x * 10 + ' ' + (edge.from.y + 68) + ' C ' + edge.from.x * 10 + ' ' + (edge.from.y + 145) + ', ' + edge.to.x * 10 + ' ' + (edge.to.y - 70) + ', ' + edge.to.x * 10 + ' ' + (edge.to.y - 35))
+              each node in nodes
+                a.person-node(href='#/person/' + node.id data-key=node.id style='left:' + node.x + '%;top:' + node.y + 'px' class=person && relatedIds.includes(node.id) ? 'selected' : '')
+                  .portrait-ring
+                    img(src=image(node.record.portrait) alt='' width='1024' height='1024')
+                    if node.members.length > 1
+                      span.identity-count= node.members.length
+                  strong= node.record.display_name
+                  small= birth(node.record)
+                  if node.record.birth_earliest !== node.record.birth_latest
+                    span.uncertain approximate
+              if !nodes.length
+                .empty Add a person to begin connecting the story.
+          .graph-legend
+            span
+              i.solid
+              | Accepted interpretation
+            span
+              i.dashed
+              | Proposed relationship
+            span Pan to explore ↔
+          .atlas-footnote Accepted does not mean certain. Open a claim to inspect the sources and conflicting evidence.
+        include person.pug
+      .lower-grid
+        section.people-register
+          .section-heading
+            h2 The people in the record
+            span= count(people.length) + ' ORIGINALS'
+          form.person-search(data-submit='search')
+            label
+              span.sr-only Search people
+              input(type='search' name='q' value=query placeholder='Find a name or a line in the notes…')
+            button.secondary(type='submit') Search
+          each entry in filteredPeople
+            a.person-row(href='#/person/' + entry.id data-key=entry.id)
+              img(src=image(entry.portrait) alt='' width='1024' height='1024' loading='lazy')
+              div
+                strong= entry.display_name
+                small= entry.merged_into_id ? 'Original record → ' + personName(entry.merged_into_id) : 'Born ' + birth(entry)
+              span ↗
+          if !filteredPeople.length
+            p.empty No matching people. Try another name or add a new record.
+        section.open-claims
+          .section-heading
+            h2 A relationship is a claim.
+            span= count(claims.length) + ' ARGUMENTS'
+          each claim in claims
+            a.claim-row(href='#/claim/' + claim.id data-key=claim.id)
+              span.badge(class=claim.status)= state(claim.id).stale ? 'Evidence changed' : claim.status
+              h3= personName(claim.parent_id) + ' → ' + personName(claim.child_id)
+              p= claim.argument
+          if !claims.length
+            p.empty Propose a relationship, then connect it to a source excerpt.
+      if !people.length && !d.sources.length && !d.events.length
+        button.link-button(type='button' data-click='remove' data-resource='research_trees' data-id=d.tree.id data-version=d.tree.version disabled=busy) Delete this empty collection
+    else if view === 'claim'
+      include claim.pug
+    else if view === 'sources'
+      include sources.pug
+    else if view === 'timeline'
+      include timeline.pug
+    else if view === 'identities'
+      include identities.pug
+    else if view === 'snapshots'
+      include snapshots.pug
+    else
+      .empty
+        h1 This page is outside the archive.
+        a(href='#/') Return to the family atlas
+    if editor
+      include editor.pug
+footer
+  span KINSHIP / LEAVE ROOM FOR WHAT YOU DON’T KNOW.
+  span Local shared archive · Fictional people and sources · Generated illustrative portraits

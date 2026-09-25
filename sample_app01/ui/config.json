@@ -1,0 +1,54 @@
+{
+  "name": "Daybook",
+  "noun": "plan",
+  "nav": "Daily agenda",
+  "tagline": "A little room for the day.",
+  "fields": [
+    {
+      "name": "title",
+      "label": "Title",
+      "required": true,
+      "maxlength": 100
+    },
+    {
+      "name": "description",
+      "label": "Notes",
+      "type": "textarea",
+      "maxlength": 10000
+    },
+    {
+      "name": "scheduled_on",
+      "label": "Day \u00b7 leave blank for the inbox",
+      "type": "date"
+    },
+    {
+      "name": "daypart",
+      "label": "Time of day",
+      "type": "select",
+      "options": [
+        "Anytime",
+        "Morning",
+        "Afternoon",
+        "Evening"
+      ],
+      "default": "Anytime"
+    },
+    {
+      "name": "minutes",
+      "label": "Time budget \u00b7 minutes",
+      "type": "number",
+      "min": 5,
+      "max": 480,
+      "default": 25,
+      "required": true
+    },
+    {
+      "name": "completed",
+      "label": "Completed",
+      "type": "checkbox"
+    }
+  ],
+  "number": 1,
+  "resource": "todos",
+  "singular": "todo"
+}

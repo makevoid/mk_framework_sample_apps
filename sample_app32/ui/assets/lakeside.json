@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b80e-ecb4-7b50-a174-70abd44bf2ad",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Asset for NIGHTJAR, an exceptionally beautiful contemporary wildlife field atlas, 2030 editorial design. Generated fictional wildlife illustration in the visual language of refined documentary photography, organic fine film grain, remarkable natural detail, muted olive greens and warm cream highlights, gentle cinematic shadows. No text, typography, logo, watermark, borders or UI. A beautiful fictional stillwater shore with shallow glasslike water, reed fringe, small pale stones and distant misty woodland, subdued sage and cream palette, elegant contemporary editorial landscape photograph, wide composition.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T05:06:21Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 437750,
+  "completedAt": "2026-09-19T05:07:15Z"
+}

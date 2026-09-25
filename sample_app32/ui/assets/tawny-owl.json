@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b805-2a85-73a2-808c-ac42762e6de5",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Asset for NIGHTJAR, an exceptionally beautiful contemporary wildlife field atlas, 2030 editorial design. Generated fictional wildlife illustration in the visual language of refined documentary photography, organic fine film grain, remarkable natural detail, muted olive greens and warm cream highlights, gentle cinematic shadows. No text, typography, logo, watermark, borders or UI. A tawny owl perched in an old oak hollow, rounded face and warm mottled brown feathers, entire head and chest clearly visible centered, deep olive woodland shadows and soft ambient light, intimate naturalist portrait.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T04:55:41Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 260742,
+  "completedAt": "2026-09-19T04:57:01Z"
+}

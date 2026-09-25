@@ -1,0 +1,55 @@
+.page-heading
+  div
+    p.eyebrow THE GAZETTEER / PLACES & PASSAGES
+    h1 Where stories<br><em>find a home.</em>
+    p Settlements give the map a heartbeat. Roads connect neighboring land; directed rivers find their configured outlets.
+  if editable
+    button(type='button' data-click='edit' data-kind='settlement') Found a settlement +
+.place-grid
+  each place in map.settlements
+    article.place-card(data-key=place.id)
+      img(src=image(place.kind) alt=place.name + ', a fictional ' + place.kind width='1536' height='1024')
+      .place-copy
+        p.eyebrow= place.kind + ' / HEX ' + cellName(place.cell_id)
+        h2= place.name
+        p= place.description
+        if editable
+          .card-actions
+            button.text-button(type='button' data-click='edit' data-kind='settlement' data-id=place.id) Edit field note ↗
+            button.text-button(type='button' data-click='remove' data-resource='settlements' data-id=place.id data-version=place.version disabled=busy) Remove
+if !map.settlements.length
+  .empty-state No settlements yet. Choose a land hex and give it a name.
+.connection-columns
+  section
+    .section-heading
+      div
+        p.eyebrow THE WAYS BETWEEN
+        h2 Roads & crossings
+      if editable
+        button.secondary(type='button' data-click='edit' data-kind='road') Add road +
+    each road in map.road_segments
+      article.connection-row(data-key=road.id)
+        span.connection-icon ⋯
+        div
+          h3= road.name
+          p= cellName(road.from_cell_id) + ' ↔ ' + cellName(road.to_cell_id)
+        if editable
+          button.text-button(type='button' data-click='edit' data-kind='road' data-id=road.id) Edit
+          button.text-button(type='button' data-click='remove' data-resource='road_segments' data-id=road.id data-version=road.version disabled=busy) Remove
+  section
+    .section-heading
+      div
+        p.eyebrow FOLLOW THE CURRENT
+        h2 Rivers & outlets
+      if editable
+        button.secondary(type='button' data-click='edit' data-kind='river') Add river +
+    each river in map.river_segments
+      article.connection-row(data-key=river.id)
+        span.connection-icon.river ≋
+        div
+          h3= river.name
+          p= cellName(river.from_cell_id) + ' → ' + cellName(river.to_cell_id)
+        if editable
+          button.text-button(type='button' data-click='edit' data-kind='river' data-id=river.id) Edit
+          button.text-button(type='button' data-click='remove' data-resource='river_segments' data-id=river.id data-version=river.version disabled=busy) Remove
+p.boundary-note Geographic rules describe this fictional atlas. They do not simulate physical water flow or real-world travel.

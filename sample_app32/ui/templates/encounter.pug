@@ -1,0 +1,87 @@
+if d.encounter
+  .page-heading
+    div
+      span.eyebrow ENCOUNTER FOLIO / #{String(d.encounter.id).padStart(3,'0')}
+      h1= d.encounter.title
+    .heading-actions
+      button.secondary(type='button' data-click='edit' data-kind='encounter' data-id=d.encounter.id) Correct source note
+      a.text-button(href='#/visits') All visit records ↗
+      button.text-button(type='button' data-click='remove' data-resource='encounters' data-id=d.encounter.id data-version=d.encounter.version) Remove unused encounter
+  .encounter-layout
+    section.evidence-column(aria-label='Source evidence')
+      if currentPhotos.length
+        .evidence-photo
+          img(src=photoURL(currentPhotos[0]) alt=currentPhotos[0].caption width='1536' height='1024' fetchpriority='high')
+          span.photo-tag= currentPhotos[0].source_type === 'generated' ? 'GENERATED DEMO ILLUSTRATION' : 'UPLOADED SOURCE PHOTOGRAPH'
+        p.photo-caption= currentPhotos[0].caption
+      else
+        .photo-empty No photo attached to this field note.
+      .source-strip
+        div
+          span DATE / TIME
+          strong= d.visit.date + ' / ' + clock(d.encounter.occurred_minute)
+        div
+          span OBSERVED AT
+          strong= siteName(d.encounter.site_id)
+        div
+          span RECORDED COUNT
+          strong.count-value= format(d.encounter.count)
+      .source-note
+        span.eyebrow THE ORIGINAL FIELD NOTE
+        p= d.encounter.notes || 'No additional notes recorded.'
+        if d.encounter.count === null
+          p.small The count was not recorded. It contributes an unknown-count record, never an inferred zero.
+      .section-heading.compact
+        div
+          span.eyebrow RETAINED WITH THE SOURCE
+          h3 All photographs
+        button.text-button(type='button' data-click='edit' data-kind='photo') + Add photo
+      .photo-contact-sheet
+        each p in currentPhotos
+          figure(data-key=p.id)
+            img(src=photoURL(p) alt=p.caption width='1536' height='1024' loading='lazy')
+            figcaption
+              span= p.source_type === 'generated' ? 'GENERATED ILLUSTRATION' : 'UPLOADED PHOTO'
+              p= p.caption
+      if vd.excluded.includes(d.encounter.id)
+        p.duplicate-note This source belongs to a confirmed duplicate group. Its original notes and photos remain here; the canonical report contributes to new summaries.
+    aside.identification-column
+      .id-status
+        span.eyebrow CURRENT IDENTIFICATION
+        span.status-dot(class=detail.taxon ? 'accepted' : '')
+        h2= (detail.taxon && detail.taxon.common_name) || 'Still an open question.'
+        p= detail.stale ? 'The evidence has changed since the last review. Review it again before accepting an identification.' : detail.taxon ? 'Accepted by a reviewer using the recorded evidence. Earlier suggestions and decisions remain below.' : 'Keep the possibilities visible. A candidate is a suggestion until someone reviews the evidence.'
+        button(type='button' data-click='edit' data-kind='decide') Review identification ↗
+      .section-heading.compact
+        div
+          span.eyebrow POSSIBILITIES / #{candidates.length}
+          h3 Candidate shelf
+        button.text-button(type='button' data-click='edit' data-kind='proposal') + Suggest
+      .candidate-list
+        each p in candidates
+          article.candidate(data-key=p.id)
+            img(src=art[(taxon(p.taxon_id) && taxon(p.taxon_id).asset_key)] alt='Generated reference illustration for ' + (taxon(p.taxon_id) && taxon(p.taxon_id).common_name) width='1024' height='1024')
+            div
+              span.eyebrow= p.confidence + ' / CANDIDATE ' + p.id
+              h3= (taxon(p.taxon_id) && taxon(p.taxon_id).common_name)
+              p= p.rationale
+              span.reference-note GENERATED REFERENCE
+        if !candidates.length
+          p.small No identification candidates yet. Suggest one from the reference shelf.
+      .review-history
+        span.eyebrow THE DECISION TRAIL / #{reviews.length}
+        each r in reviews.slice().reverse()
+          article.review-entry(data-key=r.id)
+            span.review-number= String(r.id).padStart(2,'0')
+            div
+              strong= r.outcome === 'accept' ? 'Accepted candidate ' + r.proposal_id : 'Left unresolved'
+              span= r.reviewer
+              p= r.rationale
+        if !reviews.length
+          p.small No review recorded. The uncertainty stays explicit.
+else
+  .inline-empty.large
+    span.eyebrow ENCOUNTER FOLIO
+    h1 A note worth<br>keeping close.
+    p= d.visit ? 'Record an encounter to open its photographs, possible identifications and decision trail.' : 'Choose or record a visit first.'
+    button(type='button' data-click='edit' data-kind=d.visit ? 'encounter' : 'visit')= d.visit ? '+ Add encounter' : '+ Record a visit'

@@ -1,0 +1,56 @@
+.studio
+  a.skip(href='#main' data-click='skip') Skip to workbench
+  header.masthead
+    a.brand(href='#/')
+      span.brand-mark ◈
+      span playtest
+      small THE TABLETOP LAB
+    a.collection(href='/samples.html') The collection ↗
+  nav.project-nav(aria-label='Studio navigation')
+    .game-switch
+      label.sr-only(for='game-select') Current game
+      select#game-select(data-controlled data-change='game' aria-label='Current game')
+        each game in d.games
+          option(data-key=game.id value=game.id selected=d.game && d.game.id === game.id)= game.name
+      button.text-button(type='button' data-click='edit' data-kind='game' aria-label='Create a game') +
+    .nav-links
+      a(href='#/' class=view === 'workbench' ? 'active' : '') Workbench
+      a(href='#/library' class=view === 'library' ? 'active' : '') Rules & cards
+      a(href='#/scenarios' class=view === 'scenarios' ? 'active' : '') Test design
+      a(href='#/sessions' class=view === 'sessions' || view === 'session' ? 'active' : '') Play sessions
+      a(href='#/compare' class=view === 'compare' ? 'active' : '') Compare
+  main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
+    if loading
+      .empty Preparing your table…
+    else if error && !editor
+      .error(role='alert')
+        p= error
+        button(type='button' data-click='retry') Reload the studio
+    else if view === 'missing'
+      .empty This table is not in the studio.
+    else if !d.game
+      .empty.empty-studio
+        img(src=art['prototype-box'] alt='An open prototype box with blank cards and counters' width='1536' height='1024')
+        h1 An open table.
+        p Begin a game, write its rules and assemble the first prototype.
+        button(type='button' data-click='edit' data-kind='game') Start a game +
+    else
+      if notice
+        .notice(role='status')= notice
+      if view === 'workbench'
+        include workbench.pug
+      if view === 'library'
+        include library.pug
+      if view === 'scenarios'
+        include scenarios.pug
+      if view === 'sessions'
+        include sessions.pug
+      if view === 'session'
+        include session.pug
+      if view === 'compare'
+        include compare.pug
+    if editor
+      include editor.pug
+  footer
+    span PLAYTEST / EVERY PLAY LEAVES A TRACE.
+    span Fictional games. Manually recorded play. Exact versions, open questions.

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b778-fd43-7280-8b9c-0d2ff4d36c65",
+  "input": {
+    "prompt": "Premium original miniature nature artwork for a futuristic fictional ecosystem sandbox named Biome. Tactile natural-history stop-motion realism, jewel-like botanical detail, deep almost-black forest-green studio backdrop, gentle luminous mint accents and faint lilac rim lighting, sophisticated curious mood, beautifully composed. No writing, text, labels, letters, numbers, logos, watermark or UI. A complete palm-sized fictional island ecosystem floating as a cutaway soil island against the dark backdrop. Mossy meadow, feathery miniature woodland, a luminous teal pond, smooth basalt stones and delicate tiny glowing plants form connected habitats. Three-quarter elevated view, intricate roots visible in the soil cross-section, generous dark negative space around the island. No glass enclosure.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:22:34Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 327410,
+  "completedAt": "2026-09-19T02:23:23Z"
+}

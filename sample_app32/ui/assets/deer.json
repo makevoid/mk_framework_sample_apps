@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b809-68b3-7913-a64a-38d180aa81d2",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Asset for NIGHTJAR, an exceptionally beautiful contemporary wildlife field atlas, 2030 editorial design. Generated fictional wildlife illustration in the visual language of refined documentary photography, organic fine film grain, remarkable natural detail, muted olive greens and warm cream highlights, gentle cinematic shadows. No text, typography, logo, watermark, borders or UI. A roe deer standing at a quiet birch woodland edge, entire delicate animal clearly visible centered with generous room, warm brown coat, fern and pale birch trunks, soft morning haze, composed naturalist portrait.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T05:00:19Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 259658,
+  "completedAt": "2026-09-19T05:01:35Z"
+}

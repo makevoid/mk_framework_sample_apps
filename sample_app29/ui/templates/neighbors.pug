@@ -1,0 +1,37 @@
+.page-heading
+  div
+    p.eyebrow 02 / PEOPLE MAKE THE PLACE
+    h1 Better<br><span>together.</span>
+    p A patch for every kind of grower. Keep requests, preferences and the reasons behind an arrangement in one place.
+  button(type='button' data-click='edit' data-kind='household') Meet a new neighbor +
+.neighbor-grid
+  each grower in d.households
+    - const application = (d.applications || []).find(a => a.household_id === grower.id)
+    - const plot = assignments.find(a => a.household_id === grower.id)
+    article.neighbor-card(data-key=grower.id class=grower.color)
+      .neighbor-card-top
+        span= 'NEIGHBOR / ' + number(grower.id)
+        b= grower.color === 'sage' ? '✳' : grower.color === 'clay' ? '✿' : grower.color === 'lilac' ? '✧' : '❋'
+      h2= grower.name
+      p= grower.description
+      .request-box
+        if application
+          strong= application.min_cells + '–' + application.max_cells + ' cells requested'
+          p= application.notes
+          if application.preferred_household_id
+            small= 'Hopes to grow beside ' + (d.households.find(h => h.id === application.preferred_household_id) || {}).name
+        else
+          strong No request for this season yet
+        span.plot-state= plot ? '✓ ' + plot.title : '○ Waiting for a patch'
+      .card-actions
+        button.text-button(type='button' data-click='edit' data-kind='household' data-id=grower.id) Edit introduction
+        if planning
+          button.text-button(type='button' data-click='edit' data-kind='application' data-id=application ? application.id : null data-household=grower.id)= application ? 'Edit request ↗' : 'Make a request ↗'
+if !d.households.length
+  .empty-state Invite the first household and give this garden a community.
+.neighbor-note
+  img(src=art.pottingTable alt='Shared tools and seed packets ready for a day in the garden' width='1536' height='1024')
+  div
+    p.eyebrow A SHARED PLACE, A SHARED CONVERSATION
+    h2 A fair share starts<br>with listening.
+    p Plotshare checks connected space and clear boundaries. People choose the arrangement and record why it works for their community.

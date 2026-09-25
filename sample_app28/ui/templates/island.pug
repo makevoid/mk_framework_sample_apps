@@ -1,0 +1,51 @@
+.island-heading
+  div
+    p.eyebrow THE MINIATURE ECOSYSTEM LAB
+    h1 Small world.<br><em>Living patterns.</em>
+    p Watch a season unfold. Follow a change. Ask another what-if.
+  img.island-emblem(src=art.island alt='A cutaway miniature island with luminous habitats' width='1536' height='1024' fetchpriority='high')
+if !d.run
+  .welcome-experiment
+    h2 The island is waiting for its first season.
+    p Shape its habitats, introduce species and freeze a starting scenario. Then choose a seed and begin an experiment.
+    a.button(href='#/nursery') Open the habitat studio ↗
+else
+  .run-toolbar
+    .run-select-wrap
+      label.eyebrow(for='run-select') YOUR EXPERIMENT
+      select#run-select(data-controlled data-change='run')
+        each run in d.runs
+          option(data-key=run.id value=run.id selected=run.id === d.run.id)= run.title
+    .run-origin
+      span= 'SEED / ' + d.run.seed
+      small= d.run.parent_id ? 'Branched from ' + runName(d.run.parent_id) + ' at season ' + d.run.branch_turn : 'Original frozen starting point'
+    button(type='button' data-click='advance' disabled=busy || !current || d.run.current_turn >= 120)= busy ? 'Advancing…' : 'Advance a season →'
+  .island-layout
+    include grid.pug
+  .season-console
+    .season-number
+      span.eyebrow RECORDED SEASON
+      strong= number(turn.number)
+    .season-slider
+      label(for='season-slider')= current ? 'At the latest season' : 'Inspecting preserved history / latest is ' + d.run.current_turn
+      input#season-slider(type='range' data-controlled data-input='season' min=d.turns[0].number max=d.run.current_turn step='1' value=turn.number)
+      .slider-labels
+        span= 'Season ' + d.turns[0].number
+        span= 'Season ' + d.run.current_turn
+    .season-population
+      span.eyebrow TOTAL INDIVIDUALS
+      strong= populationTotal.toLocaleString('en-GB')
+    button.secondary(type='button' data-click='edit' data-kind='branch') Branch from here ↗
+  .island-actions
+    a.text-button(href='#/ledger') See what changed this season ↗
+    a.text-button(href='#/compare') Compare branching lives ↗
+    if d.run.current_turn < 120
+      button.text-button(type='button' data-click='edit' data-kind='shortage') Introduce a food shortage ↗
+  if pending.length
+    .queued-interventions
+      span.eyebrow QUEUED FOR THE NEXT SEASON / IN RECORDED ORDER
+      each change in pending
+        p(data-key=change.id)= (change.kind === 'shortage' ? 'Retain ' + change.value + '% of producer food' : speciesName(change.species_id) + ' → ' + change.value + ' at patch ' + coordinate(change.cell_id)) + ' / ' + change.reason
+  .frozen-caption
+    span ◈
+    p= 'Frozen scenario: ' + d.scenarios.find(s => s.id === d.run.scenario_id).title + '. The habitat studio can change future scenarios; this experiment keeps its own starting conditions.'

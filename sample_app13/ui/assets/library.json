@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0917a-720c-7cc3-af67-f038af80bc02",
+  "input": {
+    "prompt": "Architectural editorial photograph of a serene public study room, tall shelves, warm oak desks, big windows looking onto Zurich rooftops, soft daylight, sage and warm ivory palette. Fictional venue, no people, no text, no logos, no watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:18:36Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 251638,
+  "completedAt": "2026-09-11T17:19:17Z"
+}

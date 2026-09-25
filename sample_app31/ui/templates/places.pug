@@ -1,0 +1,41 @@
+.page-heading
+  div
+    p.eyebrow SOURCES, STORAGE & THE PLACES THEY SERVE
+    h1 A little world,<br><em>piece by piece.</em>
+    p Every place has a role. Give it room, set its needs and connect it to the story.
+  if editable
+    button(type='button' data-click='edit' data-kind='node') Place a node +
+.place-grid
+  each place in nodes
+    article.place-card(data-key=place.id)
+      .place-art
+        span.eyebrow= place.kind.toUpperCase()
+        img(src=place.image alt='Miniature illustration of ' + place.name width='1024' height='1024')
+      .place-copy
+        h2= place.name
+        p= place.description || 'A ' + place.kind + ' in this fictional water network.'
+        if place.reservoir
+          .place-reading
+            strong= format(place.level)
+            span= 'of ' + format(place.reservoir.capacity) + ' units held'
+        else if place.demand
+          .place-reading
+            strong= format(place.demand.units)
+            span units needed / turn
+        else
+          p.small= place.kind === 'source' ? 'Inflow is entered with each turn.' : place.kind === 'junction' ? 'Channels choose the downstream order.' : 'Configure this place before starting a run.'
+        if editable
+          .card-actions
+            button.text-button(type='button' data-click='edit' data-kind='node' data-id=place.id) Edit place ↗
+            button.text-button(type='button' data-click='remove' data-resource='water_nodes' data-id=place.id data-version=place.version) Remove
+          if place.kind === 'reservoir'
+            button.secondary(type='button' data-click='edit' data-kind='reservoir' data-node=place.id data-id=place.reservoir ? place.reservoir.id : null)= place.reservoir ? 'Adjust storage' : 'Configure storage +'
+          if place.kind === 'consumer'
+            button.secondary(type='button' data-click='edit' data-kind='demand' data-node=place.id data-id=place.demand ? place.demand.id : null)= place.demand ? 'Adjust demand' : 'Configure demand +'
+          if place.reservoir
+            button.text-button.remove-config(type='button' data-click='remove' data-resource='reservoirs' data-id=place.reservoir.id data-version=place.reservoir.version) Remove storage definition
+          if place.demand
+            button.text-button.remove-config(type='button' data-click='remove' data-resource='demand_profiles' data-id=place.demand.id data-version=place.demand.version) Remove demand definition
+if !nodes.length
+  .empty-state No places yet. Add a source, a reservoir or junction, and the consumers they serve.
+p.boundary-note Locations are positions on a fictional diagram. Units are abstract water quantities; no real infrastructure is connected.

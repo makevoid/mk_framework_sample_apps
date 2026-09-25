@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09179-c67e-7ea0-a761-57d4704c3a7d",
+  "input": {
+    "prompt": "Catalog photograph of an unbranded graphite modern smartphone, back and front with muted sage screen, lightly used excellent condition on a warm pale gray studio tabletop. Precise realistic product photograph, soft shadows, centered, no text, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:17:52Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 82152,
+  "completedAt": "2026-09-11T17:18:25Z"
+}

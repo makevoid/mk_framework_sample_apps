@@ -1,0 +1,75 @@
+.biome-shell
+  a.skip(href='#main' data-click='skip') Skip to the ecosystem
+  header.topbar
+    a.brand(href='#/')
+      span.brand-mark ✳
+      span biome
+      small A LITTLE WORLD OF WHAT-IFS
+    .world-control
+      label.sr-only(for='world-select') Current world
+      select#world-select(data-controlled data-change='world')
+        if !d.worlds.length
+          option No worlds yet
+        each world in d.worlds
+          option(data-key=world.id value=world.id selected=d.world && d.world.id === world.id)= world.name
+    button.text-button(type='button' data-click='edit' data-kind='world') New world +
+    a.collection(href='/samples.html') Collection ↗
+  .workspace
+    nav.side-rail(aria-label='Ecosystem views')
+      a(href='#/' class=view === 'island' ? 'active' : '')
+        span ◈
+        b The island
+      a(href='#/nursery' class=view === 'nursery' ? 'active' : '')
+        span ▦
+        b Habitat studio
+      a(href='#/species' class=view === 'species' ? 'active' : '')
+        span ✳
+        b Inhabitants
+      a(href='#/experiments' class=view === 'experiments' ? 'active' : '')
+        span ⌘
+        b Experiments
+      a(href='#/compare' class=view === 'compare' ? 'active' : '')
+        span ⌁
+        b Compare
+      a(href='#/ledger' class=view === 'ledger' ? 'active' : '')
+        span ≋
+        b Event notebook
+      .rail-note
+        span TOY MODEL / V.01
+        p A place for curiosity,<br>not ecological prediction.
+    main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
+      if loading
+        .empty Opening a little world…
+      else if error && !editor
+        .error(role='alert')
+          p= error
+          button(type='button' data-click='retry') Reload current records
+      else if view === 'missing'
+        .empty This path is outside the island.
+      else if !d.world
+        .empty-world
+          img(src=art.terrarium alt='A luminous miniature ecosystem inside a sculptural terrarium' width='1536' height='1024')
+          p.eyebrow EVERY WORLD BEGINS WITH A WHAT-IF
+          h1 Make a little<br><em>somewhere.</em>
+          p Create a small grid, imagine its inhabitants and set a rhythm for their lives.
+          button(type='button' data-click='edit' data-kind='world') Begin a world +
+      else
+        if notice
+          .notice(role='status')= notice
+        if view === 'island'
+          include island.pug
+        if view === 'nursery'
+          include nursery.pug
+        if view === 'species'
+          include species.pug
+        if view === 'experiments'
+          include experiments.pug
+        if view === 'compare'
+          include compare.pug
+        if view === 'ledger'
+          include ledger.pug
+      if editor
+        include editor.pug
+  footer
+    span BIOME / FICTIONAL SPECIES. REAL CURIOSITY.
+    p A bounded educational simulation. No prediction of real ecosystems.

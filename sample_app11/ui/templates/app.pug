@@ -1,0 +1,409 @@
+a.skip(href='#main' data-click='skipToContent') Skip to content
+.shell
+  header.header
+    a.wordmark(href='#/')
+      img(src=art.brand alt='' width='1024' height='1024')
+      span rolecraft
+      span.wordmark-dot .
+    nav(aria-label='Main navigation')
+      a(href='#/') Find a role
+      a(href='#/companies') Companies
+      if user && user.role === 'candidate'
+        a(href='#/saved') Saved roles
+        a(href='#/applications') My applications
+      if canManage
+        a(href='#/dashboard') Hiring desk
+        a(href='#/applications') Applications
+      if user
+        button.nav-auth(type='button' data-click='logout' disabled=busy) Sign out
+      else
+        a.nav-auth(href='#/login') Sign in ↗
+  main#main(aria-busy=String(loading || busy) tabindex='-1')
+    if error
+      .alert(role='alert')
+        p= error
+        button(type='button' data-click='retry' disabled=busy) Retry
+    if notice
+      .notice(role='status')= notice
+    if loading
+      .loading(role='status') Finding your next chapter…
+    else if ['jobs','saved','dashboard','company'].includes(view)
+      if view === 'jobs'
+        section.hero
+          .hero-copy
+            p.eyebrow FOR THE PEOPLE WHO MAKE DIGITAL THINGS
+            h1 Find your people. Build what’s next.
+            p.intro Thoughtful teams. Meaningful work. A considered collection of roles in engineering, design, and product.
+            .hero-links
+              button.button(type='button' data-click='explore') Explore open roles ↓
+              a.text-link(href=user && canManage ? '#/post/new' : '#/login') Hiring? Post a role ↗
+            .hero-meta
+              span= catalog.total_jobs + ' OPEN ROLES'
+              span= catalog.total_companies + ' FICTIONAL COMPANIES'
+              span BUILT FOR YOUR NEXT CHAPTER
+          .hero-art
+            img(src=art.hero alt='Sculptural lilac glass steps rising through a sunlit architectural space' width='1536' height='1024')
+            span.art-label GOOD WORK STARTS WITH A GOOD CONNECTION.
+      else if view === 'company'
+        section.company-profile
+          img(src=image(company.logo) alt='' width='1024' height='1024')
+          div
+            p.eyebrow MEET THE TEAM / FICTIONAL DEMO COMPANY
+            h1= company.name
+            p= company.location + ' · ' + company.size
+            p.company-description= company.description
+            if company.website
+              a.text-link(href=company.website target='_blank' rel='noopener noreferrer') Company website ↗
+      else
+        .page-heading
+          p.eyebrow= view === 'saved' ? 'YOUR NEXT POSSIBILITIES' : 'THE HIRING DESK / ' + user.role
+          h1= view === 'saved' ? 'Keep the good ones close.' : 'Find your next teammate.'
+          p.intro= view === 'saved' ? 'A shortlist of roles worth a closer look.' : 'Manage your listings, review progress, and make room for the right people.'
+          if view === 'dashboard'
+            .hero-links
+              a.button(href='#/post/new') Create a listing +
+              if user.company
+                a.text-link(href='#/company-edit/' + user.company.id) Edit company profile ↗
+      section.role-section#roles
+        .section-heading
+          h2= view === 'saved' ? 'Your shortlist' : view === 'dashboard' ? 'Your listings' : view === 'company' ? 'Open positions' : 'A role that feels like you.'
+          span.count= total + ' ' + (total === 1 ? 'role' : 'roles')
+        .board-layout(class=view === 'jobs' ? '' : 'single')
+          if view === 'jobs'
+            aside.filter-panel
+              form(data-submit='filter' data-key=JSON.stringify(filters))
+                .filter-heading
+                  h3 Refine your search
+                  a(href='#/') Reset
+                label
+                  span Keywords
+                  input(name='q' value=filters.q || '' placeholder='Role or company' maxlength='120')
+                label
+                  span Discipline
+                  select(name='role')
+                    option(value='') All disciplines
+                    each value in catalog.roles
+                      option(value=value selected=filters.role === value)= label(value)
+                label
+                  span Experience
+                  select(name='seniority')
+                    option(value='') All levels
+                    each value in catalog.seniorities
+                      option(value=value selected=filters.seniority === value)= label(value)
+                label
+                  span Work style
+                  select(name='remote_policy')
+                    option(value='') Anywhere
+                    each value in catalog.remote_policies
+                      option(value=value selected=filters.remote_policy === value)= label(value)
+                label
+                  span Employment
+                  select(name='employment_type')
+                    option(value='') All types
+                    each value in catalog.employment_types
+                      option(value=value selected=filters.employment_type === value)= label(value)
+                label
+                  span Location
+                  input(name='location' value=filters.location || '' placeholder='City or region' maxlength='120')
+                label
+                  span Skills · matches any listed skill
+                  input(name='skills' value=filters.skills || '' placeholder='ruby, go, figma' maxlength='400')
+                .salary-filter
+                  label
+                    span Currency
+                    select(name='currency')
+                      option(value='') Any
+                      each value in ['CHF','EUR','USD','GBP']
+                        option(value=value selected=filters.currency === value)= value
+                  label
+                    span Annual minimum
+                    input(name='min_salary' type='number' min='0' max='1000000' value=filters.min_salary || '' placeholder='80000')
+                button.button(type='submit') Find roles ↗
+          .results
+            if view === 'dashboard' && user.role === 'admin'
+              form.moderation-filter(data-submit='filter')
+                label
+                  span Review queue
+                  select(name='status')
+                    option(value='') All statuses
+                    each value in ['pending','published','draft','rejected','closed','expired']
+                      option(value=value selected=filters.status === value)= value
+                button(type='submit') Filter
+            if !jobs.length
+              .empty
+                span.empty-icon(style='background-image:url(' + art.sprites + ')' aria-hidden='true')
+                h3= view === 'saved' ? 'Your next possibility belongs here.' : 'No roles match just yet.'
+                p= view === 'saved' ? 'Save a role from the collection to begin your shortlist.' : 'Try broader filters or check back for the next opening.'
+                a.text-link(href='#/') Explore all roles ↗
+            each item in jobs
+              include job-card.pug
+            .pagination
+              button(type='button' data-click='previous' disabled=offset === 0) ← Previous
+              span= total ? (offset + 1) + '–' + Math.min(offset + jobs.length, total) + ' of ' + total : '0 roles'
+              button(type='button' data-click='next' disabled=offset + jobs.length >= total) Next →
+      if view === 'jobs'
+        section.bottom-art
+          div
+            p.eyebrow SMALL TEAMS. BIG POSSIBILITIES.
+            h2 Your next chapter starts with a hello.
+            p Discover the people behind the products.
+            a.text-link(href='#/companies') Meet the companies ↗
+          img(src=art.footer alt='' width='1536' height='1024' loading='lazy')
+    else if view === 'detail' && job
+      section.job-detail
+        a.back(href='#/') ← All roles
+        .job-detail-heading
+          img(src=image(job.company.logo) alt='' width='1024' height='1024')
+          div
+            a.company-name(href='#/companies/' + job.company.id)= job.company.name
+            h1= job.title
+            p= job.location + ' · ' + label(job.remote_policy)
+          if !user || user.role === 'candidate'
+            button(type='button' data-click='saveJob' data-id=job.id disabled=busy)= job.saved ? '♥ Saved' : '♡ Save role'
+        .detail-layout
+          article.job-description
+            p.eyebrow THE OPPORTUNITY
+            .prose= job.description
+            h2 What you bring
+            h3 Required skills
+            .job-skills
+              each skill in job.required_skills
+                span(data-key=skill)= skill
+            if job.preferred_skills.length
+              h3 Nice to have
+              .job-skills
+                each skill in job.preferred_skills
+                  span(data-key=skill)= skill
+            section.apply-box
+              if job.applied
+                .confirmation(role='status')
+                  h2 You’re on the list.
+                  p Your application is saved. Follow its progress in My applications.
+                  a.text-link(href='#/applications') View your applications ↗
+              else if user && user.role === 'candidate'
+                h2 Make the introduction.
+                p Tell the team a little about yourself and the work you enjoy.
+                form(data-submit='apply' data-key='apply-' + version)
+                  fieldset(disabled=busy)
+                    label
+                      span Your introduction
+                      textarea(name='introduction' rows='6' required minlength='20' maxlength='5000')
+                    label
+                      span Portfolio or project URL · optional
+                      input(name='portfolio_url' type='url' maxlength='2000' placeholder='https://')
+                    button.button(type='submit') Send application ↗
+              else if !user
+                h2 A good conversation starts here.
+                p Sign in or create a candidate account to apply.
+                a.button(href='#/login') Sign in to apply ↗
+              else
+                p Candidates can apply to this role. You’re signed in with a hiring account.
+          aside.role-facts
+            p.eyebrow AT A GLANCE
+            strong.salary= salary(job)
+            small Gross annual salary · illustrative
+            each pair in [['Discipline',label(job.role)],['Experience',label(job.seniority)],['Work style',label(job.remote_policy)],['Contract',label(job.employment_type)],['Closes',date(job.expires_at)]]
+              div.fact(data-key=pair[0])
+                span= pair[0]
+                strong= pair[1]
+            a.text-link(href='#/companies/' + job.company.id) Meet #{job.company.name} ↗
+    else if view === 'companies'
+      .page-heading
+        p.eyebrow THE PEOPLE BEHIND THE PRODUCTS
+        h1 Good work. Good company.
+        p.intro Meet the fictional teams making room for their next teammate.
+      .company-grid
+        each item in companies
+          article.company-card(data-key=item.id)
+            img(src=image(item.logo) alt='' width='1024' height='1024')
+            h2= item.name
+            p= item.description
+            small= item.location + ' · ' + item.size
+            a.text-link(href='#/companies/' + item.id)= item.open_jobs + ' open roles ↗'
+      .pagination
+        button(type='button' data-click='previous' disabled=offset === 0) ← Previous
+        span= total + ' companies'
+        button(type='button' data-click='next' disabled=offset + companies.length >= total) Next →
+    else if view === 'login'
+      section.login
+        .login-art
+          img(src=art.hero alt='' width='1536' height='1024')
+          div
+            p.eyebrow YOUR NEXT CHAPTER
+            h2 A good connection changes everything.
+        .login-form
+          p.eyebrow= registering ? 'MAKE YOURSELF AT HOME' : 'WELCOME BACK'
+          h1= registering ? 'Let’s get acquainted.' : 'Good to see you.'
+          p.intro= registering ? 'Create a local account to find your next role or your next teammate.' : 'Sign in to save roles, apply, or manage your hiring.'
+          form(data-submit='login' data-key=registering ? 'register' : 'login')
+            fieldset(disabled=busy)
+              if registering
+                label
+                  span Your name
+                  input(name='name' autocomplete='name' required maxlength='100')
+                label
+                  span I’m here to
+                  select(name='role' data-change='accountRole')
+                    option(value='candidate' selected=accountRole === 'candidate') Find a role
+                    option(value='employer' selected=accountRole === 'employer') Hire people
+                if accountRole === 'employer'
+                  label
+                    span Company name
+                    input(name='company_name' required maxlength='120')
+              label
+                span Email address
+                input(name='email' type='email' autocomplete='email' required maxlength='254')
+              label
+                span Password
+                input(name='password' type='password' autocomplete=registering ? 'new-password' : 'current-password' required minlength=registering ? '10' : null maxlength='128')
+              button.button(type='submit')= busy ? 'Connecting…' : registering ? 'Create account ↗' : 'Sign in ↗'
+          button.text-link(type='button' data-click='toggleRegister')= registering ? 'Already have an account? Sign in' : 'New here? Create an account'
+          small Local demo accounts. Applications stay inside this app.
+    else if view === 'applications'
+      section.applications
+        .page-heading
+          p.eyebrow= user.role === 'candidate' ? 'YOUR CONVERSATIONS' : 'THE APPLICATION INBOX'
+          h1= user.role === 'candidate' ? 'Your next steps.' : 'Meet the possibilities.'
+          p.intro= total + ' applications · private to you and the hiring team'
+        if !applications.length
+          .empty
+            h3 No introductions yet.
+            p Applications will appear here once a candidate applies.
+        each item in applications
+          article.application-card(data-key=item.id)
+            .section-heading
+              div
+                p.eyebrow= item.company_name
+                h3= item.job_title
+              span.status= item.status
+            strong= item.candidate.name
+            p.email= item.candidate.email
+            p.application-text= item.introduction
+            if item.portfolio_url
+              a.text-link(href=item.portfolio_url target='_blank' rel='noopener noreferrer') Portfolio ↗
+            small= 'Applied ' + date(item.created_at)
+            if canManage
+              form.application-status(data-submit='applicationStatus')
+                input(type='hidden' name='id' value=item.id)
+                label
+                  span Application status
+                  select(name='status')
+                    each value in ['received','reviewing','shortlisted','rejected']
+                      option(value=value selected=item.status === value)= value
+                button(type='submit' disabled=busy) Update status
+        .pagination
+          button(type='button' data-click='previous' disabled=offset === 0) ← Previous
+          span= total + ' applications'
+          button(type='button' data-click='next' disabled=offset + applications.length >= total) Next →
+    else if view === 'editor'
+      section.editor-page
+        a.back(href='#/dashboard') ← Hiring desk
+        p.eyebrow THE NEXT MEMBER OF YOUR TEAM
+        h1= draft.id ? 'Shape the opportunity.' : 'Make room for someone.'
+        p.intro Employer submissions are reviewed before publication. Editing a published role sends it back for review.
+        if draft.review_note
+          .notice= draft.review_note
+        form.editor(data-submit='saveListing' data-key='job-' + version)
+          fieldset(disabled=busy)
+            label
+              span Job title
+              input(name='title' value=draft.title required maxlength='140')
+            if user.role === 'admin'
+              label
+                span Company
+                select(name='company_id' required)
+                  each item in companies
+                    option(data-key=item.id value=item.id selected=draft.company_id === item.id)= item.name
+            .two-columns
+              label
+                span Discipline
+                select(name='role')
+                  each value in catalog.roles
+                    option(value=value selected=draft.role === value)= label(value)
+              label
+                span Experience
+                select(name='seniority')
+                  each value in catalog.seniorities
+                    option(value=value selected=draft.seniority === value)= label(value)
+              label
+                span Work style
+                select(name='remote_policy')
+                  each value in catalog.remote_policies
+                    option(value=value selected=draft.remote_policy === value)= label(value)
+              label
+                span Employment
+                select(name='employment_type')
+                  each value in catalog.employment_types
+                    option(value=value selected=draft.employment_type === value)= label(value)
+            label
+              span Location
+              input(name='location' value=draft.location required maxlength='120')
+            label
+              span About the role, responsibilities, and benefits
+              textarea(name='description' rows='15' required maxlength='30000')= draft.description
+            .two-columns
+              label
+                span Required skills · comma separated
+                input(name='required_skills' value=draft.required_skills.join(', '))
+              label
+                span Preferred skills · comma separated
+                input(name='preferred_skills' value=draft.preferred_skills.join(', '))
+            .three-columns
+              label
+                span Annual minimum
+                input(type='number' name='salary_min' value=draft.salary_min required min='0' max='1000000')
+              label
+                span Annual maximum
+                input(type='number' name='salary_max' value=draft.salary_max required min='0' max='1000000')
+              label
+                span Currency
+                select(name='currency')
+                  each value in ['CHF','EUR','USD','GBP']
+                    option(value=value selected=draft.currency === value)= value
+            .two-columns
+              label
+                span Expiry date
+                input(type='date' name='expires_at' value=draft.expires_at required)
+              label
+                span Listing status
+                select(name='status')
+                  each value in user.role === 'admin' ? ['draft','pending','published','rejected','closed','expired'] : ['draft','pending','closed']
+                    option(value=value selected=draft.status === value || (value === 'pending' && draft.status === 'published' && user.role !== 'admin'))= value === 'pending' ? 'Submit for review' : value
+            button.button(type='submit')= busy ? 'Saving…' : 'Save listing ↗'
+    else if view === 'company-editor'
+      section.editor-page
+        a.back(href='#/dashboard') ← Hiring desk
+        p.eyebrow YOUR COMPANY PROFILE
+        h1 Tell your story.
+        form.editor(data-submit='saveCompany' data-key='company-' + version)
+          fieldset(disabled=busy)
+            .cover-editor
+              img(src=image(company.logo) alt='Company logo' width='1024' height='1024')
+              label
+                span Upload logo · PNG, JPEG, WebP · up to 5 MB
+                input(type='file' accept='image/png,image/jpeg,image/webp' data-change='logo')
+            label
+              span Company name
+              input(name='name' value=company.name required maxlength='120')
+            label
+              span Description
+              textarea(name='description' rows='7' maxlength='10000')= company.description
+            label
+              span Location
+              input(name='location' value=company.location maxlength='120')
+            label
+              span Team size
+              input(name='size' value=company.size maxlength='80')
+            label
+              span Website · optional
+              input(name='website' type='url' value=company.website maxlength='2000')
+            button.button(type='submit') Save company ↗
+    else
+      .empty
+        h1= view === 'denied' ? 'This space belongs to another role.' : 'This role has moved on.'
+        p= view === 'denied' ? 'Use a candidate account to save and apply, or an employer account to manage jobs.' : 'It may have closed or expired. Explore the current collection.'
+        a.button(href='#/') Explore roles
+  footer.footer
+    a.wordmark(href='#/') rolecraft.
+    p FICTIONAL COMPANIES & ROLES. REAL POSSIBILITIES FOR YOUR NEXT APP.
+    a(href='/samples.html') All samples ↗

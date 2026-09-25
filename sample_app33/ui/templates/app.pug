@@ -1,0 +1,81 @@
+a.skip(href='#main' data-click='skip') Skip to day board
+.gridlight-shell
+  header.topbar
+    a.brand(href='#/')
+      span.brand-icon ✳
+      span gridlight
+    span.brand-caption THE NEIGHBORHOOD<br>ENERGY LAB
+    .neighborhood-control
+      label.sr-only(for='neighborhood-select') Neighborhood
+      select#neighborhood-select(data-controlled value=d.neighborhood ? d.neighborhood.id : '' data-change='neighborhood')
+        if !d.neighborhoods.length
+          option(value='') Choose a neighborhood
+        each item in d.neighborhoods
+          option(value=item.id selected=d.neighborhood && item.id === d.neighborhood.id)= item.name
+    button.quiet(type='button' data-click='edit' data-kind='neighborhood') New place +
+    a.collection(href='/samples.html') All samples ↗
+  nav.tabs(aria-label='Gridlight workspaces')
+    each item in nav
+      a(href=item.id === 'day' ? '#/' : '#/' + item.id class=view === item.id ? 'active' : '' aria-current=view === item.id ? 'page' : null)= item.name
+  main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
+    if loading
+      .empty Loading a little possibility…
+    else if error && !editor
+      .error-panel(role='alert')
+        h1 A pause in the day.
+        p= error
+        button(type='button' data-click='retry') Reload this day
+    else if view === 'missing'
+      .empty
+        h1 A possibility we haven’t found.
+        a.button(href='#/') Return to the day board
+    else
+      if notice
+        p.notice(role='status')= notice
+      if !d.neighborhood || !d.revision
+        .welcome
+          img(src=art.neighborhood alt='An imagined miniature neighborhood with solar rooftops and wind turbines' width='1536' height='1024')
+          div
+            p.eyebrow A LITTLE PLACE. A BRIGHT IDEA.
+            h1 Make room<br>for <em>tomorrow.</em>
+            p Create a fictional neighborhood, give it a day of energy, and see what a small change can do.
+            button(type='button' data-click='edit' data-kind=d.neighborhood ? 'revision' : 'neighborhood')= d.neighborhood ? 'Create a blank scenario +' : 'Begin a neighborhood +'
+            if d.neighborhood
+              .actions
+                button.quiet(type='button' data-click='edit' data-kind='neighborhood' data-id=d.neighborhood.id) Edit neighborhood
+                if !d.revisions.length
+                  button.quiet(type='button' data-click='remove' data-resource='neighborhoods' data-id=d.neighborhood.id data-version=d.neighborhood.version) Remove unused place
+      else
+        .context-bar
+          .context-control
+            label(for='context-select') ON YOUR DESK
+            select#context-select(data-controlled value=context data-change='context')
+              optgroup(label='Editable scenarios')
+                each item in d.revisions
+                  option(value='scenario:' + item.id data-key='revision-' + item.id selected=!d.run && d.revision.id === item.id)= item.title
+              if d.runs.length
+                optgroup(label='Saved days / frozen inputs')
+                  each item in d.runs
+                    option(value='run:' + item.id data-key='run-' + item.id selected=d.run && d.run.id === item.id)= item.title
+          span.context-status= d.run ? '● Frozen inputs · ' + d.run.interval + '/24 hours' : '○ Editable scenario'
+          button.quiet(type='button' data-click='edit' data-kind='revision') Blank scenario +
+        if view === 'day'
+          include day.pug
+        else if view === 'supply'
+          include supply.pug
+        else if view === 'demand'
+          include demand.pug
+        else if view === 'storage'
+          include storage.pug
+        else if view === 'runs'
+          include runs.pug
+        else if view === 'compare'
+          include compare.pug
+    if editor
+      include editor.pug
+  footer
+    a.brand(href='#/')
+      span.brand-icon ✳
+      span gridlight
+    p Small shifts. Brighter possibilities.<br>A fictional energy sandbox, made for curiosity.
+    span.eyebrow 24 HOURS. EVERY UNIT ACCOUNTED FOR.<br>GENERATED MINIATURE ILLUSTRATIONS.

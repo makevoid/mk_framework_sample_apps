@@ -1,0 +1,60 @@
+.page-heading
+  div
+    p.eyebrow= locked ? 'ROSTERS LOCKED · THE SEASON IS UNDERWAY' : 'THE PEOPLE WHO MAKE THE GAME'
+    h1= selectedTeam ? selectedTeam.name : 'Clubs & players'
+  .button-group
+    if !locked
+      a.button(href='#/new/players') + Add player
+      a.button(href='#/new/memberships') + Register player
+    if c.status === 'planning'
+      a.button.primary(href='#/new/teams') + Enter a club
+if view === 'teams'
+  .club-grid
+    each club in teams
+      article.club-card(data-key=club.id style='--club:' + club.color)
+        a(href='#/team/' + club.id)
+          span.crest.large= club.code
+          p.eyebrow= club.home || 'LOCAL FOOTBALL CLUB'
+          h2= club.name
+          p= memberships.filter(m => m.team_id === club.id).length + ' registered players'
+          span.text-link Club profile →
+        if c.status === 'planning'
+          a.edit-link(href='#/edit/teams/' + club.id) Edit club
+  if !teams.length
+    .empty
+      h2 A league needs its clubs.
+      p Enter at least four clubs to generate the fixtures.
+  if !locked
+    .section-heading
+      h2 Player directory
+      a.text-link(href='#/new/players') + Add a player
+    .player-directory
+      each person in players
+        a.player-row(data-key=person.id href='#/edit/players/' + person.id)
+          strong= person.name
+          span= person.position
+          span Edit ↗
+      if !players.length
+        p No players yet. Add people, then register them to a club with a shirt number.
+else if selectedTeam
+  .team-profile
+    section
+      .section-heading
+        h2 The squad
+        span.tag= selectedTeam.code
+      each member in memberships.filter(m => m.team_id === selectedTeam.id)
+        .player-row(data-key=member.id)
+          span.shirt= member.shirt_number
+          div
+            strong= player(member.player_id).name
+            small= player(member.player_id).position
+          if !locked
+            a.text-link(href='#/edit/memberships/' + member.id) Edit registration ↗
+      if !memberships.some(m => m.team_id === selectedTeam.id)
+        p No players registered yet.
+    section
+      .section-heading
+        h2 The season so far
+        a.text-link(href='#/standings') League table ↗
+      each f in fixtures.filter(item => item.home_team_id === selectedTeam.id || item.away_team_id === selectedTeam.id)
+        include fixture-card.pug

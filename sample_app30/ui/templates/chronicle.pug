@@ -1,0 +1,50 @@
+.page-heading
+  div
+    p.eyebrow THE CHRONICLE / ERA #{d.draft.year}
+    h1 History is made<br><em>one choice at a time.</em>
+    p A dated account of the events behind the map. Published eras remain intact; alternate futures begin with a branch.
+  if editable
+    button(type='button' data-click='edit' data-kind='event') Record an event +
+.chronicle-layout
+  .event-timeline
+    each event in map.events
+      article.event-card(data-key=event.id)
+        .event-year
+          span YEAR
+          strong= event.year
+        .event-body
+          h2= event.title
+          p= event.description
+          small= ids(event).length ? 'Recorded at ' + ids(event).map(cellName).join(' · ') : 'A world-wide event'
+          if editable
+            .card-actions
+              button.text-button(type='button' data-click='edit' data-kind='event' data-id=event.id) Revise this event ↗
+              button.text-button(type='button' data-click='remove' data-resource='historical_events' data-id=event.id data-version=event.version disabled=busy) Remove
+    if !map.events.length
+      .empty-state This chapter is unwritten. Record the event that explains your next era before preserving it.
+  aside.manuscript-note
+    img(src=art.atlas alt='An intricately illustrated imaginary peninsula atlas' width='1536' height='1024')
+    p.eyebrow THE PARENT MANUSCRIPT
+    h2= d.draft.base_snapshot_id ? 'A history with roots.' : 'An independent beginning.'
+    p= d.draft.base_snapshot_id ? 'This draft begins from a preserved era. Its geography was copied; its future remains yours to write.' : 'This atlas begins with manually drawn geography and its own chronology.'
+    if d.draft.base_snapshot_id
+      a.text-button(href='#/era/' + d.draft.base_snapshot_id) Open the exact parent era ↗
+    if editable && !map.settlements.length && !map.road_segments.length && !map.river_segments.length && !map.territory_drafts.length && !map.events.length && !map.proposals.length
+      button.text-button(type='button' data-click='remove' data-resource='atlas_drafts' data-id=d.draft.id data-version=d.draft.version disabled=busy) Remove unused draft
+.section-heading
+  div
+    p.eyebrow THE PRESERVED SHELF
+    h2 Eras & alternate histories
+.era-shelf
+  each snapshot in d.snapshots
+    article.era-volume(data-key=snapshot.id)
+      span.volume-year= snapshot.year
+      div
+        p.eyebrow= snapshot.parent_id ? 'BRANCH OF ERA ' + snapshot.parent_id : 'ORIGIN MANUSCRIPT'
+        h3= snapshot.title
+        details
+          summary Preservation reference
+          code= snapshot.fingerprint
+      .volume-actions
+        a.button.secondary(href='#/era/' + snapshot.id) Read era ↗
+        button.text-button(type='button' data-click='edit' data-kind='branch' data-id=snapshot.id) Branch from here +

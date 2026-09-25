@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b773-91b1-7070-8e51-3d8f54da064b",
+  "input": {
+    "prompt": "Premium original miniature nature artwork for a futuristic fictional ecosystem sandbox named Biome. Tactile natural-history stop-motion realism, jewel-like botanical detail, deep almost-black forest-green studio backdrop, gentle luminous mint accents and faint lilac rim lighting, sophisticated curious mood, beautifully composed. No writing, text, labels, letters, numbers, logos, watermark or UI. Strict top-down overhead view of one square miniature meadow habitat tile. Dense soft short emerald grasses, tiny cloverlike plants and pale chartreuse flecks, a gentle winding patch of dark soil, evenly detailed across the tile. No border, buildings, animals or text. The entire frame is habitat texture, softly illuminated.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:16:39Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 526554,
+  "completedAt": "2026-09-19T02:18:10Z"
+}

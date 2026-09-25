@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0920a-a241-7770-947a-82407e4adb60",
+  "input": {
+    "prompt": "Wide delicate burgundy pen and watercolor vignette on warm ivory paper, a folded map, two espresso cups, train tickets with no writing, small citrus fruit, striped linen and a fountain pen, memories of a shared trip, muted blue and terracotta washes, ample negative space. No text, numbers, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T19:56:05Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 452126,
+  "completedAt": "2026-09-11T19:56:43Z"
+}

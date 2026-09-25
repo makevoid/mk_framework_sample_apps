@@ -1,0 +1,71 @@
+if view === 'pitches'
+  section.page-title
+    div
+      p.kicker THE PITCH BOOK
+      h1 What’s the story?
+      p A good question is a good place to begin.
+    a.button(href='#/pitch/new') Write a pitch +
+  .pitch-book
+    each pitch, index in pitches
+      article.pitch-sheet(data-key=pitch.id)
+        .pitch-index
+          span= stamp(index + 1)
+          small= pitch.status
+        .pitch-body
+          p.kicker= (sections.find(s => s.id === pitch.section_id) || {}).name
+          h2= pitch.title
+          p= pitch.angle
+          .pitch-signature= 'PROPOSED BY / ' + pitch.reporter
+        .pitch-decision
+          if pitch.status === 'proposed'
+            form(data-submit='operation' data-operation='commission' data-form='commission-' + pitch.id)
+              input(type='hidden' name='id' value=pitch.id)
+              input(type='hidden' name='version' value=pitch.version)
+              button(type='submit' disabled=busy) Commission story ↗
+            a.text-link(href='#/pitch/' + pitch.id + '/edit') Revise pitch
+          else
+            - const story = stories.find(s => s.pitch_id === pitch.id)
+            if story
+              a.text-link(href='#/story/' + story.id) Open dossier ↗
+    if !pitches.length
+      .empty-desk
+        h2 A fresh page in the pitch book.
+        a.text-link(href='#/pitch/new') Bring your first idea →
+else
+  - const draft = form('pitch', pitch || { title: '', angle: '', reporter: '', section_id: (sections[0] || {}).id })
+  .memo-header
+    a.text-link(href='#/pitches') ← Back to the pitch book
+    p.kicker EDITORIAL MEMORANDUM
+    h1 A story worth following.
+  form.pitch-memo(data-submit='saveCatalog' data-resource='pitches' data-record=(pitch && pitch.id) data-form='pitch' data-input='remember' data-change='remember' data-key='pitch-' + epoch)
+    input(type='hidden' name='edition_id' value=(pitch && pitch.edition_id) || issue.id)
+    if pitch
+      input(type='hidden' name='version' value=pitch.version)
+    .memo-address
+      span TO
+      strong= 'The editor / Issue ' + stamp(issue.issue_number)
+      label
+        span FROM
+        input(name='reporter' required value=draft.reporter placeholder='Reporter’s name' maxlength='100')
+      label
+        span DESK
+        select(name='section_id' required)
+          each section in sections
+            option(value=section.id selected=Number(draft.section_id) === section.id)= section.name
+    label.memo-subject
+      span RE / WORKING HEADLINE
+      input(name='title' required value=draft.title placeholder='What’s the story?' maxlength='5000')
+    label.memo-angle
+      span THE ANGLE / WHY THIS, WHY NOW?
+      textarea(name='angle' required rows='8' maxlength='5000' placeholder='The question, the people, and the reporting you have in mind…')= draft.angle
+    .memo-footer
+      p A pitch opens the conversation. Commissioning creates its reporting dossier.
+      button.button(type='submit' disabled=busy)= pitch ? 'Save the revised pitch ↗' : 'Add to the pitch book ↗'
+  if pitch && pitch.status === 'proposed'
+    .delete-line
+      if confirmDelete
+        span Delete this uncommissioned pitch?
+        button.quiet(type='button' data-click='remove' data-resource='pitches' data-record=pitch.id disabled=busy) Delete pitch
+        button.quiet(type='button' data-click='cancelDelete') Keep it
+      else
+        button.quiet(type='button' data-click='askDelete') Delete uncommissioned pitch

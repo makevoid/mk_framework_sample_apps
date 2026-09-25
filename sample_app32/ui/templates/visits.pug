@@ -1,0 +1,114 @@
+.page-heading
+  div
+    span.eyebrow SAME PLACE / ANOTHER DAY
+    h1 Time spent<br><em>paying attention.</em>
+  p.heading-description A count means more alongside the visit that produced it. Keep the method, minutes and ground covered with the record.
+if d.visit
+  section.visit-layout
+    .visit-card
+      .folio-top
+        span.eyebrow VISIT / #{String(d.visit.id).padStart(3,'0')}
+        span.pill= d.visit.kind
+      h2= d.visit.title
+      p= d.visit.date + ' · ' + d.visit.season
+      .visit-clock
+        strong= clock(d.visit.start_minute)
+        span →
+        strong= clock(d.visit.end_minute)
+      .duration-track
+        span(style='width:' + (vd.effort ? vd.effort.active_minutes / (d.visit.end_minute-d.visit.start_minute) * 100 : 0) + '%')
+      .track-label
+        span= ((vd.effort && vd.effort.active_minutes) || 0) + ' active minutes recorded'
+        span= (d.visit.end_minute-d.visit.start_minute) + ' min visit'
+      .method-note
+        span.eyebrow= d.visit.kind === 'survey' ? 'STANDARDIZED PROTOCOL' : 'CASUAL OBSERVATION'
+        strong= (protocol(d.visit.protocol_id) && protocol(d.visit.protocol_id).name) || 'Outside standardized survey summaries'
+        p= d.visit.notes || 'No additional visit notes.'
+      .card-actions
+        button.text-button(type='button' data-click='edit' data-kind='visit' data-id=d.visit.id) Correct visit ↗
+        button.text-button(type='button' data-click='remove' data-resource='visits' data-id=d.visit.id data-version=d.visit.version) Remove unused visit
+    .effort-card
+      .section-heading.compact
+        div
+          span.eyebrow WHAT WENT INTO THIS VISIT
+          h2 Survey effort
+        button.text-button(type='button' data-click='edit' data-kind='effort' data-id=(vd.effort && vd.effort.id))= vd.effort ? 'Correct effort ↗' : '+ Record effort'
+      if vd.effort
+        .effort-stats
+          div
+            strong= format(vd.effort.active_minutes)
+            span ACTIVE MINUTES
+          div
+            strong= vd.effort.observer_count
+            span OBSERVERS
+          div
+            strong= format(vd.effort.active_minutes * vd.effort.observer_count)
+            span OBSERVER-MINUTES
+          div
+            strong= format(vd.effort.distance_m)
+            span METERS WALKED
+        .coverage
+          span.eyebrow ACTUALLY SURVEYED / #{JSON.parse(vd.effort.covered_sites).length} PLACES
+          each s in vd.locations
+            .coverage-row
+              span.coverage-dot(class=JSON.parse(vd.effort.covered_sites).includes(s.id) ? 'covered' : '')
+              strong= s.name
+              span= JSON.parse(vd.effort.covered_sites).includes(s.id) ? 'Covered' : 'Not covered'
+        p.small= vd.effort.weather + ' · ' + vd.effort.notes
+        p.small Corrections appear in new summaries. Earlier saved effort remains preserved.
+        button.text-button.effort-remove(type='button' data-click='remove' data-resource='effort_records' data-id=vd.effort.id data-version=vd.effort.version) Remove effort record
+      else
+        .inline-empty
+          h3 How long did you look?
+          p Record active time, observers and coverage before preserving a standardized summary.
+  .section-heading
+    div
+      span.eyebrow SOURCE RECORDS / #{encounters.length}
+      h2 The visit, encounter by encounter.
+    button.secondary(type='button' data-click='edit' data-kind='combine' disabled=encounters.length < 2) Link duplicate reports
+    button(type='button' data-click='edit' data-kind='encounter') + Encounter
+  .encounter-rows
+    each e in encounters
+      article.encounter-row(data-key=e.id)
+        a.row-image(href='#/encounter/' + e.id)
+          img(src=e.image alt='' width='1536' height='1024' loading='lazy')
+        span.row-time= clock(e.occurred_minute)
+        a.row-title(href='#/encounter/' + e.id)
+          strong= e.title
+          span= (e.identification.taxon && e.identification.taxon.common_name) || (e.identification.stale ? 'Needs a new review' : 'Identification open')
+        span.row-count= e.count === null ? 'Unknown count' : format(e.count) + ' observed'
+        span.pill= e.omitted ? 'Linked duplicate' : 'Source record'
+        button.text-button(type='button' data-click='edit' data-kind='encounter' data-id=e.id) Edit
+    if !encounters.length
+      p.inline-empty No encounters recorded on this visit yet.
+  if vd.duplicate_groups.length
+    .duplicate-groups
+      .section-heading.compact
+        h3 Duplicate decision trail
+        span.small All original records and photos are retained.
+      each g in vd.duplicate_groups
+        .duplicate-group(data-key=g.id)
+          div
+            span.eyebrow= g.status + ' / GROUP ' + g.id
+            strong= 'Sources ' + g.members.join(' + ') + ' → canonical ' + g.canonical_encounter_id
+            p= g.reason
+          if g.status === 'active'
+            button.secondary(type='button' data-click='reverse' data-id=g.id data-version=g.version) Reverse decision
+else
+  .inline-empty
+    h2 Make the first visit.
+    p Start with a site and a protocol from the reference shelf, then record when you arrived and left.
+    button(type='button' data-click='edit' data-kind='visit') + Record a visit
+section.visit-archive
+  .section-heading
+    div
+      span.eyebrow RETURNING IS PART OF LOOKING
+      h2 The visit archive.
+    button.text-button(type='button' data-click='edit' data-kind='visit') + Another visit
+  .archive-grid
+    each v in d.visits
+      a.archive-card(href='#/visit/' + v.id class=v.id === (d.visit && d.visit.id) ? 'selected' : '')
+        span.eyebrow= v.date + ' / ' + v.season
+        h3= v.title
+        span= v.kind === 'survey' ? (protocol(v.protocol_id) && protocol(v.protocol_id).name) : 'Casual sighting · kept separate'
+        strong= clock(v.start_minute) + '—' + clock(v.end_minute)

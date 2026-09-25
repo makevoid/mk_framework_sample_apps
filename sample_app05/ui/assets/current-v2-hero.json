@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0976e-6e15-7460-8fb0-1a1329e9750c",
+  "input": {
+    "prompt": "Analog creative production studio, editorial overhead photograph of a vivid vermilion red screen-printing squeegee, folded cobalt blue poster without writing, black ink roller, metallic clips, off-white blank proof sheets and subtle registration marks. Graphic Swiss design composition, tactile ink and paper, bright frontal flash, cinematic crop, restrained red blue ivory palette. No text, no letters, no logos, no interface.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T21:03:11Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 233168,
+  "completedAt": "2026-09-12T21:04:00Z"
+}

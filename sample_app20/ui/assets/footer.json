@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0934e-cea7-7cc3-a63f-99b95b089d3f",
+  "input": {
+    "prompt": "Pressed fern fronds and monstera leaf shadows along lower edge of warm parchment, botanical herbarium composition, lots of empty center space. Botanical specimen notebook, parchment and moss green, terracotta, olive canvas, natural sunlight. No text, letters, words, logos, UI, or watermark. Intended as custom website background artwork.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:50:10Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 425368,
+  "completedAt": "2026-09-12T01:50:48Z"
+}

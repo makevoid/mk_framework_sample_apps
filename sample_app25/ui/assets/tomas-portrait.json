@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b710-ece3-7563-8987-603da1841c71",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Asset type: original illustrative archival plate for Kinship, a fictional family history atlas with an airy pale-blue and ivory 2030 interface. Highly detailed museum editorial photography. Entirely fictional people and places. No writing, letters, text, logos or watermarks. A restored nineteenth-century-style monochrome studio portrait of a fictional man in his late fifties, strong features, short wavy greying hair and full short beard, simple dark boatbuilder jacket. Head and shoulders centered with generous space around the head for a circular crop. Soft silver-gelatin grain, warm ivory highlights, deep cool grey background. Realistic imperfect features, no modern accessories, no decorative frame.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T00:28:54Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 152684,
+  "completedAt": "2026-09-19T00:29:57Z"
+}

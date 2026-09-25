@@ -1,0 +1,43 @@
+.modal
+  section.editor(role='dialog' aria-modal='true' aria-label=editor.title)
+    .editor-top
+      span.eyebrow BIOME / A NEW POSSIBILITY
+      button.text-button(type='button' data-click='close' disabled=busy aria-label='Close ecosystem form') Close ×
+    h2= editor.title
+    if editor.help
+      p.editor-help= editor.help
+    if error
+      .editor-error(role='status')= error
+    form.biome-form(data-submit='save' data-input='remember' data-change='remember' data-key=editor.kind + '-' + epoch)
+      each field in editor.fields
+        label(data-key=field.name class=field.type === 'textarea' ? 'wide' : '')
+          span= field.label
+          if field.type === 'textarea'
+            textarea(name=field.name rows='4' required maxlength='20000')= form[field.name] || ''
+          else if field.type === 'select'
+            select(name=field.name required)
+              each option in field.options
+                option(data-key=option.id value=option.id selected=String(form[field.name]) === String(option.id))= option.name
+          else
+            input(name=field.name type=field.type value=form[field.name] === undefined ? '' : form[field.name] required min=field.type === 'number' ? '0' : null step=field.type === 'number' ? '1' : null maxlength='300')
+      if editor.kind === 'species'
+        fieldset.habitat-options.wide
+          legend Suitable habitats
+          each habitat in habitats
+            label(data-key=habitat)
+              input(type='checkbox' name='habitat_' + habitat checked=Boolean(form['habitat_' + habitat]))
+              img(src=image(habitat) alt='' width='1024' height='1024')
+              span= habitat
+      if editor.kind === 'cell'
+        .initial-populations.wide
+          h3 Starting populations
+          if !d.species.length
+            p.small Introduce a producer from Inhabitants before setting populations.
+          each inhabitant in d.species
+            label(data-key=inhabitant.id)
+              img(src=image(inhabitant.asset_key) alt='' width='1024' height='1024')
+              span= inhabitant.name
+              input(type='number' name='population_' + inhabitant.id value=form['population_' + inhabitant.id] min='0' max='10000' step='1' required)
+      .form-footer.wide
+        span Small changes. Recorded clearly.
+        button(type='submit' disabled=busy)= busy ? 'Preserving…' : 'Confirm & preserve ↗'

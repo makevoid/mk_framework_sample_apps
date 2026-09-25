@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0917b-1531-70c3-b503-77248e9909da",
+  "input": {
+    "prompt": "Architectural editorial photograph of a small community makerspace and electronics repair workshop, immaculate workbench, tools, timber shelving, warm natural light, terracotta accents. Fictional venue, no people, text, logos, watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:19:17Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 286350,
+  "completedAt": "2026-09-11T17:19:58Z"
+}

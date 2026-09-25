@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09179-007d-7771-8c43-0e0c566325fe",
+  "input": {
+    "prompt": "Warm editorial architectural photograph of a quiet independent neighborhood cafe in Zurich, honey oak furniture, large street window, books and coffee, welcoming work-friendly corners, terracotta and sage details, subtle sunlight. Fictional place. No people, text, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:17:01Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 320460,
+  "completedAt": "2026-09-11T17:17:53Z"
+}

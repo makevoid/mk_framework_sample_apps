@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b6ed-bb82-7702-ba54-355f54fc2de6",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Asset type: fictional archaeological field notebook photographic plate for Digsite. Museum-quality editorial photography, tactile material detail, sophisticated 2030 scientific publication art direction. Warm ochre earth and charcoal shadows with restrained mineral green. No words, text, logos, watermarks or interface elements. High oblique drone view of a fictional desert terrace excavation at early morning, two precise rectangular trenches exposing ochre courtyard surfaces and layered edges, slender survey strings, pale gravel beyond, small archaeological tools for scale, no people. Beautiful sculptural earth geometry. Wide composition with excavated forms centered and dramatic long shadows.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-18T23:50:28Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 620644,
+  "completedAt": "2026-09-18T23:51:34Z"
+}

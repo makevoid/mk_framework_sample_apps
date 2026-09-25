@@ -1,0 +1,67 @@
+.commons
+  a.skip(href='#main' data-click='skip') Skip to neighborhood
+  header.masthead
+    a.brand(href='#/')
+      span.brand-icon ◒
+      span common<br>ground
+    p.brand-note A LITTLE MORE NEIGHBORHOOD.
+    .account-area
+      a.collection(href='/samples.html') The collection ↗
+      if d.user
+        span.account-name= d.user.name
+        button.text-button(type='button' data-click='logout') Sign out
+      else
+        button.secondary(type='button' data-click='edit' data-kind='login') Sign in ↗
+  nav.round-nav(aria-label='Round navigation')
+    .round-switch
+      label.sr-only(for='round-select') Current budget round
+      select#round-select(data-controlled data-change='round')
+        if !d.rounds.length
+          option No open rounds
+        each round in d.rounds
+          option(data-key=round.id value=round.id selected=d.round && d.round.id === round.id)= round.name
+    .nav-links
+      a(href='#/' class=view === 'projects' || view === 'project' ? 'active' : '') The ideas
+      a(href='#/ballot' class=view === 'ballot' ? 'active' : '') Your ballot
+      a(href='#/allocation' class=view === 'allocation' ? 'active' : '') Follow the budget
+      a(href='#/history' class=view === 'history' ? 'active' : '') The public record
+      if facilitator
+        a(href='#/facilitator' class=view === 'facilitator' ? 'active' : '') Round desk
+  main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
+    if loading
+      .empty Opening the neighborhood…
+    else if error && !editor
+      .error(role='alert')
+        p= error
+        button(type='button' data-click='retry') Reload current records
+    else if view === 'missing'
+      .empty This page is not in the neighborhood.
+    else if !d.round
+      .empty.new-neighborhood
+        img(src=art.neighborhood alt='A miniature neighborhood of shared public spaces' width='1536' height='1024')
+        h1 A new conversation.
+        p There are no open rounds to explore yet.
+        if facilitator
+          button(type='button' data-click='edit' data-kind='round') Begin a round +
+        else
+          button(type='button' data-click='edit' data-kind='login') Sign in to the simulation
+    else
+      if notice
+        .notice(role='status')= notice
+      if view === 'projects'
+        include projects.pug
+      if view === 'project'
+        include project.pug
+      if view === 'ballot'
+        include ballot.pug
+      if view === 'allocation'
+        include allocation.pug
+      if view === 'history'
+        include history.pug
+      if view === 'facilitator'
+        include facilitator.pug
+    if editor
+      include editor.pug
+  footer
+    span COMMON GROUND / A FICTIONAL LOCAL SIMULATION
+    p No real civic identity verification, secret-ballot guarantee or funding transfer.

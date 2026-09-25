@@ -1,0 +1,55 @@
+section.title-strip
+  div
+    p.eyebrow STRATIGRAPHY / RELATIVE ORDER
+    h1 Make the layers speak.
+  p Above means later.
+    br
+    | Equivalence joins an observed horizon.
+  button(type='button' data-click='edit' data-kind='link' disabled=contexts.length < 2) Connect layers +
+.matrix-layout
+  section.matrix-panel
+    .panel-heading
+      h2 Stratigraphic matrix
+      span.eyebrow LATER ↓ EARLIER
+    .matrix-canvas(tabindex='0' aria-label='Stratigraphic matrix; scroll horizontally for additional contexts' style='height:' + graphHeight + 'px')
+      .graph-surface(style='height:' + graphHeight + 'px;min-width:' + graphWidth + 'px')
+        svg.matrix-lines(viewBox='0 0 1000 ' + graphHeight preserveAspectRatio='none' aria-hidden='true')
+          each link in links
+            line(data-key=link.id x1=link.from.x * 10 y1=link.from.y + 28 x2=link.to.x * 10 y2=link.to.y - 15)
+        each group in groups
+          .matrix-node(data-key=group.id style='left:' + group.x + '%;top:' + group.y + 'px')
+            each id in group.contexts
+              a(href='#/context/' + id data-key=id)= name(id)
+            if group.contexts.length > 1
+              small ACCEPTED EQUIVALENCE
+        if !groups.length
+          .empty Record contexts to build the matrix.
+    .matrix-note Independent columns have no observed relative order. Connections show accepted observations; they do not establish absolute dates.
+  aside.equivalence-desk
+    p.eyebrow THE UNRESOLVED GROUND
+    h2 Same horizon?
+    p Keep a possible equivalence separate until its evidence is reviewed.
+    button(type='button' data-click='edit' data-kind='equivalence' disabled=contexts.length < 2) Propose equivalence +
+    each proposal in d.proposals
+      article.proposal(data-key=proposal.id)
+        span.badge(class=proposal.status)= proposal.status
+        h3= name(proposal.left_id)
+        span.equivalent-sign ≍
+        h3= name(proposal.right_id)
+        p= proposal.reason
+        if proposal.status === 'pending'
+          button.text-button(type='button' data-click='edit' data-kind='review-equivalence' data-id=proposal.id) Review evidence ↗
+        else
+          - const review = d.reviews.find(r => r.target_type === 'equivalence' && r.target_id === proposal.id)
+          if review
+            small= review.reviewer + ' — ' + review.notes
+    if !d.proposals.length
+      p.muted No equivalence proposals yet.
+section.relationship-ledger
+  p.eyebrow THE OBSERVED CONTACTS
+  each link in d.links
+    article(data-key=link.id)
+      strong= name(link.upper_id)
+      span.overlies overlies ↓
+      strong= name(link.lower_id)
+      p= link.notes

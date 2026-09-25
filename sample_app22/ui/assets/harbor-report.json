@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a099a7-addd-7631-9bbe-38fa4d8823ca",
+  "input": {
+    "prompt": "Editorial documentary photograph for a fictional independent magazine feature about the working waterfront. Quiet European river harbor at dawn, old brick industrial warehouses, a modest red tugboat, greenish water, warm pale sunlight, small distant dockworkers. Refined analog medium format photography, natural restrained color, gently visible grain. Strong horizontal composition with warehouse facade and reflections, rich detail. No typography, no logos, no watermarks. This is the lead reporting photograph in an ivory and oxblood newsroom workspace.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-13T07:24:58Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 352084,
+  "completedAt": "2026-09-13T07:25:47Z"
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Write the opening, before the inbox",
+    "description": "A quiet first draft. Leave the polishing for later.",
+    "day_offset": 0,
+    "daypart": "Morning",
+    "minutes": 45,
+    "completed": false
+  },
+  {
+    "title": "Walk the long way home",
+    "description": "No headphones. Notice one thing you have not seen before.",
+    "day_offset": 0,
+    "daypart": "Afternoon",
+    "minutes": 30,
+    "completed": false
+  },
+  {
+    "title": "Read a chapter, close the day",
+    "description": "Leave the phone in the other room.",
+    "day_offset": 0,
+    "daypart": "Evening",
+    "minutes": 25,
+    "completed": false
+  },
+  {
+    "title": "A little admin, all in one place",
+    "description": "Receipts, replies and loose ends.",
+    "day_offset": 0,
+    "daypart": "Anytime",
+    "minutes": 20,
+    "completed": true
+  },
+  {
+    "title": "Make a weekend plan",
+    "description": "An exhibition, a train ride, something new.",
+    "scheduled_on": "",
+    "daypart": "Anytime",
+    "minutes": 15,
+    "completed": false
+  }
+]

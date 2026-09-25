@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f01-4f4e-7472-bf90-7c0bfbdb2715",
+  "input": {
+    "prompt": "Premium editorial website hero photograph: terracotta clay planters with tiny botanical shoots, blank cream planning cards, peach paper, warm shadows. Rich tactile material detail, exceptionally art-directed studio photography, natural light, sophisticated magazine composition, generous breathing room, beautiful realistic textures. Horizontal frame suitable for a landscape image panel. No text, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:47:02Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 277128,
+  "completedAt": "2026-09-11T05:47:51Z"
+}

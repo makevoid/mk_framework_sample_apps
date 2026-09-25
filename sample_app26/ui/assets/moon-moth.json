@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b739-384f-75f1-b0db-4e112362c5ff",
+  "input": {
+    "prompt": "Use case: stylized-concept. Original premium collectible board game illustration for a fictional game called Afterglow, used in the Playtest design studio. No text, letters, typography, borders, symbols, logos or watermarks. Exquisite painterly 3D miniature fantasy with tactile gouache surfaces, sophisticated art direction, dusk plum and lavender shadows, soft honey bioluminescent light, rich botanical detail, atmospheric depth. Full-bleed vertical character art, one central silhouette clearly readable in a playing card crop. An elegant giant pale lilac moon moth resting on an orchid branch above a pool of warm light, intricate soft wing patterns and translucent botanical forms, serene dusk atmosphere.",
+    "image_size": {
+      "width": 1024,
+      "height": 1536
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T01:12:55Z",
+  "width": 1024,
+  "height": 1536,
+  "bytes": 283026,
+  "completedAt": "2026-09-19T01:13:47Z"
+}

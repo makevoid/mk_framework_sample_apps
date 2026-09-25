@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b738-5dc2-7472-83b3-8a40da75c211",
+  "input": {
+    "prompt": "Use case: stylized-concept. Original premium collectible board game illustration for a fictional game called Afterglow, used in the Playtest design studio. No text, letters, typography, borders, symbols, logos or watermarks. Exquisite painterly 3D miniature fantasy with tactile gouache surfaces, sophisticated art direction, dusk plum and lavender shadows, soft honey bioluminescent light, rich botanical detail, atmospheric depth. Full-bleed vertical character art, one central silhouette clearly readable in a playing card crop. A beautiful small russet fox with a sweeping tail curled around a warm glowing lantern, standing on a violet forest path under arching ferns, curious luminous eyes, delicate golden fireflies.",
+    "image_size": {
+      "width": 1024,
+      "height": 1536
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T01:11:59Z",
+  "width": 1024,
+  "height": 1536,
+  "bytes": 327270,
+  "completedAt": "2026-09-19T01:12:55Z"
+}

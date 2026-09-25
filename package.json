@@ -1,0 +1,25 @@
+{
+  "name": "mk-framework-sample-apps",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "dompurify": "^3.4.15",
+    "highlight.js": "^11.12.0",
+    "leaflet": "^1.9.4",
+    "marked": "^18.0.12",
+    "morphdom": "^2.7.7",
+    "tailwind-merge": "^3.3.1",
+    "mkframe": "^0.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.13",
+    "pug": "^3.0.3",
+    "tailwindcss": "^4.1.13",
+    "vite": "^7.1.5"
+  }
+}

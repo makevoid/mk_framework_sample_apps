@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0976e-40b8-76a2-9aeb-8e27dfbb3f4b",
+  "input": {
+    "prompt": "Editorial analog daily planner, warm apricot sunlight, midnight ink blue accents, ivory paper, a curved brushed steel desk lamp, orange translucent glass hourglass, a closed navy linen notebook and single apricot on a sculptural pale peach desk. Sophisticated Kinfolk magazine still life, tactile photoreal materials, directional morning shadows. Asymmetric composition with objects on the right, generous quiet space. No text, no letters, no UI, no logos.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T21:03:00Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 163014,
+  "completedAt": "2026-09-12T21:03:46Z"
+}

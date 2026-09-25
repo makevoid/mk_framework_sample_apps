@@ -1,0 +1,74 @@
+a.skip(href='#main' data-click='skip') Skip to field atlas
+header.topbar
+  a.brand(href='#/' aria-label='Nightjar home')
+    span.brand-symbol(aria-hidden='true') ≋
+    span nightjar
+    span.brand-dot(aria-hidden='true') ●
+  span.brand-note THE LIVING FIELD<br>OBSERVATION ATLAS / 032
+  .project-control
+    label.sr-only(for='project-select') Field group
+    select#project-select(data-controlled value=d.project ? d.project.id : '' data-change='project')
+      each p in d.projects
+        option(value=p.id selected=p.id === (d.project && d.project.id))= p.name
+  button.text-button(type='button' data-click='edit' data-kind='project') + New group
+  a.collection-link(href='/') All samples ↗
+nav.tabs(aria-label='Main navigation')
+  each item, i in [{view:'atlas',label:'Field atlas',href:'#/'},{view:'encounter',label:'Encounter folio',href:'#/encounter'},{view:'visits',label:'Visits & effort',href:'#/visits'},{view:'places',label:'Reference shelf',href:'#/places'},{view:'summaries',label:'Season records',href:'#/summaries'}]
+    a(data-key=item.view href=item.href class=view === item.view ? 'active' : '' aria-current=view === item.view ? 'page' : null)
+      span.tab-number= '0' + (i + 1)
+      span= item.label
+  span.tabs-note LOCAL NOTES. OPEN QUESTIONS.
+main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
+  if error && !editor
+    .error-box(role='alert')
+      p= error
+      button(type='button' data-click='retry') Try again
+      button.secondary(type='button' data-click='reset') Open first field group
+  if notice && !editor
+    p.notice(role='status')= notice
+  if loading && !d.project
+    .empty-state
+      span.eyebrow OPENING THE FIELD NOTES
+      h1 A moment<br>of attention.
+  else if view === 'missing'
+    .empty-state
+      h1 This page is<br>off the path.
+      a.button(href='#/') Return to the atlas ↗
+  else if !d.project
+    .empty-state
+      img(src=art.dawn alt='' width='1536' height='1024')
+      .empty-copy
+        span.eyebrow A NEW FIELD RECORD
+        h1 Every atlas<br>begins outside.
+        p Name a field group. Add the places you return to, then record what you notice.
+        button(type='button' data-click='edit' data-kind='project') Start a field group ↗
+  else
+    if view !== 'summaries' && view !== 'places'
+      .context-bar
+        .context-control
+          label(for='visit-select') CURRENT VISIT
+          select#visit-select(data-controlled value=d.visit ? d.visit.id : '' data-change='visit')
+            if !d.visits.length
+              option No visits recorded
+            each v in d.visits
+              option(value=v.id selected=v.id === (d.visit && d.visit.id))= v.title
+        if d.visit
+          span.context-date= d.visit.date + ' / ' + d.visit.season
+          span.pill(class=d.visit.kind === 'survey' ? 'survey' : '')= d.visit.kind === 'survey' ? 'Repeat survey' : 'Casual sighting'
+        button.text-button(type='button' data-click='edit' data-kind='visit') + Record a visit
+    if view === 'atlas'
+      include atlas.pug
+    else if view === 'encounter'
+      include encounter.pug
+    else if view === 'visits'
+      include visits.pug
+    else if view === 'places'
+      include places.pug
+    else if view === 'summaries'
+      include summaries.pug
+  if editor
+    include editor.pug
+footer
+  a.footer-brand(href='#/') nightjar.
+  p The same place. Another day.
+  span Fictional demo locations · Generated illustrations are labeled.<br>Observations stay local. Identifications are reviewed by people.

@@ -1,0 +1,49 @@
+.page-heading
+  div
+    p.eyebrow A RECORD WE CAN RETURN TO
+    h1 Shared decisions.<br>Visible history.
+    p Published results preserve their rules, count and explanation. A correction supersedes an earlier result without erasing it.
+  a.button.secondary(href='#/allocation') Follow the count ↗
+if !result
+  .empty
+    h2 No result has been published yet.
+    p The voting round and its allocation review are still in progress.
+else
+  .result-tabs
+    each saved in d.results
+      button(type='button' data-click='selectResult' data-id=saved.id data-key=saved.id class=result.id === saved.id ? 'selected' : '' aria-pressed=result.id === saved.id ? 'true' : 'false')
+        span= 'RESULT ' + number(saved.id)
+        strong= saved.title
+        small= saved.id === d.results.at(-1).id ? 'Current' : 'Superseded'
+  .result-record
+    .result-heading
+      div
+        p.eyebrow= 'PRESERVED / ' + date(result.created_at)
+        h2= result.title
+      span.status-pill= result.id === d.results.at(-1).id ? 'Current published result' : 'Earlier result / preserved'
+    p.result-reason= result.reason
+    if result.supersedes_id
+      .supersedes= 'This result supersedes result ' + number(result.supersedes_id) + '. The earlier record remains available above.'
+    .result-facts
+      div
+        span Budget
+        strong= money(JSON.parse(result.manifest).rules.budget_cents)
+      div
+        span Ballots counted
+        strong= JSON.parse(result.manifest).included_count + ' / ' + JSON.parse(result.manifest).ballot_count
+      div
+        span Remaining
+        strong= money(JSON.parse(result.manifest).remaining_cents)
+    .result-projects
+      each entry in JSON.parse(result.manifest).allocations
+        .result-project(data-key=entry.id)
+          span= number(entry.rank)
+          h3= projectName(entry.project_id)
+          b= entry.approvals + ' approvals'
+          strong= entry.funded ? money(entry.cost_cents) + ' funded' : 'Skipped'
+    details.frozen-rules
+      summary The frozen rules and tie order
+      p Budget and project estimates froze when voting opened. Rank approval totals descending; use the priority below for ties; fund each project only if it fits the remaining budget.
+      each id, index in JSON.parse(result.manifest).rules.tie_order
+        p(data-key=id)= (index + 1) + '. ' + projectName(id)
+      small= 'Input fingerprint / ' + JSON.parse(result.manifest).fingerprint

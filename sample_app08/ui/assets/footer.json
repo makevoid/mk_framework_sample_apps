@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f0b-4114-7ec2-bb02-a6031efe4504",
+  "input": {
+    "prompt": "An intimate atmospheric close-up editorial photograph, a different angle of premium lifestyle still life of handmade ivory ceramic cup, linen throw, sculptural amber glass vase and oak tray on warm limestone plinths, morning sun. Beautiful tactile materials, soft long shadows, poetic serene framing, premium design magazine photography, palette #655c3c and #f8f5ed. Wide composition for a website footer feature, no words, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:57:54Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 197964,
+  "completedAt": "2026-09-11T05:58:25Z"
+}

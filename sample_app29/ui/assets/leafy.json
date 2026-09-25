@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b790-78e6-7a32-b453-8db841cab51b",
+  "input": {
+    "prompt": "Original high-end editorial photography for a modern community allotment planning app. Beautiful natural materials, tactile imperfect produce, restrained warm butter-cream and olive palette with vermilion accents, clean directional morning sunlight and soft realistic shadows, contemporary independent garden magazine styling, artful composition, no text, labels, writing, letters, logos, watermark or screens. A sculptural still life of freshly harvested green kale, delicate lettuce heads and rainbow chard arranged on a pale warm sage background. Tiny soil flecks and natural dew, overhead three-quarter crop portrait, one simple linen corner, generous room around the produce.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:48:13Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 316420,
+  "completedAt": "2026-09-19T02:49:26Z"
+}

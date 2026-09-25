@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09159-fb8c-7733-bb13-662ad8b5d9f1",
+  "input": {
+    "prompt": "Exactly four miniature 3D icons in a 2 by 2 grid on solid ivory background, top left a briefcase, top right a location pin, bottom left a bookmark, bottom right a shield check. Lilac enamel and polished aluminium, equal centered scale, generous margins, simple identifiable shapes, no text no letters no watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T16:43:08Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 60420,
+  "completedAt": "2026-09-11T16:43:42Z"
+}

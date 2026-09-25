@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09209-77c3-7390-b856-681e79a951f4",
+  "input": {
+    "prompt": "Experimental cultural event poster artwork of a tabletop board-game evening, sculptural chess pieces and dice seen close up, flash photography in monochrome with salmon pink and black duotone treatment, tactile halftone grain, independent magazine aesthetic. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T19:54:49Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 483198,
+  "completedAt": "2026-09-11T19:55:27Z"
+}

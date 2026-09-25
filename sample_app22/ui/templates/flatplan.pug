@@ -1,0 +1,69 @@
+section.page-title
+  div
+    p.kicker= 'ISSUE ' + stamp(issue.issue_number) + ' / ' + issue.status
+    h1 The shape of an issue.
+    p= issue.name + ' — ' + issue.theme
+  a.text-link(href='#/issue/new') + Start another issue
+.flatplan-tools
+  p
+    strong= filledCount + ' of ' + issue.page_count + ' pages placed'
+    |  · Each page holds one approved story.
+  if issue.status === 'planning'
+    form(data-submit='operation' data-operation='publish' data-form='publish')
+      input(type='hidden' name='id' value=issue.id)
+      input(type='hidden' name='version' value=issue.version)
+      button.button(type='submit' disabled=busy) Seal this issue ↗
+  else if snapshots.length
+    a.button(href='#/publication/' + snapshots[0].id) Read the published issue ↗
+.flatplan-grid
+  each slot in slots
+    article.print-page(data-key=slot.id class=slot.content ? '' : 'unplaced')
+      .page-folio
+        span= slot.page_number === 1 ? 'OPENING STORY' : 'EDITION / ' + stamp(issue.issue_number)
+        b= stamp(slot.page_number)
+      if slot.content
+        - const item = slot.content
+        if item.media.length
+          img(src=image(item.media[0].asset_key) alt=item.media[0].name width='1536' height='1024' loading='lazy')
+        p.kicker= item.section.name
+        h2
+          a(href='#/story/' + item.story.id)= item.revision.title
+        p.page-deck= item.revision.standfirst
+        .print-columns= item.revision.body.slice(0, 340)
+        .page-signoff= item.story.reporter + ' / REVISION ' + item.revision.number
+        if issue.status === 'planning'
+          form.page-remove(data-submit='operation' data-operation='clear_page' data-form='clear-' + slot.id)
+            input(type='hidden' name='id' value=slot.id)
+            input(type='hidden' name='version' value=issue.version)
+            button.quiet(type='submit' disabled=busy aria-label='Clear page ' + slot.page_number) Remove from page
+      else
+        .empty-page
+          span.crosshair(aria-hidden='true') +
+          h2 A story goes here.
+          p Choose from the approved manuscripts on this issue’s desk.
+          if issue.status === 'planning'
+            form.placement-form(data-submit='operation' data-operation='assign_page' data-form='place-' + slot.id data-input='remember' data-change='remember')
+              input(type='hidden' name='edition_id' value=issue.id)
+              input(type='hidden' name='version' value=issue.version)
+              input(type='hidden' name='page_number' value=slot.page_number)
+              label
+                span.sr-only= 'Story for page ' + slot.page_number
+                select(name='revision_id' required)
+                  option(value='') Select an approved story
+                  each story in readyStories.filter(s => !slots.some(p => p.revision_id === s.revision.id))
+                    option(value=story.revision.id)= story.revision.title
+              button(type='submit' disabled=busy || !readyStories.length)= 'Place on page ' + slot.page_number
+section.placement-ledger
+  .rule-heading
+    h2 Before we go to press
+    span.kicker MANUSCRIPT READINESS
+  each story in stories
+    .readiness-line(data-key=story.id)
+      a(href='#/story/' + story.id)= story.revision.title
+      span= story.blockers.length ? story.blockers.length + ' open checks' : story.revision.status
+      a.text-link(href='#/story/' + story.id + '/review') Review →
+  if snapshots.length
+    .rule-heading
+      h2 Publication history
+    each snap in snapshots
+      a.snapshot-link(href='#/publication/' + snap.id data-key=snap.id)= 'Publication ' + stamp(snap.number) + ' / ' + date(snap.created_at) + ' ↗'

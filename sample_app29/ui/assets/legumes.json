@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b792-a697-7f80-bef1-bd9ca06de5e7",
+  "input": {
+    "prompt": "Original high-end editorial photography for a modern community allotment planning app. Beautiful natural materials, tactile imperfect produce, restrained warm butter-cream and olive palette with vermilion accents, clean directional morning sunlight and soft realistic shadows, contemporary independent garden magazine styling, artful composition, no text, labels, writing, letters, logos, watermark or screens. A sculptural still life of fresh pea pods, open pods showing bright green peas, tender broad beans and climbing bean tendrils on a pale pistachio background. One small shallow cream ceramic dish, tactile shapes, overhead three-quarter crop portrait.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:50:36Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 180948,
+  "completedAt": "2026-09-19T02:51:45Z"
+}

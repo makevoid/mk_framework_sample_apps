@@ -1,0 +1,43 @@
+.page-heading
+  div
+    p.eyebrow 04 / MAKE ROOM FOR TOMORROW
+    h1 One neighborhood.<br>Many <em>possibilities.</em>
+    p Saved runs keep their original inputs. Branch a day, change a detail and follow the difference.
+  if editable
+    button(type='button' data-click='edit' data-kind='start' disabled=d.errors.length > 0) Start this scenario ↗
+.possibility-art
+  img(src=art.evening alt='The miniature neighborhood in violet evening light' width='1536' height='1024')
+  div
+    p.eyebrow THE EVENING SQUEEZE
+    h2 What if we moved<br>a little earlier?
+    p The seeded studio waits until 19:00. Branch the baseline, move its start to 11:00, resolve the same 24 hours, and compare.
+  img(src=art.noon alt='The same imagined neighborhood in bright midday light' width='1536' height='1024')
+.section-heading
+  h2 Days worth keeping.
+  span.eyebrow= d.runs.length + ' SAVED RUNS'
+.run-list
+  each run in d.runs
+    article.run-row
+      span.run-icon ✳
+      div
+        p.eyebrow= run.status + ' / ' + run.interval + ' OF 24 HOURS'
+        h3= run.title
+        details
+          summary Frozen input fingerprint
+          code= run.fingerprint
+      .actions
+        a.button.secondary(href='#/run/' + run.id) Open day →
+        button(type='button' data-click='edit' data-kind='branch' data-id=run.id) Branch inputs ↗
+  if !d.runs.length
+    .empty
+      h2 The first day is still ahead.
+      p Complete this scenario’s supply, loads, battery and policy, then start a day.
+.scenario-tools
+  div
+    p.eyebrow WORKING SCENARIO
+    h3= d.revision.title
+    p= d.revision.description
+  .actions
+    button.quiet(type='button' data-click='edit' data-kind='revision' data-id=d.revision.id) Edit scenario name
+    button.quiet(type='button' data-click='remove' data-resource='scenario_revisions' data-id=d.revision.id data-version=d.revision.version) Remove unused scenario
+    button.quiet(type='button' data-click='edit' data-kind='neighborhood' data-id=d.neighborhood.id) Edit neighborhood

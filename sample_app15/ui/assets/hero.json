@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a091c8-1681-7471-b5f9-6a16136a8a00",
+  "input": {
+    "prompt": "Editorial food photograph of a warm generous home kitchen table, rustic ceramic bowl of lemon chickpea orzo with spinach, plate of roasted tomatoes, fresh herbs, olive oil in clear glass, crumpled natural linen napkin, wooden spoons, warm ivory and forest green palette, sunshine from left, delicious and realistic, elevated magazine photography, overhead three quarter composition. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T18:43:24Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 472736,
+  "completedAt": "2026-09-11T18:44:19Z"
+}

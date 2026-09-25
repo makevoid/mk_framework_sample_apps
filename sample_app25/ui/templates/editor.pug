@@ -1,0 +1,31 @@
+.modal
+  section.editor(role='dialog' aria-modal='true' aria-label=editor.title)
+    .editor-top
+      span.eyebrow KINSHIP / A NEW PIECE OF THE RECORD
+      button.link-button(type='button' data-click='close' disabled=busy aria-label='Close research form') Close ×
+    h2= editor.title
+    if editor.kind === 'person' || editor.kind === 'event'
+      p.editor-help Use earliest and latest possible years. Leave an unknown bound blank. Equal bounds record a single year; no exact day is invented.
+    if editor.kind === 'merge'
+      p.editor-help Original person IDs, names and source links remain intact. New research on the joined identity can make undo unsafe.
+    if editor.kind === 'undo'
+      p.editor-help Undo checks both original records and later dependent research. An unsafe reversal leaves the current identity intact.
+    if editor.kind === 'review'
+      p.editor-help Your decision preserves the exact evidence currently displayed, including contradictions. Later source changes are marked for reconsideration.
+    if error
+      .editor-error(role='status')= error
+    form.research-form(data-submit='save' data-input='remember' data-change='remember' data-key=editor.kind + '-' + epoch)
+      each field in editor.fields
+        label(data-key=field.name class=field.type === 'textarea' ? 'wide' : '')
+          span= field.label
+          if field.type === 'textarea'
+            textarea(name=field.name rows='4' required=!field.optional maxlength='12000')= form[field.name] || ''
+          else if field.type === 'select'
+            select(name=field.name required=!field.optional)
+              each option in field.options
+                option(data-key=option.id value=option.id selected=String(form[field.name]) === String(option.id))= option.name
+          else
+            input(name=field.name type=field.type value=form[field.name] === undefined || form[field.name] === null ? '' : form[field.name] required=!field.optional min=field.type === 'number' ? '1000' : null max=field.type === 'number' ? '2100' : null maxlength='500')
+      .form-footer
+        span Keep the uncertainty on record.
+        button(type='submit' disabled=busy)= busy ? 'Preserving…' : 'Save to the archive ↗'

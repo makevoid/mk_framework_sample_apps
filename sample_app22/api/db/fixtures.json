@@ -1,0 +1,157 @@
+{
+  "edition": {
+    "name": "The things we keep",
+    "theme": "On work, belonging, and the places that hold us.",
+    "issue_number": 8,
+    "page_count": 6
+  },
+  "sections": [
+    {
+      "name": "City & place",
+      "description": "The changing shape of the places we call home."
+    },
+    {
+      "name": "Work & craft",
+      "description": "People making things that matter."
+    },
+    {
+      "name": "Culture",
+      "description": "Small observations. A wider view."
+    }
+  ],
+  "stories": [
+    {
+      "title": "The waterfront belongs to everyone",
+      "standfirst": "Beyond the warehouses, a working harbor is quietly becoming a place to gather. We went down to the water to ask what should stay.",
+      "body": "At six in the morning, the waterfront still belongs to the people who work there. A tugboat noses past the old grain store. Someone rolls open a loading-bay door. The first coffee is poured into an enamel cup.\n\nFor generations, this edge of the city has been a place of arrivals and departures. Now a different kind of arrival is taking shape: neighbors, walking groups, and the small businesses asking for a place at the table.\n\nThe proposal would open a continuous path along the river. But the people we spoke with are interested in more than access. They want the repair workshops to remain, the working piers to keep their purpose, and the public spaces to feel like they belong to everyone.\n\nA harbor is a practical place. Its future, the dockworkers told us, should be practical too.",
+      "reporter": "Mara Ellis",
+      "section": 1,
+      "claims": [
+        {
+          "text": "The proposal includes a continuous public path along the waterfront.",
+          "sources": [
+            {
+              "name": "Harbor access proposal · draft 03",
+              "kind": "document",
+              "reference": "Fictional planning archive / HBR–003",
+              "excerpt": "The illustrative proposal describes a continuous public walking route along the working waterfront. Workshop leases are retained in the draft plan."
+            }
+          ]
+        },
+        {
+          "text": "The draft plan retains the existing repair workshops.",
+          "sources": []
+        }
+      ],
+      "ready": false,
+      "page": null,
+      "image": "harbor-report"
+    },
+    {
+      "title": "A small press, a lasting impression",
+      "standfirst": "Inside a print room where every letter still has weight.",
+      "body": "In the back of a narrow workshop, a drawer slides open to reveal a landscape of metal type. The letters are arranged by hand, one measured line at a time.\n\nThe print room has become a meeting place for people who want to understand how a page is made. Its open sessions begin with paper, pressure and patience.\n\nThe work is slow enough to leave room for conversation. That, the printer says, is part of the point.",
+      "reporter": "Jonas Reed",
+      "section": 2,
+      "claims": [
+        {
+          "text": "The reporting describes a fictional local work & craft project.",
+          "sources": [
+            {
+              "name": "Reporting notebook · Jonas Reed",
+              "kind": "interview",
+              "reference": "Fictional reporting fixture",
+              "excerpt": "Illustrative interview notes supporting this fictional story. Names, places and events are invented for the local demonstration."
+            }
+          ]
+        }
+      ],
+      "ready": true,
+      "page": 2,
+      "image": "printing-room"
+    },
+    {
+      "title": "After dark, the garden wakes",
+      "standfirst": "An evening among the growers keeping a small patch of the city green.",
+      "body": "By the time the lamps come on in the greenhouse, the gardeners are finishing their last row. Someone has brought a pot of tea. Someone else is still looking for a missing trowel.\n\nThe growing beds are shared by neighbors with different routines. Evening access gives them a quiet hour together after work.\n\nWhat grows here is counted in more than harvests.",
+      "reporter": "Leah Park",
+      "section": 1,
+      "claims": [
+        {
+          "text": "The reporting describes a fictional local city & place project.",
+          "sources": [
+            {
+              "name": "Reporting notebook · Leah Park",
+              "kind": "interview",
+              "reference": "Fictional reporting fixture",
+              "excerpt": "Illustrative interview notes supporting this fictional story. Names, places and events are invented for the local demonstration."
+            }
+          ]
+        }
+      ],
+      "ready": true,
+      "page": 3,
+      "image": "night-garden"
+    },
+    {
+      "title": "The objects on our desks",
+      "standfirst": "Five ordinary things. Five unexpectedly personal histories.",
+      "body": "A pencil worn almost to the ferrule. A borrowed book that found a permanent home. A stone picked up on the walk to work.\n\nWe asked five local makers to choose an object they keep close. Their answers became a small inventory of memory, habit, and affection.",
+      "reporter": "Theo Bell",
+      "section": 3,
+      "claims": [
+        {
+          "text": "The reporting describes a fictional local culture project.",
+          "sources": [
+            {
+              "name": "Reporting notebook · Theo Bell",
+              "kind": "interview",
+              "reference": "Fictional reporting fixture",
+              "excerpt": "Illustrative interview notes supporting this fictional story. Names, places and events are invented for the local demonstration."
+            }
+          ]
+        }
+      ],
+      "ready": true,
+      "page": 4,
+      "image": null
+    },
+    {
+      "title": "Notes from the repair bench",
+      "standfirst": "Why the most useful tool in the room might be a good question.",
+      "body": "The first step at the repair bench is to listen. Before the screwdriver comes out, visitors describe when the sound began, how the switch used to feel, and why the object matters.\n\nEvery Saturday, the fictional neighborhood workshop opens its doors to small repairs. Some objects leave working again. Every visitor leaves knowing a little more.",
+      "reporter": "Ada Moss",
+      "section": 2,
+      "claims": [
+        {
+          "text": "The reporting describes a fictional local work & craft project.",
+          "sources": [
+            {
+              "name": "Reporting notebook · Ada Moss",
+              "kind": "interview",
+              "reference": "Fictional reporting fixture",
+              "excerpt": "Illustrative interview notes supporting this fictional story. Names, places and events are invented for the local demonstration."
+            }
+          ]
+        }
+      ],
+      "ready": true,
+      "page": 5,
+      "image": null
+    }
+  ],
+  "pitches": [
+    {
+      "title": "A seat at the long table",
+      "angle": "A reported conversation about the shared meals bringing a neighborhood together.",
+      "reporter": "Nina Cole",
+      "section": 3
+    },
+    {
+      "title": "The last light in the station",
+      "angle": "An evening portrait of the people who keep a small station open.",
+      "reporter": "Sam Vale",
+      "section": 1
+    }
+  ]
+}

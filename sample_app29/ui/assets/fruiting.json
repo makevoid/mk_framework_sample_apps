@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b793-b692-7593-b7a1-a61abf03e376",
+  "input": {
+    "prompt": "Original high-end editorial photography for a modern community allotment planning app. Beautiful natural materials, tactile imperfect produce, restrained warm butter-cream and olive palette with vermilion accents, clean directional morning sunlight and soft realistic shadows, contemporary independent garden magazine styling, artful composition, no text, labels, writing, letters, logos, watermark or screens. A sculptural still life of irregular red and golden tomatoes, a slender aubergine, a small courgette and sweet peppers arranged on a pale butter-yellow background. Rich warm tones, a tiny leaf and a cream linen corner, overhead three-quarter crop portrait.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:51:46Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 222978,
+  "completedAt": "2026-09-19T02:52:44Z"
+}

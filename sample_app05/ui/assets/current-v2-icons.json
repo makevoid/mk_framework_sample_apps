@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0976f-c156-7c41-a82e-8ab952adb79c",
+  "input": {
+    "prompt": "Four physical print studio tool icons: metal binder clip, blue ink roller, vermilion rubber stamp, folded proof sheet. Exactly four separate objects in one horizontal row centered in four equal square cells on warm off-white, sharp editorial product photography, no letters or words, shadows contained within each cell.",
+    "image_size": {
+      "width": 2048,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T21:04:38Z",
+  "width": 2048,
+  "height": 1024,
+  "bytes": 135898,
+  "completedAt": "2026-09-12T21:05:05Z"
+}

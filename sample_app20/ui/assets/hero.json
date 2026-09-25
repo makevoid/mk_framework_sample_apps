@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0934b-5a5d-7f12-9f66-c87c300c1b0f",
+  "input": {
+    "prompt": "Editorial sunlit indoor botanical studio, sculptural monstera leaves in terracotta pot, olive canvas apron, antique blank specimen notebook, cream plaster wall, warm long afternoon shadows, sophisticated natural magazine photography. Botanical specimen notebook, parchment and moss green, terracotta, olive canvas, natural sunlight. No text, letters, words, logos, UI, or watermark. Intended as custom website background artwork.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:46:24Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 334984,
+  "completedAt": "2026-09-12T01:47:12Z"
+}

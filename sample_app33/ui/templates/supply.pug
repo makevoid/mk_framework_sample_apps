@@ -1,0 +1,47 @@
+.page-heading
+  div
+    p.eyebrow 01 / WHERE ENERGY BEGINS
+    h1 A little sun.<br>A little <em>breeze.</em>
+    p Every source has 24 authored hourly amounts. A saved day keeps its own exact copy.
+  if editable
+    button(type='button' data-click='edit' data-kind='generator') Add a source +
+.source-grid
+  each g in generators
+    article.source-card
+      .card-art
+        img(src=g.image alt='' width='1024' height='1024')
+        span.eyebrow= g.kind + ' / ' + g.key
+      .card-copy
+        h2= g.name
+        if g.profile
+          .mini-profile(aria-label='24 hourly supply amounts')
+            each h in hours
+              span(data-key=h.id title=h.label + ': ' + parse(g.profile.units)[h.number] style=profileHeight(g.profile.units, h.number))
+          p= fmt(parse(g.profile.units).reduce((a,b) => a + b,0)) + ' units across the day'
+          details
+            summary View hourly amounts
+            .amount-grid
+              each h in hours
+                div(data-key=h.id)
+                  span= h.label
+                  strong= fmt(parse(g.profile.units)[h.number])
+        else
+          p A supply profile is still needed before starting a day.
+        if editable
+          .actions
+            button(type='button' data-click='edit' data-kind='profile' data-id=g.profile ? g.profile.id : null data-generator=g.id)= g.profile ? 'Edit hourly supply ↗' : 'Add supply profile +'
+            button.quiet(type='button' data-click='edit' data-kind='generator' data-id=g.id) Edit source
+          .actions.subtle
+            if g.profile
+              button.quiet(type='button' data-click='remove' data-resource='supply_profiles' data-id=g.profile.id data-version=g.profile.version) Remove profile
+            button.quiet(type='button' data-click='remove' data-resource='generators' data-id=g.id data-version=g.version disabled=!!g.profile) Remove source
+  if !generators.length
+    .empty
+      img(src=art.solar alt='' width='1024' height='1024')
+      h2 Bring a little light.
+      p Add a solar or wind source, then give it a 24-hour profile.
+.policy-note
+  img(src=art.wind alt='' width='1024' height='1024' loading='lazy')
+  div
+    h2 A model you can see through.
+    p Supply is manually authored, never a forecast. These abstract whole units model one aggregate neighborhood. There are no network flows, tariffs or equipment controls.

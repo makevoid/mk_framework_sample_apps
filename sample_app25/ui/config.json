@@ -1,0 +1,43 @@
+{
+  "number": 25,
+  "name": "Kinship",
+  "mode": "crud",
+  "resource": "people",
+  "singular": "record",
+  "fields": [
+    {
+      "name": "display_name",
+      "label": "Recorded name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "biography",
+      "label": "Research notes",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "paper": "#f4f6fa",
+  "ink": "#233a59",
+  "accent": "#315efb",
+  "headline": "People, and the evidence between them.",
+  "intro": "A family history atlas for uncertain dates and evidence-backed relationships.",
+  "nav": "Family atlas",
+  "eyebrow": "THE FAMILY RECORD",
+  "cta": "Add a person",
+  "meta": "Fictional family research",
+  "imageLabel": "Kinship / Archive photography",
+  "heroAlt": "Fictional archival family portrait",
+  "sectionLabel": "THE PEOPLE IN THE RECORD",
+  "sectionTitle": "A relationship is a claim.",
+  "emptyTitle": "An unwritten family record.",
+  "emptyText": "Add a person and preserve what remains uncertain.",
+  "newTitle": "Who belongs in the story?",
+  "footerEyebrow": "PRESERVED RESEARCH",
+  "footerTitle": "Leave room for what you do not know.",
+  "footerText": "Local shared archive. Fictional people and sources.",
+  "footerNote": "Built with MK Framework and MkFrame.",
+  "direction": "Airy pale-blue atlas, ivory paper, cobalt connections, monochrome portraits",
+  "tagline": "People, and the evidence between them."
+}

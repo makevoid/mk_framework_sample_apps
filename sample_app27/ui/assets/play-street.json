@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b750-3962-7b23-9cc5-3a44056f38a9",
+  "input": {
+    "prompt": "Original premium isometric architectural miniature illustration for a fictional neighborhood participation website. A beautifully crafted physical scale model photographed from an elevated three-quarter angle, soft warm ivory seamless background, clear blue accents, fresh green planting, coral and butter-yellow details, realistic tactile paper and painted wood, warm diffuse daylight and precise soft shadows. Contemporary 2030 civic design magazine art direction, rich inviting detail and generous composition. No people, writing, letters, labels, logos, watermarks or UI elements. A fragment of a quiet neighborhood street redesigned for play, abstract coral and yellow circular ground markings without symbols, removable blue play blocks, a small curved wooden balance beam, leafy trees and generous shaded benches. No vehicles or people.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T01:38:03Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 372504,
+  "completedAt": "2026-09-19T01:38:51Z"
+}

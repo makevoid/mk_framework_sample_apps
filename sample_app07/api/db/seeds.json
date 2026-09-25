@@ -1,0 +1,56 @@
+[
+  {
+    "title": "Collect a little inspiration",
+    "description": "Give this idea a clear next step and keep the conversation going.",
+    "status": "Todo",
+    "position": 0,
+    "priority": "normal",
+    "assignee": "Alex",
+    "archived": false
+  },
+  {
+    "title": "Sketch the first direction",
+    "description": "Give this idea a clear next step and keep the conversation going.",
+    "status": "Todo",
+    "position": 1,
+    "priority": "high",
+    "assignee": "Morgan",
+    "archived": false
+  },
+  {
+    "title": "Build a working prototype",
+    "description": "Give this idea a clear next step and keep the conversation going.",
+    "status": "In Progress",
+    "position": 0,
+    "priority": "normal",
+    "assignee": "Alex",
+    "archived": false
+  },
+  {
+    "title": "Refine the small details",
+    "description": "Give this idea a clear next step and keep the conversation going.",
+    "status": "In Progress",
+    "position": 1,
+    "priority": "urgent",
+    "assignee": "Sam",
+    "archived": false
+  },
+  {
+    "title": "Share the story",
+    "description": "Give this idea a clear next step and keep the conversation going.",
+    "status": "Done",
+    "position": 0,
+    "priority": "low",
+    "assignee": "Morgan",
+    "archived": false
+  },
+  {
+    "title": "Make room for feedback",
+    "description": "Give this idea a clear next step and keep the conversation going.",
+    "status": "Todo",
+    "position": 2,
+    "priority": "normal",
+    "assignee": "Sam",
+    "archived": false
+  }
+]

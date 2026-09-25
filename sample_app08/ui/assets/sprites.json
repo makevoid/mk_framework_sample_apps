@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f0b-bb23-7851-b72e-ea0d974e3c44",
+  "input": {
+    "prompt": "A horizontal sprite sheet with exactly four beautifully rendered separate miniature 3D icons in one row: ceramic cup, vase, shopping bag, package. One icon centered in each equal-width quarter with identical scale and generous padding. Plain #f8f5ed background, colors #655c3c, tactile clay and paper, delicate realistic shadows. No words, letters or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:58:25Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 80310,
+  "completedAt": "2026-09-11T05:58:52Z"
+}

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b74e-0d6a-7422-8b36-9b76bfc041c4",
+  "input": {
+    "prompt": "Original premium isometric architectural miniature illustration for a fictional neighborhood participation website. A beautifully crafted physical scale model photographed from an elevated three-quarter angle, soft warm ivory seamless background, clear blue accents, fresh green planting, coral and butter-yellow details, realistic tactile paper and painted wood, warm diffuse daylight and precise soft shadows. Contemporary 2030 civic design magazine art direction, rich inviting detail and generous composition. No people, writing, letters, labels, logos, watermarks or UI elements. A small urban pocket garden on a square island of land, curved accessible ivory paths, raised lush planting beds, mature leafy trees, terracotta benches, a tiny shared picnic table and a low blue gate. Welcoming and green, surrounded by a short fragment of warm urban paving.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T01:35:40Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 408936,
+  "completedAt": "2026-09-19T01:36:29Z"
+}

@@ -1,0 +1,102 @@
+.atlas-heading
+  div
+    p.eyebrow CARTOGRAPHER’S DESK / #{map.world.width} × #{map.world.height} AXIAL HEXES
+    h1= map.world.name
+    p A place takes shape. A history follows.
+  .heading-actions
+    if editable
+      button.secondary(type='button' data-click='edit' data-kind='draft' data-id=d.draft.id) Edit manuscript
+      button(type='button' data-click='edit' data-kind='publish') Preserve this era ↗
+    else if frame.snapshotId
+      button(type='button' data-click='edit' data-kind='branch' data-id=frame.snapshotId) Branch this history ↗
+.atlas-layout
+  .map-sheet
+    .map-sheet-heading
+      .layer-switch(role='group' aria-label='Map layers')
+        each name in ['terrain','trade','political']
+          button(type='button' data-click='layer' data-layer=name data-key=name aria-pressed=layer === name ? 'true' : 'false' class=layer === name ? 'active' : '')= name === 'terrain' ? 'Terrain' : name === 'trade' ? 'Trade & rivers' : 'Political'
+      .compass N<br>✧
+    .map-title
+      span= map.world.name.toUpperCase()
+      small= 'SURVEY / YEAR ' + frame.year
+    - var canvas = drawing
+    - var prefix = 'atlas'
+    - var interactive = true
+    .map-tools
+      button.text-button(type='button' data-click='zoom' aria-pressed=zoom ? 'true' : 'false')= zoom ? 'Fit the whole atlas −' : 'Look closer + '
+      if zoom
+        span.small Scroll the map to explore.
+    .map-viewport(class=zoom ? 'enlarged' : '')
+      include map.pug
+    .cartographic-legend
+      if layer === 'political'
+        each faction in map.factions
+          span(data-key=faction.id)
+            i(style='background:' + colors[faction.color])
+            span= faction.name
+      else
+        span
+          i.legend-road
+          span Road
+        span
+          i.legend-river
+          span Directed river
+        span
+          i.legend-outlet ◎
+          span Water outlet
+      small SELECT A HEX TO READ THE LAND
+    .era-console
+      .era-number
+        span.eyebrow YEAR OF THE ATLAS
+        strong= frame.year
+      .era-timeline
+        label(for='era-slider')= frame.title
+        input#era-slider(type='range' min='0' max=frames.length - 1 value=frameIndex step='1' data-input='history' data-controlled disabled=frames.length < 2 aria-label='Explore this history’s recorded eras')
+        .era-labels
+          span= frames[0].year + ' / ORIGIN'
+          span= frames[frames.length - 1].year + ' / ' + (d.snapshot ? 'PRESERVED' : 'DRAFT')
+      span.history-tag= frameIndex < frames.length - 1 ? 'HISTORICAL VIEW' : d.snapshot ? 'PRESERVED ERA' : 'WORKING DRAFT'
+  aside.hex-inspector
+    .inspector-heading
+      p.eyebrow FIELD NOTE / #{coordinate(cell)}
+      span= cell.terrain.terrain
+    img.inspector-art(src=image(cell.settlement ? cell.settlement.kind : cell.terrain.terrain) alt=cell.settlement ? cell.settlement.name + ', an illustrated fictional settlement' : 'Illustrated ' + cell.terrain.terrain + ' terrain' width=cell.settlement ? '1536' : '1024' height='1024')
+    h2= cell.settlement ? cell.settlement.name : cell.terrain.terrain === 'water' ? 'Where the waters rest.' : 'A little uncharted possibility.'
+    p.inspector-copy= cell.settlement ? cell.settlement.description : 'Every hex is a piece of the world. Give it terrain, connect it to its neighbors, and let its story unfold.'
+    if cell.faction
+      .faction-seal
+        img(src=image(cell.faction.crest) alt='' width='1024' height='1024')
+        div
+          p.eyebrow WITHIN THE BORDERS OF
+          strong= cell.faction.name
+    else
+      p.unclaimed No faction claims this hex.
+    if cell.terrain.outlet
+      p.outlet-note ◎ Configured river outlet
+    if editable
+      .inspector-actions
+        button(type='button' data-click='edit' data-kind='paint') Paint this terrain ↗
+        button.secondary(type='button' data-click='edit' data-kind='settlement' data-id=cell.settlement ? cell.settlement.id : null)= cell.settlement ? 'Edit this place' : 'Found a settlement +'
+    each event in cellEvents
+      .cell-event(data-key=event.id)
+        span.eyebrow YEAR #{event.year}
+        h3= event.title
+        p= event.description
+if editable
+  .atlas-actions
+    button.text-button(type='button' data-click='edit' data-kind='road') Draw a road +
+    button.text-button(type='button' data-click='edit' data-kind='river') Trace a river +
+    button.text-button(type='button' data-click='edit' data-kind='territory' disabled=!d.factions.length) Shape a territory +
+    button.text-button(type='button' data-click='edit' data-kind='event') Record an event +
+.validation-strip
+  span.validation-mark= review.errors.length || review.pending ? '◇' : '✓'
+  div
+    h3= review.errors.length || review.pending ? 'A few lines need another look.' : 'The world holds together.'
+    if review.errors.length
+      each issue, index in review.errors
+        p(data-key=index)= issue
+    else
+      p Adjacent roads, connected territories and rivers that reach their outlets. The atlas is internally consistent.
+    if review.pending
+      p= review.pending + ' proposal(s) await a decision before publication.'
+  a.text-button(href='#/proposals') Read the proposals ↗

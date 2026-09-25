@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a091c8-1aa0-7c10-bc22-ac6014878933",
+  "input": {
+    "prompt": "Wide editorial architectural photograph of a sunlit creative studio in a converted industrial building, double height ceilings, enormous grid windows, honey oak communal meeting table, sculptural burnt orange chairs, cream walls, tall green plant, midday shafts of light, analog film, design magazine cover quality. Composition with gorgeous room details across frame, no people. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T18:43:25Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 351580,
+  "completedAt": "2026-09-11T18:44:17Z"
+}

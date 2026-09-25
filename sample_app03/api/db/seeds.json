@@ -1,0 +1,56 @@
+[
+  {
+    "title": "One field. A better first step.",
+    "description": "Try a simpler sign-up before rebuilding onboarding.",
+    "hypothesis": "Removing optional fields will increase completed sign-ups.",
+    "impact": 5,
+    "effort": 2,
+    "confidence": 80,
+    "completed": false
+  },
+  {
+    "title": "A preview worth clicking",
+    "description": "Prototype a live preview for the editor.",
+    "hypothesis": "Seeing the result immediately will reduce abandoned drafts.",
+    "impact": 4,
+    "effort": 4,
+    "confidence": 65,
+    "completed": false
+  },
+  {
+    "title": "The five-minute welcome",
+    "description": "Replace the long introduction with a small guided win.",
+    "hypothesis": "A short first task will get more people to their second visit.",
+    "impact": 4,
+    "effort": 2,
+    "confidence": 60,
+    "completed": false
+  },
+  {
+    "title": "Give empty states a next step",
+    "description": "Try a specific example in the empty workspace.",
+    "hypothesis": "An example will help first-time visitors create their first item.",
+    "impact": 3,
+    "effort": 1,
+    "confidence": 90,
+    "completed": false
+  },
+  {
+    "title": "Build the whole integration",
+    "description": "Validate the need before committing a full sprint.",
+    "hypothesis": "A manual export may satisfy the same need at lower cost.",
+    "impact": 2,
+    "effort": 5,
+    "confidence": 30,
+    "completed": false
+  },
+  {
+    "title": "Put the shortcut where it belongs",
+    "description": "A small usability experiment we have concluded.",
+    "hypothesis": "An inline keyboard hint will improve shortcut discovery.",
+    "impact": 3,
+    "effort": 1,
+    "confidence": 85,
+    "completed": true
+  }
+]

@@ -1,0 +1,60 @@
+a.skip(href='#main' data-click='skip') Skip to content
+.edition-app
+  header.masthead
+    a.brand(href='#/' aria-label='Edition newsroom') Edition
+      span.brand-period .
+    .masthead-note An independent point of view.
+      br
+      | A working newsroom.
+    .issue-switch
+      label(for='issue-choice') ON THE DESK
+      select#issue-choice(data-change='chooseIssue' aria-label='Current issue')
+        if !desk.editions.length
+          option No issues yet
+        each entry in desk.editions
+          option(value=entry.id selected=issue && issue.id === entry.id data-key=entry.id)= 'No. ' + stamp(entry.issue_number) + ' / ' + entry.name
+  nav.topnav(aria-label='Newsroom navigation')
+    .nav-links
+      a(href='#/' aria-current=view === 'desk' ? 'page' : null) The desk
+      a(href='#/flatplan' aria-current=view === 'flatplan' ? 'page' : null) Issue flatplan
+      a(href='#/pitches' aria-current=['pitches','pitch'].includes(view) ? 'page' : null) Pitch book
+      a(href='#/sources' aria-current=view.startsWith('source') ? 'page' : null) Source archive
+    a.collection-link(href='/samples.html') All samples ↗
+  main#main(tabindex='-1' aria-busy=String(loading || busy))
+    if error
+      .error-banner(role='alert')
+        div
+          strong This change needs attention.
+          p= error
+        button.quiet(type='button' data-click='retry' disabled=busy) Reload current record
+    if notice
+      .notice(role='status')= notice
+    if loading
+      .loading(role='status') Opening the newsroom record…
+    else if !issue && !['issue', 'sources', 'source-edit', 'source'].includes(view)
+      .empty-desk
+        p.kicker THE FIRST ISSUE
+        h1 Every edition starts with a point of view.
+        p Create an issue, choose its sections, and commission your first story.
+        a.button(href='#/issue/new') Open a new issue ↗
+    else if view === 'desk'
+      include desk.pug
+    else if view === 'flatplan'
+      include flatplan.pug
+    else if ['story', 'write', 'review'].includes(view) && d
+      include dossier.pug
+    else if ['pitches', 'pitch'].includes(view)
+      include pitches.pug
+    else if view.startsWith('source')
+      include sources.pug
+    else if view === 'issue'
+      include issue.pug
+    else if view === 'publication' && publication
+      include publication.pug
+    else
+      .empty-desk
+        h1 This page is not on the desk.
+        a.button(href='#/') Return to the newsroom
+  footer.colophon
+    span EDITION / INDEPENDENT STORIES, CONSIDERED CAREFULLY.
+    span Local shared newsroom · Fictional reporting · No outbound publishing

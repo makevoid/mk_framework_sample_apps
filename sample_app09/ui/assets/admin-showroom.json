@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09129-6201-7c72-9ca5-af5fb2baffcf",
+  "input": {
+    "prompt": "Photorealistic architectural editorial photograph for an electric luxury car reservation backoffice. A fictional sleek graphite electric sports coupe parked in a monumental dark charcoal concrete showroom, warm brushed copper vertical fins and a fine amber light strip, moody dusk light, beautifully detailed natural materials, restrained luxury, car in lower right half, generous dark negative space left and above for HTML copy. No people, no text, no letters, no logos, no watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T15:50:03Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 121094,
+  "completedAt": "2026-09-11T15:50:55Z"
+}

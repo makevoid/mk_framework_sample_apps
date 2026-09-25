@@ -1,0 +1,49 @@
+{
+  "number": 24,
+  "name": "Digsite",
+  "mode": "crud",
+  "resource": "contexts",
+  "singular": "record",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Context name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "description",
+      "label": "Field observation",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "name": "dating",
+      "label": "Dating and uncertainty",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "paper": "#202723",
+  "ink": "#eee9d9",
+  "accent": "#e8b76b",
+  "headline": "Read the ground.",
+  "intro": "A living field record of a fictional excavation.",
+  "nav": "Trench plan",
+  "eyebrow": "THE FIELD RECORD",
+  "cta": "Record a context",
+  "meta": "Fictional archaeology",
+  "imageLabel": "Digsite / Field photography",
+  "heroAlt": "Fictional archaeological excavation",
+  "sectionLabel": "THE OBSERVED GROUND",
+  "sectionTitle": "Every layer is an observation.",
+  "emptyTitle": "An unwritten field record.",
+  "emptyText": "Set out a trench and record a context.",
+  "newTitle": "What did you observe?",
+  "footerEyebrow": "THE FIELD ARCHIVE",
+  "footerTitle": "Kept for the next question.",
+  "footerText": "Local shared excavation notebook. Fictional evidence.",
+  "footerNote": "Built with MK Framework and MkFrame.",
+  "direction": "Dark survey grid, ochre field sheets, stratigraphic matrix and photographic specimen cabinet",
+  "tagline": "Read the ground."
+}

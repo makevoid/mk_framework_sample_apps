@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0920a-95be-7a23-98e4-31371766c111",
+  "input": {
+    "prompt": "Wide experimental analogue collage of raised hands at a community event, graphite black and pale mint duotone, high contrast xerox grain, cropped architectural hall shadows, a tiny vermilion geometric dot, contemporary cultural magazine artwork. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T19:56:02Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 461846,
+  "completedAt": "2026-09-11T19:56:40Z"
+}

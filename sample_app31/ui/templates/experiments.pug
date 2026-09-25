@@ -1,0 +1,47 @@
+.page-heading
+  div
+    p.eyebrow ONE LITTLE WORLD. MORE THAN ONE TOMORROW.
+    h1 A different<br><em>possibility.</em>
+    p Save a run, change a connection, and return to the same inputs. The original always stays itself.
+  button(type='button' data-click='edit' data-kind='revision') Blank scenario +
+.season-pair
+  article.season-card
+    img(src=art.wet alt='Miniature canal town with abundant blue water and green orchards' width='1536' height='1024')
+    div
+      p.eyebrow A WET TURN
+      h2 A little more<br>to go around.
+      p Try 20 units at the spring. Watch what fits through the channels and what remains in storage.
+  article.season-card
+    img(src=art.dry alt='Miniature canal town with dry channels and a low cistern' width='1536' height='1024')
+    div
+      p.eyebrow A DRY TURN
+      h2 When every<br>unit matters.
+      p Try 10 units at the spring. A narrow branch can limit delivery even while stored water is available.
+.section-heading
+  h2 Your saved <em>possibilities.</em>
+  span.eyebrow= d.runs.length + ' PRESERVED RUNS'
+.run-list
+  each run in d.runs
+    article.run-row(data-key=run.id)
+      span.run-symbol ≋
+      div
+        p.eyebrow= run.turn + ' TURNS / ' + run.status.toUpperCase()
+        h3= run.title
+        details
+          summary Frozen scenario reference
+          code= run.fingerprint
+      .run-actions
+        a.text-button(href='#/run/' + run.id) Follow this run ↗
+        button.secondary(type='button' data-click='edit' data-kind='branch' data-id=run.id) Branch a possibility +
+  if !d.runs.length
+    .empty-state Start a run from the network view. Its scenario and each resolved turn will stay here.
+if editable
+  .scenario-footnote
+    p= 'Working scenario: ' + d.revision.title
+    button.text-button(type='button' data-click='edit' data-kind='revision' data-id=d.revision.id) Edit its story
+    if !nodes.length && !d.runs.some(r => r.revision_id === d.revision.id)
+      button.text-button(type='button' data-click='remove' data-resource='scenario_revisions' data-id=d.revision.id data-version=d.revision.version) Remove unused scenario
+
+.scenario-footnote
+  p= 'World: ' + d.network.name
+  button.text-button(type='button' data-click='edit' data-kind='network' data-id=d.network.id) Edit this world’s name & story

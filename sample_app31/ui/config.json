@@ -1,0 +1,41 @@
+{
+  "number": 31,
+  "name": "Aqueduct",
+  "mode": "crud",
+  "resource": "networks",
+  "singular": "record",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Network name",
+      "required": true
+    },
+    {
+      "name": "description",
+      "label": "About this fictional network",
+      "type": "textarea"
+    }
+  ],
+  "paper": "#f6f5ef",
+  "ink": "#243dab",
+  "accent": "#f07749",
+  "headline": "A little water. A world of possibility.",
+  "intro": "Shape a fictional water network. Follow every unit. Try another tomorrow.",
+  "nav": "The network",
+  "eyebrow": "THE SAFFRON VALLEY",
+  "cta": "Follow the water",
+  "meta": "A water network sandbox",
+  "imageLabel": "Aqueduct / a little world in flow",
+  "heroAlt": "A sculpted miniature canal landscape",
+  "sectionLabel": "THE NETWORK, PIECE BY PIECE",
+  "sectionTitle": "Places connected by water.",
+  "emptyTitle": "A new place starts here.",
+  "emptyText": "Create a network, place its nodes and connect its channels.",
+  "newTitle": "Make a little world.",
+  "footerEyebrow": "A LITTLE WORLD IN FLOW",
+  "footerTitle": "What happens downstream?",
+  "footerText": "Fictional flows, exact balances, different possibilities.",
+  "footerNote": "Built with MK Framework and MkFrame.",
+  "direction": "Bright cobalt water studio with sculpted terracotta landscapes, an interactive canal schematic, precise flow ribbons and a scrub-able turn ledger",
+  "tagline": "A little world in flow."
+}

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b7df-5266-7893-a557-0d110dc0e632",
+  "input": {
+    "prompt": "Premium contemporary 2030 design studio editorial art. Exquisite architectural miniature built from tactile terracotta clay, warm limestone, ivory plaster and tiny sage trees, with vivid clear cobalt and turquoise water. Beautiful physically rendered model photography, crisp sculptural detail, soft warm studio daylight, modern restrained materials, playful sophisticated composition. No text, lettering, numbers, labels, watermark, logo or UI. A close editorial landscape scene of the same kind of small terracotta canal town in a dry turn, pale warm sandy land, a nearly empty canal beside an orchard and ivory houses, a little clear blue water remaining in a round stone cistern, sculptural handmade architectural miniature, golden light. Fill the frame with this peaceful world.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T04:14:21Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 413464,
+  "completedAt": "2026-09-19T04:15:13Z"
+}

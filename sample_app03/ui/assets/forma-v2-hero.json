@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0976e-5e4c-72d0-886e-997e9175dbc7",
+  "input": {
+    "prompt": "Experimental design laboratory still life, monumental Klein blue translucent glass sphere intersecting a brushed aluminum square frame, fluorescent chartreuse filament, a small chrome sphere on deep midnight indigo background. Precise futuristic architectural product photography, sharp directional light, high contrast, minimal three-dimensional scene, objects concentrated right of center. No text, no letters, no UI, no logos.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T21:03:07Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 110994,
+  "completedAt": "2026-09-12T21:03:48Z"
+}

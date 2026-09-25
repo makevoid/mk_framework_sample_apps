@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0976e-f3ea-7b30-930e-d915adaaea6c",
+  "input": {
+    "prompt": "Butter yellow handmade paper with subtle visible fibers and faint organic warm cream flecks, uniform delicate texture, no objects, no text.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T21:03:46Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 157372,
+  "completedAt": "2026-09-12T21:04:31Z"
+}

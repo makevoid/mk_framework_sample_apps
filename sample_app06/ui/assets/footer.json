@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f09-1628-7fe2-892a-87b6deeeb6aa",
+  "input": {
+    "prompt": "An intimate atmospheric close-up editorial photograph, a different angle of cinematic alpine landscape with lake, morning mist and soft billowing clouds, pale blue green atmospheric mountain layers. Beautiful tactile materials, soft long shadows, poetic serene framing, premium design magazine photography, palette #3f6875 and #f1f5f4. Wide composition for a website footer feature, no words, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:55:32Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 219882,
+  "completedAt": "2026-09-11T05:56:10Z"
+}

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0976f-8987-7e52-9857-1097547b5fe7",
+  "input": {
+    "prompt": "Four isolated beautifully sculpted midnight blue and apricot icons: rising sun, small clock, open notebook, crescent moon. Exactly four separate objects in a single horizontal row evenly spaced centered in four equal square cells, flat pale ivory background, restrained clay and frosted-glass material, no text, no cast shadows crossing cell boundaries.",
+    "image_size": {
+      "width": 2048,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T21:04:24Z",
+  "width": 2048,
+  "height": 1024,
+  "bytes": 72850,
+  "completedAt": "2026-09-12T21:04:51Z"
+}

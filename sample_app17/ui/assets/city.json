@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0920a-0cd0-7bb2-ba38-261a476bd9f8",
+  "input": {
+    "prompt": "Vintage travel journal watercolor and burgundy pen illustration, charming European townhouse facade, small cafe table and bicycle, muted dusty blue shutters and rust details, delicate hand-drawn linework on warm ivory paper, airy editorial vignette. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T19:55:27Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 631766,
+  "completedAt": "2026-09-11T19:56:05Z"
+}

@@ -1,0 +1,25 @@
+.modal
+  section.editor(role='dialog' aria-modal='true' aria-labelledby='editor-title')
+    .editor-top
+      span.eyebrow A LITTLE CHANGE IN THE WORLD
+      button.text-button(type='button' data-click='close' disabled=busy) Close ×
+    h2#editor-title= editor.title
+    if editor.help
+      p.editor-help= editor.help
+    if error
+      p.editor-error(role='status')= error
+    form.aqueduct-form(data-submit='save' data-key=editor.kind + '-' + (editor.id || 'new') + '-' + epoch)
+      each f in editor.fields
+        label(data-key=f.name)
+          span= f.label
+          if f.type === 'textarea'
+            textarea(name=f.name rows='3' data-input='remember')= form[f.name] || ''
+          else if f.type === 'select'
+            select(name=f.name data-change='remember')
+              each option in f.options
+                option(value=option.id data-key=option.id selected=String(form[f.name]) === String(option.id))= option.name
+          else
+            input(name=f.name type=f.type value=form[f.name] === undefined ? '' : form[f.name] required maxlength=f.type === 'text' ? '20000' : null step=f.type === 'number' ? '1' : null data-input='remember')
+      .form-footer
+        span Every possibility starts<br>with a little change.
+        button(type='submit' disabled=busy)= busy ? 'Saving…' : editor.kind === 'advance' ? 'Resolve this turn ↗' : 'Save this possibility ↗'

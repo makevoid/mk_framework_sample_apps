@@ -1,0 +1,36 @@
+import Workspace, { localDate, shiftDate } from '../../../frontend/workspace.js';
+import template from '../templates/app.pug';
+import config from '../config.json';
+import hero from '../assets/daybook-v2-hero.webp';
+import paper from '../assets/daybook-v2-paper.webp';
+import icons from '../assets/daybook-v2-icons.webp';
+export default class App extends Workspace {
+  constructor(options = {}) { super(options, config, template, { hero, paper, icons }, { selectedDay: localDate(), focusId: null, remaining: 1500, ticking: false }); }
+  defaults() { return { scheduled_on: this.state.selectedDay, daypart: 'Anytime', minutes: 25 }; }
+  onMount() { super.onMount(); this.clock = setInterval(() => { if (this.deadline) { const remaining = Math.max(0, Math.ceil((this.deadline - Date.now()) / 1000)); if (!remaining) this.deadline = null; this.setState({ remaining, ticking: remaining > 0, notice: remaining ? '' : 'Focus session complete. Take a little breather.' }); } }, 1000); }
+  onUnmount() { clearInterval(this.clock); super.onUnmount(); }
+  locals() {
+    const base = super.locals(), s = this.state;
+    const scheduled = s.records.filter(r => r.scheduled_on === s.selectedDay);
+    const inbox = s.records.filter(r => !r.scheduled_on);
+    const plans = (s.filter === 'inbox' ? inbox : scheduled).filter(base.matches);
+    const minutes = scheduled.filter(r => !r.completed).reduce((sum, r) => sum + r.minutes, 0);
+    return { ...base, plans, inbox, scheduled, minutes,
+      dayLabel: new Date(`${s.selectedDay}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
+      days: Array.from({ length: 7 }, (_, index) => { const day = shiftDate(s.selectedDay, index - 3); return { id: day, number: day.slice(-2), label: new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short' }) }; }),
+      groups: (s.filter === 'inbox' ? ['Anytime', 'Morning', 'Afternoon', 'Evening'] : ['Morning', 'Afternoon', 'Evening', 'Anytime']).map((name, index) => ({ id: name, name, index, records: plans.filter(r => r.daypart === name) })),
+      finished: scheduled.filter(r => r.completed).length,
+      focus: s.records.find(r => r.id === s.focusId),
+      clockText: `${String(Math.floor(s.remaining / 60)).padStart(2, '0')}:${String(s.remaining % 60).padStart(2, '0')}`,
+    };
+  }
+  actions = { ...this.actions,
+    chooseDay(event, button) { this.setState({ selectedDay: button.dataset.day, filter: '' }); },
+    dateChange(event, input) { if (input.value) this.setState({ selectedDay: input.value, filter: '' }); },
+    today() { this.setState({ selectedDay: localDate(), filter: '' }); },
+    schedule(event, button) { return this.mutate(signal => this.updateRecord(Number(button.dataset.id), { scheduled_on: this.state.selectedDay }, signal)); },
+    focusOn(event, button) { const record = this.state.records.find(r => String(r.id) === button.dataset.id); this.deadline = null; this.setState({ focusId: record.id, remaining: record.minutes * 60, ticking: false }); this.root.querySelector('.focus-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+    timer() { if (this.state.ticking) { this.deadline = null; this.setState({ ticking: false }); } else { const remaining = this.state.remaining || (this.state.records.find(r => r.id === this.state.focusId)?.minutes || 25) * 60; this.deadline = Date.now() + remaining * 1000; this.setState({ ticking: true, remaining }); } },
+    resetTimer() { this.deadline = null; this.setState({ ticking: false, remaining: (this.state.records.find(r => r.id === this.state.focusId)?.minutes || 25) * 60 }); },
+  };
+}

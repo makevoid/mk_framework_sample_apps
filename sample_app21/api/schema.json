@@ -1,0 +1,337 @@
+{
+  "suppliers": {
+    "model": "Supplier",
+    "fields": [
+      [
+        "name",
+        "string"
+      ],
+      [
+        "contact",
+        "string"
+      ],
+      [
+        "lead_days",
+        "integer"
+      ]
+    ],
+    "defaults": {
+      "lead_days": "7"
+    },
+    "readonly": false,
+    "protected": []
+  },
+  "materials": {
+    "model": "Material",
+    "fields": [
+      [
+        "name",
+        "string"
+      ],
+      [
+        "sku",
+        "string"
+      ],
+      [
+        "unit",
+        "string"
+      ],
+      [
+        "reorder_point",
+        "integer"
+      ]
+    ],
+    "defaults": {
+      "unit": "pieces",
+      "reorder_point": "10"
+    },
+    "readonly": false,
+    "protected": []
+  },
+  "stock_lots": {
+    "model": "StockLot",
+    "fields": [
+      [
+        "name",
+        "string"
+      ],
+      [
+        "material_id",
+        "ref",
+        "materials"
+      ],
+      [
+        "supplier_id",
+        "ref",
+        "suppliers"
+      ],
+      [
+        "quantity",
+        "integer"
+      ],
+      [
+        "reserved",
+        "integer"
+      ]
+    ],
+    "defaults": {
+      "reserved": "0"
+    },
+    "readonly": true,
+    "protected": []
+  },
+  "products": {
+    "model": "Product",
+    "fields": [
+      [
+        "name",
+        "string"
+      ],
+      [
+        "sku",
+        "string"
+      ],
+      [
+        "description",
+        "text"
+      ]
+    ],
+    "defaults": {},
+    "readonly": false,
+    "protected": []
+  },
+  "components": {
+    "model": "Component",
+    "fields": [
+      [
+        "product_id",
+        "ref",
+        "products"
+      ],
+      [
+        "material_id",
+        "ref",
+        "materials"
+      ],
+      [
+        "quantity",
+        "integer"
+      ]
+    ],
+    "defaults": {
+      "quantity": "1"
+    },
+    "readonly": false,
+    "protected": []
+  },
+  "workstations": {
+    "model": "Workstation",
+    "fields": [
+      [
+        "name",
+        "string"
+      ],
+      [
+        "description",
+        "text"
+      ],
+      [
+        "status",
+        "string"
+      ]
+    ],
+    "defaults": {
+      "status": "ready"
+    },
+    "readonly": false,
+    "protected": []
+  },
+  "work_orders": {
+    "model": "WorkOrder",
+    "fields": [
+      [
+        "name",
+        "string"
+      ],
+      [
+        "product_id",
+        "ref",
+        "products"
+      ],
+      [
+        "quantity",
+        "integer"
+      ],
+      [
+        "due_on",
+        "date"
+      ],
+      [
+        "status",
+        "string"
+      ]
+    ],
+    "defaults": {
+      "status": "draft"
+    },
+    "readonly": false,
+    "protected": [
+      "status"
+    ]
+  },
+  "reservations": {
+    "model": "Reservation",
+    "fields": [
+      [
+        "work_order_id",
+        "ref",
+        "work_orders"
+      ],
+      [
+        "stock_lot_id",
+        "ref",
+        "stock_lots"
+      ],
+      [
+        "quantity",
+        "integer"
+      ],
+      [
+        "status",
+        "string"
+      ]
+    ],
+    "defaults": {
+      "status": "reserved"
+    },
+    "readonly": true,
+    "protected": []
+  },
+  "operations": {
+    "model": "Operation",
+    "fields": [
+      [
+        "work_order_id",
+        "ref",
+        "work_orders"
+      ],
+      [
+        "workstation_id",
+        "ref",
+        "workstations"
+      ],
+      [
+        "name",
+        "string"
+      ],
+      [
+        "position",
+        "integer"
+      ],
+      [
+        "status",
+        "string"
+      ]
+    ],
+    "defaults": {
+      "position": "1",
+      "status": "pending"
+    },
+    "readonly": false,
+    "protected": [
+      "status"
+    ]
+  },
+  "production_runs": {
+    "model": "ProductionRun",
+    "fields": [
+      [
+        "work_order_id",
+        "ref",
+        "work_orders"
+      ],
+      [
+        "operation_id",
+        "ref",
+        "operations"
+      ],
+      [
+        "quantity",
+        "integer"
+      ],
+      [
+        "notes",
+        "text"
+      ]
+    ],
+    "defaults": {},
+    "readonly": true,
+    "protected": []
+  },
+  "quality_checks": {
+    "model": "QualityCheck",
+    "fields": [
+      [
+        "work_order_id",
+        "ref",
+        "work_orders"
+      ],
+      [
+        "result",
+        "string"
+      ],
+      [
+        "notes",
+        "text"
+      ]
+    ],
+    "defaults": {},
+    "readonly": true,
+    "protected": []
+  },
+  "shipments": {
+    "model": "Shipment",
+    "fields": [
+      [
+        "work_order_id",
+        "ref",
+        "work_orders"
+      ],
+      [
+        "name",
+        "string"
+      ],
+      [
+        "quantity",
+        "integer"
+      ]
+    ],
+    "defaults": {},
+    "readonly": true,
+    "protected": []
+  },
+  "audit_events": {
+    "model": "AuditEvent",
+    "fields": [
+      [
+        "name",
+        "string"
+      ],
+      [
+        "entity",
+        "string"
+      ],
+      [
+        "entity_id",
+        "integer"
+      ],
+      [
+        "details",
+        "text"
+      ]
+    ],
+    "defaults": {},
+    "readonly": true,
+    "protected": []
+  }
+}

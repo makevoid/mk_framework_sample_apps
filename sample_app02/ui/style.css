@@ -1,0 +1,50 @@
+@import '../../frontend/workspace.css';
+:root { font-family:'Helvetica Neue',Arial,sans-serif; color:#532b49; background:#fff1b7; --ink:#532b49; --surface:#fff5cd; --line:#532b4938; --focus:#993d64; --input:#fff9e8; }
+.brand { font-family:Georgia,serif; font-size:37px; }
+.brand-mark { color:#bd482f; }
+.button,.secondary { border-radius:40px; }
+.garden-hero { display:grid; grid-template-columns:1fr 1.15fr; position:relative; margin:36px 5% 28px; min-height:400px; }
+.garden-title { padding:22px 35px 22px 0; z-index:1; }
+.garden-title h1 { font:100px/.91 Georgia,serif; letter-spacing:-6px; margin:20px 0 23px; }
+.garden-title h1 em { font-weight:400; color:#a33e48; }
+.garden-title>p:last-of-type { font-size:14px; line-height:1.8; max-width:280px; }
+.garden-title .button { margin-top:23px; }
+.garden-hero>img { width:100%; height:420px; border-radius:220px 220px 8px 8px; object-position:center; }
+.garden-stamp { position:absolute; right:20px; bottom:15px; transform:rotate(10deg); border:1px solid var(--ink); border-radius:50%; width:108px; height:108px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#cec0ed; }
+.garden-stamp strong { font:38px Georgia,serif; }
+.garden-stamp span { font-size:10px; }
+.garden-ribbon { background:var(--ink); color:#fff2b4; display:flex; justify-content:space-around; align-items:center; padding:17px 5%; font:italic 15px Georgia,serif; gap:20px; }
+.garden-workspace { padding:43px 5% 40px; }
+.garden-workspace h2 { font:40px Georgia,serif; letter-spacing:-1.4px; }
+.week-navigation { display:flex; align-items:center; gap:16px; }
+.week-navigation strong { font-size:12px; }
+.week-navigation .secondary { min-width:43px; padding:10px; }
+.garden-stats { display:flex; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:22px 0; align-items:center; gap:50px; }
+.garden-stats>p { display:flex; align-items:center; gap:13px; }
+.garden-stats strong { font:42px Georgia,serif; }
+.garden-stats span { font-size:11px; max-width:75px; line-height:1.6; }
+.garden-stats .garden-reminder { margin-left:auto; display:block; font:21px/1.3 Georgia,serif; }
+.tabs button { border-radius:40px; }
+.ritual-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.ritual-card { padding:24px; border:1px solid var(--line); border-radius:20px; background:#fff8df; box-shadow:0 4px 0 #532b4910; }
+.ritual-card:nth-child(3n+2) { background:#ece0f5; }
+.ritual-card:nth-child(3n+3) { background:#f8ddca; }
+.ritual-heading { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:18px; }
+.ritual-heading .art-icon { width:52px; height:52px; border-radius:50%; }
+.ritual-heading .pill { font-size:9px; padding:6px 9px; }
+.ritual-card h3 { font:27px/1.12 Georgia,serif; letter-spacing:-.8px; min-height:60px; overflow-wrap:anywhere; }
+.cue { font-size:12px; line-height:1.7; margin:13px 0 22px; min-height:42px; }
+.checkin-week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+.checkin-day { display:flex; flex-direction:column; align-items:center; gap:9px; }
+.checkin-day>span { font-size:9px; opacity:.7; }
+.checkin-day button { width:100%; min-height:38px; border-radius:50%; background:transparent; border:1px solid var(--line); padding:6px 0; font-size:10px; }
+.checkin-day button[aria-pressed=true] { background:var(--ink); color:#fff5cd; font-size:19px; }
+.ritual-progress { display:flex; align-items:center; gap:15px; margin:23px 0 10px; }
+.ritual-progress progress { min-width:0; width:100%; height:5px; accent-color:var(--ink); }
+.ritual-progress strong { white-space:nowrap; font-size:10px; }
+.goal-met { border-color:#854b70; }
+@media(max-width:1100px) { .ritual-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .garden-title h1 { font-size:85px; } }
+@media(max-width:700px) { .garden-hero { grid-template-columns:1fr 1fr; min-height:320px; } .garden-title h1 { font-size:66px; letter-spacing:-3px; } .garden-hero>img { height:360px; } .garden-title { padding-right:10px; } .garden-stats { gap:20px; } .garden-stats .garden-reminder { font-size:17px; } .garden-ribbon span:nth-last-child(-n+2) { display:none; } }
+@media(max-width:600px) { .garden-hero { display:block; margin-top:20px; } .garden-title { padding:20px 0 25px; } .garden-title h1 { font-size:86px; } .garden-title h1 br { display:none; } .garden-title>p:last-of-type { max-width:100%; } .garden-hero>img { height:260px; border-radius:150px 150px 8px 8px; } .garden-stamp { width:85px; height:85px; right:8px; bottom:10px; } .garden-stamp strong { font-size:30px; } .garden-stamp span { font-size:9px; } .garden-ribbon { font-size:12px; padding:17px 5%; gap:15px; } .garden-workspace { padding-top:32px; } .garden-workspace h2 { font-size:33px; } .garden-stats { flex-wrap:wrap; gap:18px 30px; } .garden-stats .garden-reminder { width:100%; margin:0; font-size:19px; } .garden-reminder br { display:none; } .ritual-grid { grid-template-columns:1fr; } .ritual-card { padding:24px; } .ritual-card h3 { min-height:0; } .checkin-day button { min-height:40px; } .week-navigation { gap:12px; } }
+@media(max-width:600px) { .garden-title h1 { font-size:78px; } .garden-title h1 br { display:block; } .garden-stats .garden-reminder em::before { content:' '; } }
+:root { --paper-wash:#fff0b68c; }

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b751-b884-7bc1-a2b9-07dd5b8335e5",
+  "input": {
+    "prompt": "Original premium isometric architectural miniature illustration for a fictional neighborhood participation website. A beautifully crafted physical scale model photographed from an elevated three-quarter angle, soft warm ivory seamless background, clear blue accents, fresh green planting, coral and butter-yellow details, realistic tactile paper and painted wood, warm diffuse daylight and precise soft shadows. Contemporary 2030 civic design magazine art direction, rich inviting detail and generous composition. No people, writing, letters, labels, logos, watermarks or UI elements. A wider imaginative neighborhood miniature combining several compact pastel buildings around shared green courtyards, a blue-roofed public pavilion, a tiny reading room, tree-lined pedestrian paths and a rain garden. Arrange the city as an inviting compact island with breathing room around it, bird’s-eye three-quarter view, colorful but refined, joyful urban possibilities.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T01:39:41Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 316372,
+  "completedAt": "2026-09-19T01:40:29Z"
+}

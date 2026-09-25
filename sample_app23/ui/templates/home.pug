@@ -1,0 +1,90 @@
+section.hero
+  img(src=ground alt='Floodlights over a community football ground at dusk' width='1536' height='1024' fetchpriority='high')
+  .hero-content
+    p.eyebrow
+      span.live-dot
+      | THE SUNDAY LEAGUE, ALL WEEK LONG
+    h1 Every game.
+      br
+      em Everything to play for.
+    p From the first whistle to the final four.
+      br
+      | Your clubs. Your competition. Your Matchday.
+    a.button.primary(href='#/fixtures') Find your next fixture ↗
+  .hero-stamp
+    span MATCHDAY PROGRAMME
+    b= c.season
+    span EST. FOR THE FANS
+section.season-strip(aria-label='Season progress')
+  div
+    strong= String(teams.length).padStart(2,'0')
+    span CLUBS IN THE MIX
+  div
+    strong= String(fixtures.length).padStart(2,'0')
+    span FIXTURES
+  div
+    strong= String(confirmed).padStart(2,'0')
+    span RESULTS CONFIRMED
+  a(href='#/bracket')
+    strong 04
+    span PLACES IN THE FINAL FOUR ↗
+.home-grid
+  section
+    .section-heading
+      div
+        p.eyebrow THE NEXT WHISTLE
+        h2 Coming up
+      a.text-link(href='#/fixtures') All fixtures ↗
+    if upcoming.length
+      each f in upcoming.slice(0,3)
+        include fixture-card.pug
+    else
+      .empty.compact
+        h3 The next chapter is yours.
+        p Generate your fixtures or head to the final four.
+        a.text-link(href='#/operations') Open league office ↗
+    if issues.length
+      .attention-card
+        span.attention-icon !
+        div
+          p.eyebrow IN THE REFEREE’S NOTEBOOK
+          h3= issues.length + (issues.length === 1 ? ' match needs a decision' : ' matches need a decision')
+          p Resolve score reviews and schedule conflicts to keep the season moving.
+          a.text-link(href='#/match/' + issues[0].id) Open the match record →
+  aside
+    .section-heading
+      div
+        p.eyebrow THE CHASE IS ON
+        h2 Top of the table
+      a.text-link(href='#/standings') Full table ↗
+    .mini-table
+      .mini-head
+        span CLUB
+        span P
+        span PTS
+      each row in standings.slice(0,5)
+        a.mini-row(data-key=row.id href='#/team/' + row.id)
+          span.club-label
+            small= row.rank
+            span.crest(style='--club:' + row.color)= row.code
+            strong= row.name
+          span= row.played
+          b= row.points
+      p.table-note Top four qualify · Confirmed results only
+    a.cup-teaser(href='#/bracket')
+      img(src=cup alt='' width='1536' height='1024' loading='lazy')
+      div
+        p.eyebrow THE ROAD TO SILVERWARE
+        h3 Four clubs.
+          br
+          | One champion.
+        span.text-link Explore the bracket ↗
+section.recent-section
+  .section-heading
+    div
+      p.eyebrow IN THE BOOKS
+      h2 The latest results
+    a.text-link(href='#/fixtures') Match centre ↗
+  .result-grid
+    each f in fixtures.filter(item => item.result && item.result.status === 'confirmed').slice(-3)
+      include fixture-card.pug

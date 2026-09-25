@@ -1,0 +1,42 @@
+section.title-strip
+  div
+    p.eyebrow MATERIAL CULTURE / THE FIND CABINET
+    h1 Small objects. Long stories.
+  p A location can be corrected.
+    br
+    | Its original record stays with it.
+  button(type='button' data-click='edit' data-kind='find' disabled=!contexts.length) Accession a find +
+form.search(data-submit='search')
+  label
+    span.sr-only Search finds by name, material or description
+    input(type='search' name='q' value=query placeholder='Search the cabinet…')
+  button(type='submit') Search finds
+.find-grid
+  each find in finds
+    article.specimen(data-key=find.id)
+      .specimen-image
+        img(src=image(find.asset_key) alt=find.name + ' — generated illustrative specimen' width='1536' height='1024')
+        span= 'F / ' + count(find.id)
+      .specimen-body
+        p.eyebrow= find.material
+        h2= find.name
+        p= find.description
+        - const point = location(find.id)
+        if point
+          .coordinates
+            span= name(point.context_id)
+            strong= point.x + ' E / ' + point.y + ' N'
+            span= point.depth + ' m below datum'
+        button.text-button(type='button' data-click='edit' data-kind='relocate' data-id=find.id) Correct location ↗
+        details.provenance
+          summary= 'Provenance / ' + history(find.id).length + ' recorded locations'
+          each entry in history(find.id)
+            .provenance-entry(data-key=entry.id)
+              strong= name(entry.context_id)
+              span= entry.x + ', ' + entry.y + ' m / depth ' + entry.depth + ' m'
+              p= entry.reason
+              small= date(entry.created_at)
+  if !finds.length
+    .empty
+      h2 No finds in this selection.
+      p Try another search, or accession the first recovered object.

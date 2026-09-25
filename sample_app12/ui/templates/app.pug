@@ -1,0 +1,377 @@
+a.skip(href='#main' data-click='skip') Skip to content
+.announcement A little less new. A lot more possibility. · Local pickup in Switzerland
+header.header
+  a.wordmark(href='#/')
+    img(src=art.brand alt='' width='46' height='46')
+    span reboot
+      small MARKET
+  nav(aria-label='Main navigation')
+    a(href='#/' class=view === 'browse' ? 'active' : '') Browse
+    a(href='#/saved') Saved
+    a(href='#/inbox') Inbox
+    if user
+      a(href='#/manage') My listings
+      if user.role === 'admin'
+        a(href='#/reports') Reports
+      button.text-button(data-click='logout' disabled=busy) Sign out
+    else
+      a(href='#/login') Sign in
+  a.button.small(href='#/sell/new') Sell your tech ↗
+main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
+  if error
+    .alert(role='alert')
+      span= error
+      button(data-click='retry') Retry
+  if notice
+    .notice(role='status')= notice
+  if view === 'browse'
+    section.hero
+      .hero-copy
+        .eyebrow THE LOCAL TECH RESTART
+        h1 Good tech.
+          br
+          em Next chapter.
+        p Find your next upgrade in someone else's last one. Well-loved electronics, fair prices, and people nearby.
+        button.button(data-click='explore') Find your next thing ↗
+        .hero-note
+          span ●
+          |  Keep good things going.
+      .hero-art
+        img(src=art.hero alt='Carefully arranged laptop, phone, keyboard and handheld console on pale stone' width='1536' height='1024' fetchpriority='high')
+        .image-caption A fresh start, without starting from scratch.
+    .category-strip(aria-label='Categories')
+      a(href='#/' class=!filters.category ? 'selected' : '') All tech
+      each category in categories
+        a(data-key=category href='#/?category=' + category class=filters.category === category ? 'selected' : '')= label(category)
+  if loading
+    .loading(role='status') Finding the good stuff…
+  else if view === 'browse' || view === 'saved' || view === 'manage'
+    section.market#market
+      .section-heading
+        div
+          .eyebrow= view === 'saved' ? 'YOUR NEXT CHAPTER' : view === 'manage' ? 'YOUR SELLER DESK' : 'GOOD FINDS, CLOSE BY'
+          h2= view === 'saved' ? 'Worth coming back to.' : view === 'manage' ? 'Give it a second life.' : 'Fresh on the market.'
+        span.muted= total + ' listings'
+      if view === 'saved'
+        .saved-searches
+          h3 Your saved searches
+          if !searches.length
+            p.muted Save a search from Browse to keep your favorite filters handy.
+          each search in searches
+            .search-row(data-key=search.id)
+              a(href=searchUrl(search.filters))= search.name + ' ↗'
+              button.text-button(data-click='deleteSearch' data-id=search.id disabled=busy) Remove
+      .market-layout
+        if view !== 'saved'
+          aside.filters
+            form(data-submit='filter' data-key=props(filters))
+              h3 Find your fit
+              label Search
+                input(name='q' value=filters.q placeholder='Phone, laptop, console…' maxlength='120')
+              label Category
+                select(name='category')
+                  option(value='') All categories
+                  each category in categories
+                    option(data-key=category value=category selected=filters.category === category)= label(category)
+              label Brand
+                select(name='brand')
+                  option(value='') All brands
+                  each brand in catalog.brands
+                    option(data-key=brand value=brand selected=filters.brand === brand)= brand
+              label Town
+                select(name='town')
+                  option(value='') Anywhere nearby
+                  each town in catalog.towns
+                    option(data-key=town selected=filters.town === town)= town
+              label Condition
+                select(name='condition')
+                  option(value='') Any condition
+                  each condition in catalog.conditions
+                    option(data-key=condition selected=filters.condition === condition)= condition
+              .form-row
+                label Min CHF
+                  input(name='min_price' type='number' min='0' step='0.01' value=filters.min_price ? filters.min_price / 100 : '')
+                label Max CHF
+                  input(name='max_price' type='number' min='0' step='0.01' value=filters.max_price ? filters.max_price / 100 : '')
+              if view === 'manage'
+                label Status
+                  select(name='status')
+                    option(value='') All statuses
+                    each status in states
+                      option(data-key=status value=status selected=filters.status === status)= label(status)
+              button.button(type='submit') Apply filters
+              a.reset(href=view === 'manage' ? '#/manage' : '#/') Clear filters
+            if view === 'browse'
+              form.save-search(data-submit='saveSearch')
+                label Keep this search
+                  input(name='name' placeholder='Give it a name' maxlength='100' required)
+                button.outline(type='submit' disabled=busy) Save search
+        .results
+          if !listings.length
+            .empty
+              h3 Nothing here just yet.
+              p Try a broader search, save something you like, or give your own tech a new home.
+              a.button(href='#/') Explore the market
+          .listing-grid
+            each item in listings
+              article.listing-card(data-key=item.id)
+                .card-image
+                  a(href=view === 'manage' ? '#/sell/' + item.id : '#/listings/' + item.id)
+                    img(src=image(item.photos[0]) alt=item.title width='1536' height='1024' loading='lazy')
+                  span.badge= item.status === 'published' ? item.condition : label(item.status)
+                  if view !== 'manage'
+                    button.favorite(data-click='favorite' data-id=item.id aria-label=item.favorite ? 'Remove favorite' : 'Save favorite' disabled=busy)= item.favorite ? '♥' : '♡'
+                .card-copy
+                  .meta= item.brand + ' · ' + label(item.category)
+                  h3
+                    a(href=view === 'manage' ? '#/sell/' + item.id : '#/listings/' + item.id)= item.title
+                  .card-bottom
+                    strong.price= money(item.price_cents)
+                    span.muted= item.town
+                  if view !== 'manage'
+                    button.compare-button(data-click='compare' data-id=item.id)= compareIds.includes(item.id) ? '✓ Added to compare' : '+ Compare'
+                  else
+                    a.edit-link(href='#/sell/' + item.id) Edit listing ↗
+                    if item.review_note
+                      p.review-note= item.review_note
+                    form.transition(data-submit='transition')
+                      input(type='hidden' name='id' value=item.id)
+                      label Listing status
+                        select(name='status')
+                          each status in states
+                            option(data-key=status value=status selected=item.status === status)= label(status)
+                      if user.role === 'admin'
+                        label Review note
+                          input(name='review_note' value=item.review_note maxlength='2000')
+                      button.outline(type='submit' disabled=busy) Update status
+          if total > 12
+            .pagination
+              button.outline(data-click='previous' disabled=offset === 0) Previous
+              span= (offset + 1) + '–' + Math.min(offset + 12, total) + ' of ' + total
+              button.outline(data-click='next' disabled=offset + 12 >= total) Next
+  else if view === 'detail' && listing
+    section.detail
+      a.back(href='#/') ← Back to the market
+      .detail-grid
+        .gallery
+          img.main-photo(src=image(listing.photos[photoIndex]) alt=listing.title width='1536' height='1024')
+          .thumbnails
+            each photo, index in listing.photos
+              button(data-key=photo data-click='photo' data-index=index aria-label='View photo ' + (index + 1) class=photoIndex === index ? 'selected' : '')
+                img(src=image(photo) alt='' width='1536' height='1024')
+          p.demo-note Fictional demo listing · illustrative product photography
+        .detail-copy
+          .eyebrow= listing.brand + ' / ' + label(listing.category)
+          h1= listing.title
+          .detail-price= money(listing.price_cents)
+          .chips
+            span.badge= listing.condition
+            span.badge= label(listing.status)
+            span.badge= listing.town
+          p.description= listing.description
+          dl.specs
+            each value, key in listing.specs
+              div(data-key=key)
+                dt= label(key)
+                dd= value
+          .seller
+            strong= 'Listed by ' + listing.seller
+            p= listing.neighborhood + ', ' + listing.town + ' · ' + listing.pickup + ' pickup'
+          .button-row
+            button.outline(data-click='favorite' data-id=listing.id disabled=busy)= listing.favorite ? '♥ Saved' : '♡ Save listing'
+            button.outline(data-click='compare' data-id=listing.id)= compareIds.includes(listing.id) ? '✓ Comparing' : '+ Compare'
+            if listing.mine
+              a.button(href='#/sell/' + listing.id) Edit listing
+          if user && !listing.mine && listing.status !== 'sold'
+            form.inquiry(data-submit='inquire' data-key='inquiry-' + version)
+              h3 Make the first move.
+              p Ask a question or arrange a time to see it.
+              label Your message
+                textarea(name='message' required minlength='5' maxlength='3000' placeholder='Hi! Is this available to collect this weekend?')
+              button.button(type='submit' disabled=busy) Send inquiry ↗
+          else if !user
+            a.button(href='#/login') Sign in to contact the seller
+          else if listing.status === 'sold'
+            p.notice This one has found its next owner.
+          if user && !listing.mine
+            details.report-box
+              summary Report this listing
+              form(data-submit='report' data-key='report-' + version)
+                label What should we review?
+                  textarea(name='reason' minlength='5' maxlength='2000' required)
+                button.outline(type='submit' disabled=busy) Submit report
+  else if view === 'editor'
+    section.editor-page
+      .section-heading
+        div
+          .eyebrow THE NEXT CHAPTER STARTS HERE
+          h1= draft.id ? 'A little fine-tuning.' : 'Ready for a new home?'
+          p Add the details you would want to know. Submissions are reviewed before appearing on the market.
+        a.back(href='#/manage') My listings ↗
+      form.editor(data-submit='saveListing' data-key='editor-' + version)
+        .editor-main
+          h2 The essentials
+          label Listing title
+            input(name='title' value=draft.title required minlength='3' maxlength='120')
+          .form-row
+            label Category
+              select(name='category' data-change='category')
+                each category in categories
+                  option(data-key=category value=category selected=draft.category === category)= label(category)
+            label Brand
+              input(name='brand' value=draft.brand required maxlength='60')
+          label Description
+            textarea(name='description' required minlength='20' maxlength='10000' rows='6')= draft.description
+          .form-row
+            label Price in CHF
+              input(name='price' type='number' min='0' max='100000' step='0.01' value=draft.price_cents / 100 required)
+            label Condition
+              select(name='condition')
+                each condition in catalog.conditions
+                  option(data-key=condition selected=draft.condition === condition)= condition
+          h2 Specifications
+          .form-row
+            each field in catalog.categories[draft.category]
+              label(data-key=field)= label(field)
+                input(name='spec_' + field value=draft.specs[field] required maxlength='100')
+          h2 Meet nearby
+          .form-row
+            label Town
+              select(name='town')
+                each town in catalog.towns
+                  option(data-key=town selected=draft.town === town)= town
+            label Neighborhood
+              input(name='neighborhood' value=draft.neighborhood required maxlength='100')
+          label Pickup preference
+            select(name='pickup')
+              each pickup in ['Flexible', 'Evenings', 'Weekends']
+                option(data-key=pickup selected=draft.pickup === pickup)= pickup
+        aside.editor-side
+          h2 A closer look
+          p One to six photos. PNG, JPEG or WebP, up to 5 MB each.
+          .upload-grid
+            each photo, index in draft.photos
+              .upload-photo(data-key=photo)
+                img(src=image(photo) alt='Listing photo ' + (index + 1) width='1536' height='1024')
+                button(data-click='removePhoto' data-index=index type='button' aria-label='Remove photo ' + (index + 1)) ×
+          label.upload Add photographs
+            input(name='photo' type='file' accept='image/png,image/jpeg,image/webp' multiple data-change='upload' disabled=busy)
+          label Save as
+            select(name='status')
+              option(value='draft' selected=draft.status === 'draft') Draft
+              option(value='pending' selected=draft.status !== 'draft') Submit for review
+          if draft.review_note
+            p.review-note= draft.review_note
+          button.button(type='submit' disabled=busy)= busy ? 'Saving…' : 'Save listing ↗'
+  else if view === 'login'
+    section.auth-page
+      img(src=art.footer alt='A tidy electronics repair workbench' width='1536' height='1024')
+      .auth-card
+        .eyebrow GOOD THINGS GO AROUND
+        h1= registering ? 'Join the next chapter.' : 'Good to see you.'
+        p One local account to buy, sell, and keep in touch.
+        form(data-submit='login' data-key=registering ? 'register' : 'login')
+          if registering
+            label Your name
+              input(name='name' required maxlength='100' autocomplete='name')
+          label Email
+            input(name='email' type='email' required autocomplete='email')
+          label Password
+            input(name='password' type='password' required minlength=registering ? '10' : '1' maxlength='128' autocomplete=registering ? 'new-password' : 'current-password')
+          button.button(type='submit' disabled=busy)= registering ? 'Create account ↗' : 'Sign in ↗'
+        button.text-button(data-click='toggleRegister')= registering ? 'Already a member? Sign in' : 'New here? Create an account'
+        details.demo-accounts
+          summary Try a demo account
+          p Seller: seller@reboot.test / seller122334
+          p Buyer: buyer@reboot.test / buyer122334
+          p Admin: admin@reboot.test / admin122334
+  else if view === 'inbox'
+    section.private-page
+      .eyebrow LOCAL CONVERSATIONS
+      h1 Your inbox.
+      p Questions, pickup plans, and the start of a second life.
+      if !inquiries.length
+        .empty No inquiries yet. Find something you like and say hello.
+      each inquiry in inquiries
+        article.inquiry-card(data-key=inquiry.id)
+          .meta= inquiry.can_reply ? 'BUYER INQUIRY' : 'YOUR INQUIRY'
+          h2
+            a(href='#/listings/' + inquiry.listing_id)= inquiry.title
+          strong= inquiry.buyer
+          p= inquiry.message
+          if inquiry.reply
+            .reply
+              strong Seller's reply
+              p= inquiry.reply
+          else
+            p.muted Waiting for a reply.
+          if inquiry.can_reply
+            form(data-submit='reply')
+              input(type='hidden' name='id' value=inquiry.id)
+              label Reply to buyer
+                textarea(name='reply' required maxlength='3000')= inquiry.reply
+              button.button(type='submit' disabled=busy) Save reply
+      if total > 12
+        .pagination
+          button.outline(data-click='previous' disabled=offset === 0) Previous
+          button.outline(data-click='next' disabled=offset + 12 >= total) Next
+  else if view === 'reports'
+    section.private-page
+      .eyebrow MODERATION DESK
+      h1 A market worth trusting.
+      if !reports.length
+        .empty All caught up. No open reports.
+      each report in reports
+        article.inquiry-card(data-key=report.id)
+          h2= report.title
+          p= report.reason
+          a.edit-link(href='#/sell/' + report.listing_id) Inspect listing ↗
+          .button-row
+            button.outline(data-click='resolve' data-id=report.id data-status='resolved' disabled=busy) Mark resolved
+            button.text-button(data-click='resolve' data-id=report.id data-status='dismissed' disabled=busy) Dismiss report
+      if total > 12
+        .pagination
+          button.outline(data-click='previous' disabled=offset === 0) Previous
+          button.outline(data-click='next' disabled=offset + 12 >= total) Next
+  else if view === 'compare'
+    section.private-page
+      .eyebrow SIDE BY SIDE
+      h1 Find the right fit.
+      p Compare up to three listings. Your selection stays with you while you browse.
+      if !compared.length
+        .empty Choose Compare on a listing to add it here.
+      .compare-grid
+        each item in compared
+          article.compare-card(data-key=item.id)
+            img(src=image(item.photos[0]) alt=item.title width='1536' height='1024')
+            h2
+              a(href='#/listings/' + item.id)= item.title
+            strong.price= money(item.price_cents)
+            p= item.condition + ' · ' + item.town
+            dl.specs
+              each value, key in item.specs
+                div(data-key=key)
+                  dt= label(key)
+                  dd= value
+            button.outline(data-click='compare' data-id=item.id) Remove
+  else
+    section.empty
+      h1= view === 'denied' ? 'This is an admin workspace.' : 'This page has moved on.'
+      a.button(href='#/') Back to the market
+if compared.length && view !== 'compare'
+  .compare-tray
+    span= compared.length + ' of 3 selected'
+    a.button.small(href='#/compare') Compare side by side →
+footer.footer
+  .footer-story
+    div
+      .eyebrow SMALL CHOICES. LONGER STORIES.
+      h2 The best upgrade?
+        br
+        | Keeping good things going.
+      a(href='#/sell/new') Give your tech a new chapter ↗
+    img(src=art.footer alt='' width='1536' height='1024' loading='lazy')
+  .footer-bottom
+    strong reboot market
+    span Fictional demo inventory · Local pickup · Switzerland
+    a(href='/samples.html') All sample apps ↗

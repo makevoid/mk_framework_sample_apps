@@ -1,0 +1,302 @@
+a.skip(href='#main' data-click='skipToContent') Skip to content
+.shell(class=view === 'admin' ? 'admin-shell' : config.mode style='--accent:' + config.accent + ';--paper:' + config.paper)
+  header.site-header
+    a.brand(href='#/' aria-label=config.name + ' home')
+      img(src=brand alt='' width='1024' height='1024')
+      span= config.name
+    nav(aria-label='Main navigation')
+      a(href='#/' aria-current=view === 'index' ? 'page' : null)= config.nav
+      if canCreate
+        a(href='#/new')= config.mode === 'shop' ? 'Add product' : 'Create new'
+      if config.mode === 'shop'
+        a.bag(href='#/cart')= 'Bag (' + cart.quantity + ')'
+      a(href='#/admin') Backoffice
+      a.sample-link(href='/samples.html') All samples ↗
+  main#main(aria-busy=String(loading || busy) tabindex='-1')
+    if error
+      .alert(role='alert')
+        strong= error
+        button(type='button' data-click='retry' disabled=busy) Retry
+    if notice
+      .notice(role='status')= notice
+    if view === 'admin'
+      include admin.pug
+    else if view === 'index'
+      section.hero
+        .hero-copy
+          p.eyebrow= config.eyebrow
+          h1= config.headline
+          p.intro= config.intro
+          button.button(type='button' data-click='explore')= config.cta
+          .hero-meta
+            span= config.meta
+            span.mini-sprites(aria-hidden='true' style='background-image:url(' + sprites + ')')
+            span 0#{config.number} / COLLECTION
+        .hero-art
+          img(src=hero alt=config.heroAlt width='1536' height='864' fetchpriority='high')
+          span.image-label= config.imageLabel
+      if config.mode === 'weather'
+        form.search#location-search(data-submit='weather')
+          label
+            span Location
+            input(name='location' required placeholder='Try Zurich, CH' maxlength='120')
+          button.button(type='submit' disabled=busy) Find forecast ↗
+      if config.dataNote
+        p.muted= config.dataNote
+      section.collection#collection
+        .section-heading
+          div
+            p.eyebrow= config.sectionLabel
+            h2= config.sectionTitle
+          span.count= records.length + (more ? '+' : '') + ' ' + config.resource
+        if config.mode !== 'weather'
+          form.search(data-submit='search')
+            label
+              span.sr-only Search loaded items
+              input(name='q' type='search' placeholder='Search ' + config.resource + '…' value=query)
+            label
+              span.sr-only Filter
+              select(name='filter' data-controlled='true')
+                option(value='' selected=!filter) All
+                if config.mode === 'todo'
+                  option(value='false' selected=filter === 'false') To do
+                  option(value='true' selected=filter === 'true') Completed
+                if config.mode === 'kanban'
+                  each status in statuses
+                    option(value=status selected=filter === status)= status
+                if config.mode === 'shop'
+                  each category in categories
+                    option(value=category selected=filter === category)= category
+                if config.mode === 'cars'
+                  option(value='sedan' selected=filter === 'sedan') Sedan
+                  option(value='coupe' selected=filter === 'coupe') Sports coupe
+            button.button.secondary(type='submit') Apply
+          p.search-note Search and filters apply to loaded items. Load more to include the next page.
+        if loading
+          p.empty(role='status') Loading…
+        else if !visible.length
+          .empty
+            span.sprite(style='background-image:url(' + sprites + ')' aria-hidden='true')
+            h3= records.length ? 'No matches yet.' : config.emptyTitle
+            p= records.length ? 'Try a different search or filter.' : config.emptyText
+            if canCreate
+              a.button(href='#/new') Create the first one ↗
+        else
+          .records(class=config.mode)
+            each record, index in visible
+              article.record(data-key=record.id || record.location)
+                if ['shop', 'cars', 'blog'].includes(config.mode)
+                  a.record-art(href='#/items/' + encodeURIComponent(record.id))
+                    img(src=image(record) alt=title(record) width='1536' height='864' loading='lazy')
+                    if config.mode === 'cars'
+                      span.chip= record.availability === 'available' ? 'Available' : 'Reserved'
+                    if config.mode === 'shop'
+                      span.chip= record.category
+                if config.mode === 'kanban'
+                  img.card-thumb(src=footerArt alt='' width='1536' height='864' loading='lazy')
+                .record-body
+                  if config.mode === 'todo'
+                    button.check(type='button' data-click='toggle' data-id=record.id aria-label=(record.completed ? 'Mark incomplete: ' : 'Complete: ') + title(record) aria-pressed=String(record.completed) disabled=busy)= record.completed ? '✓' : '○'
+                  if config.mode === 'kanban'
+                    span.chip= record.status
+                  if config.mode === 'weather'
+                    span.sprite(style='background-image:url(' + sprites + ');background-position:' + ((index % 4) * 100 / 3) + '% center' aria-hidden='true')
+                  a.record-title(href='#/items/' + encodeURIComponent(record.id || record.location))
+                    h3(class=record.completed ? 'completed' : '')= title(record)
+                  p.description= record.description || (config.mode === 'weather' ? (record.is_cached ? 'Forecast cached and ready' : 'Refresh forecast') : '')
+                  if config.mode === 'cars'
+                    p.vehicle-meta= record.year + ' · ' + record.mileage_km.toLocaleString() + ' km · ' + record.body_style
+                    .specs
+                      div
+                        strong= record.range_km + ' km'
+                        small Range
+                      div
+                        strong= record.battery_kwh + ' kWh'
+                        small Battery
+                      div
+                        strong= record.dc_charge_kw + ' kW'
+                        small DC peak
+                  if config.mode === 'shop' || config.mode === 'cars'
+                    .record-bottom
+                      strong.price= money(record.price_cents)
+                      if config.mode === 'shop'
+                        button.button.secondary(type='button' data-click='addToCart' data-id=record.id disabled=busy || record.stock < 1)= record.stock > 0 ? 'Add to bag +' : 'Out of stock'
+                      else
+                        a.text-link(href='#/items/' + record.id)= record.availability === 'available' ? 'Explore & reserve ↗' : 'View details ↗'
+                  if config.mode === 'kanban'
+                    form.move(data-submit='move')
+                      input(type='hidden' name='id' value=record.id)
+                      select(name='status' aria-label='Move ' + title(record))
+                        each status in statuses
+                          option(value=status selected=record.status === status)= status
+                      button(type='submit' disabled=busy) Move →
+                  if ['todo', 'blog'].includes(config.mode)
+                    .record-bottom
+                      span= config.mode === 'todo' ? (record.completed ? 'Completed' : 'In focus') : 'Journal entry'
+                      a.text-link(href='#/items/' + record.id + '/edit') Edit ↗
+        if more
+          button.button.load-more(type='button' data-click='more' disabled=loading || busy) Load more
+      section.editorial
+        img(src=footerArt alt='' width='1536' height='864' loading='lazy')
+        div
+          p.eyebrow= config.footerEyebrow
+          h2= config.footerTitle
+          p= config.footerText
+    else if view === 'editor'
+      section.editor-page
+        a.text-link(href=record ? '#/items/' + record.id : '#/') ← Back
+        p.eyebrow= config.name
+        h1= record ? 'Make it yours.' : config.newTitle
+        form.editor(data-submit='save' data-key='editor-' + (record ? record.id : 'new') + '-' + version)
+          fieldset(disabled=busy)
+            each field in fields
+              if field.name !== 'image_url'
+                label(data-key=field.name)
+                  span= field.label
+                  if field.type === 'textarea'
+                    textarea(name=field.name required=field.required rows='5' maxlength=field.maxlength || '10000')= draft[field.name] || ''
+                  else if field.type === 'select'
+                    select(name=field.name)
+                      each choice in field.options
+                        option(value=choice selected=draft[field.name] === choice)= choice
+                  else if field.type === 'checkbox'
+                    input(type='checkbox' name=field.name checked=draft[field.name])
+                  else
+                    input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength || '140' step=field.step || '1')
+            if config.mode === 'shop'
+              label
+                span Price (CHF)
+                input(type='number' name='price' required min='0' max='1000000' step='0.01' value=draft.price_cents !== undefined ? (draft.price_cents / 100).toFixed(2) : '')
+              label
+                span Product image · PNG, JPEG or WebP · up to 5 MB
+                input(type='file' name='image' accept='image/png,image/jpeg,image/webp' required=!record)
+              if record
+                img.edit-preview(src=image(record) alt='Current product image' width='1536' height='864')
+            button.button(type='submit')= busy ? 'Saving…' : 'Save ' + config.singular
+    else if view === 'cart'
+      section.detail-page
+        a.text-link(href='#/') ← Continue exploring
+        p.eyebrow SAVED FOR YOU
+        h1 Your bag.
+        if !cart.items.length
+          p.empty Your bag is empty. Find something you love in the collection.
+        each item in cart.items
+          article.cart-row(data-key=item.id data-product-id=item.product.id)
+            img(src=image(item.product) alt=item.product.name width='1536' height='864')
+            div
+              a(href='#/items/' + item.product.id)
+                h3= item.product.name
+              p= money(item.product.price_cents) + ' each'
+            form(data-submit='quantity')
+              input(type='hidden' name='id' value=item.id)
+              label
+                span Quantity
+                input(type='number' name='quantity' min='1' max=Math.min(999, item.product.stock) value=item.quantity required)
+              button(type='submit' disabled=busy) Update
+            strong= money(item.line_total_cents)
+            button.text-link(type='button' data-click='removeCart' data-id=item.id disabled=busy) Remove
+        .cart-total
+          span Subtotal
+          strong= money(cart.total_cents)
+        p.muted This is your saved collection. Checkout and payments are not part of this shop.
+    else if view === 'detail' && record
+      section.detail-page
+        a.text-link(href='#/') ← Back to collection
+        if ['shop', 'cars', 'blog'].includes(config.mode)
+          img.detail-image(src=image(record) alt=title(record) width='1536' height='864')
+        p.eyebrow= config.mode === 'cars' ? 'FICTIONAL DEMO INVENTORY · ' + record.availability : config.name
+        h1= title(record)
+        p.detail-description= record.description
+        if config.mode === 'todo'
+          p.chip= record.completed ? 'Completed' : 'To do'
+        if config.mode === 'kanban'
+          p.chip= record.status
+        if config.mode === 'shop'
+          p.price= money(record.price_cents)
+          p.muted= record.stock + ' available · ' + record.category
+          button.button(type='button' data-click='addToCart' data-id=record.id disabled=busy || record.stock < 1) Add to bag +
+        if config.mode === 'cars'
+          p.price= money(record.price_cents)
+          .spec-grid
+            each pair in [['Year', record.year], ['Mileage', record.mileage_km + ' km'], ['Battery', record.battery_kwh + ' kWh'], ['Range', record.range_km + ' km'], ['DC charging peak', record.dc_charge_kw + ' kW'], ['AC charging', record.ac_charge_kw + ' kW'], ['10–80% charge', record.charge_minutes + ' min'], ['Condition', record.condition], ['Battery health', record.battery_health + '%']]
+              div(data-key=pair[0])
+                small= pair[0]
+                strong= pair[1]
+          if reservation
+            .confirmation(role='status')
+              h2 Your car is reserved.
+              p= 'Reservation reference: ' + reservation.reference
+              p Keep this reference. No payment has been taken and no email or SMS has been sent.
+          else if record.availability === 'available'
+            form.editor.reservation(data-submit='reserve' data-key='reserve-' + record.id + '-' + version)
+              h2 Reserve this car.
+              p Leave your details to hold this vehicle. No payment required.
+              fieldset(disabled=busy)
+                label
+                  span Full name
+                  input(name='name' autocomplete='name' required maxlength='120')
+                label
+                  span Email address
+                  input(name='email' type='email' autocomplete='email' required maxlength='254')
+                label
+                  span Phone number
+                  input(name='phone' type='tel' autocomplete='tel' required maxlength='40')
+                button.button(type='submit')= busy ? 'Reserving…' : 'Reserve this car ↗'
+          else
+            p.notice This vehicle is already reserved. Explore the available collection.
+        if config.mode === 'weather'
+          p.muted= 'Updated ' + date(record.fetched_at) + ' · valid until ' + date(record.cache_expires_at)
+          .forecast-grid
+            each period, index in record.forecast
+              article(data-key=period.time)
+                span.sprite(style='background-image:url(' + sprites + ');background-position:' + ((index % 4) * 100 / 3) + '% center' aria-hidden='true')
+                p= date(period.time)
+                strong.temperature= period.temperature + '°C'
+                p= period.weather.description
+                small= 'Feels like ' + period.feels_like + '° · humidity ' + period.humidity + '%'
+                small= 'Wind ' + period.wind.speed + ' m/s'
+        if canCreate
+          .detail-actions
+            a.button.secondary(href='#/items/' + record.id + '/edit') Edit
+            button.text-link(type='button' data-click='askDelete' disabled=busy) Delete
+          if confirmDelete
+            .alert(role='alert')
+              p= 'Permanently delete this ' + config.singular + (['blog', 'kanban'].includes(config.mode) ? ' and its comments?' : '?')
+              button(type='button' data-click='remove' disabled=busy) Delete permanently
+              button(type='button' data-click='cancelDelete') Cancel
+        if ['blog', 'kanban'].includes(config.mode)
+          section.comments
+            h2 Conversation
+            each comment in comments
+              article.comment(data-key=comment.id)
+                form(data-submit='editComment')
+                  input(type='hidden' name='id' value=comment.id)
+                  label
+                    span Author
+                    input(name='author' value=comment.author || '' maxlength='100')
+                  label
+                    span Comment
+                    textarea(name='content' required maxlength='10000')= comment.content
+                  button(type='submit' disabled=busy) Save changes
+                  button(type='button' data-click='deleteComment' data-id=comment.id disabled=busy) Delete comment
+            if commentMore
+              button(type='button' data-click='moreComments' disabled=busy) More comments
+            form.editor(data-submit='comment' data-key='comment-' + version)
+              h3 Add your voice
+              label
+                span Your name
+                input(name='author' maxlength='100')
+              label
+                span Comment
+                textarea(name='content' required maxlength='10000')
+              button.button(type='submit' disabled=busy) Add comment
+    else if loading
+      p.empty(role='status') Loading…
+    else
+      section.empty
+        h1 Page not found.
+        a.button(href='#/') Return home
+  footer.site-footer
+    a.brand(href='#/')= config.name
+    p= config.footerNote
+    a(href='/samples.html') Explore the collection ↗

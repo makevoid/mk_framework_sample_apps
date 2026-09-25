@@ -1,0 +1,55 @@
+{
+  "number": 23,
+  "name": "Matchday",
+  "mode": "crud",
+  "resource": "teams",
+  "singular": "record",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Club name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "code",
+      "label": "Short code",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "color",
+      "label": "Club colour",
+      "type": "color",
+      "required": true
+    },
+    {
+      "name": "home",
+      "label": "Neighbourhood",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "paper": "#101b20",
+  "ink": "#eef3ee",
+  "accent": "#b7eb58",
+  "headline": "Every game. Everything to play for.",
+  "intro": "Your league, from the first whistle to the final four.",
+  "nav": "Overview",
+  "eyebrow": "FOR THE LOVE OF THE GAME",
+  "cta": "Find your next fixture",
+  "meta": "Grassroots football",
+  "imageLabel": "Matchday / Every game matters",
+  "heroAlt": "Floodlit community football ground at dusk",
+  "sectionLabel": "THE NEXT WHISTLE",
+  "sectionTitle": "Coming up",
+  "emptyTitle": "Give your league a home.",
+  "emptyText": "Enter clubs and players, then generate the season.",
+  "newTitle": "Enter a club",
+  "footerEyebrow": "FOR THE FANS",
+  "footerTitle": "Every game matters.",
+  "footerText": "Fictional local competition. All times UTC.",
+  "footerNote": "Built with MK Framework and MkFrame.",
+  "direction": "Floodlit football almanac: midnight ink, pitch green, condensed scores",
+  "tagline": "Every game matters."
+}

@@ -1,0 +1,50 @@
+.modal
+  section.editor(role='dialog' aria-modal='true' aria-label=editor.title)
+    .editor-top
+      span.eyebrow PLAYTEST / THE NEXT ITERATION
+      button.text-button(type='button' data-click='close' disabled=busy aria-label='Close test form') Close ×
+    h2= editor.title
+    if editor.help
+      p.editor-help= editor.help
+    if error
+      .editor-error(role='status')= error
+    form.test-form(data-submit='save' data-input='remember' data-change='remember' data-key=editor.kind + '-' + epoch)
+      each field in editor.fields
+        label(data-key=field.name class=field.type === 'textarea' ? 'wide' : '')
+          span= field.label
+          if field.type === 'textarea'
+            textarea(name=field.name rows='4' required maxlength='20000')= form[field.name] === undefined ? '' : form[field.name]
+          else if field.type === 'select'
+            select(name=field.name required)
+              each option in field.options
+                option(data-key=option.id value=option.id selected=String(form[field.name]) === String(option.id))= option.name
+          else
+            input(name=field.name type=field.type value=form[field.name] === undefined ? '' : form[field.name] required min=field.min max=field.max step=field.type === 'number' ? '1' : null maxlength='300')
+      if editor.kind === 'prototype' || editor.kind === 'scenario'
+        .component-quantities.wide
+          .section-heading
+            h3= editor.kind === 'prototype' ? 'The pieces in the box' : 'The required supply'
+            small 0 = leave out
+          each def in d.definitions
+            .quantity-row(data-key=def.id)
+              div
+                b= def.name
+                if editor.kind === 'prototype'
+                  label.sr-only(for='revision-' + def.id)= def.name + ' proof'
+                  select(id='revision-' + def.id name='revision_' + def.id)
+                    each rev in revisionOptions(def.id)
+                      option(data-key=rev.id value=rev.id selected=Number(form['revision_' + def.id]) === rev.id)= rev.title
+              label
+                span Quantity
+                input(type='number' name='quantity_' + def.id min='0' max='200' step='1' value=form['quantity_' + def.id] || 0 required)
+      if editor.kind === 'start' && setupScenario
+        .setup-preview.wide
+          p= setupScenario.description
+          small= quantities(setupScenario)
+        each i in players
+          label(data-key='player-' + i)
+            span= 'Player ' + (i + 1)
+            input(type='text' name='player_' + i value=form['player_' + i] || '' required maxlength='100' placeholder='Name at the table')
+      .form-footer.wide
+        span Every play leaves a trace.
+        button(type='submit' disabled=busy)= busy ? 'Recording…' : editor.kind === 'close-session' ? 'Close this session ↗' : 'Save to the workbench ↗'

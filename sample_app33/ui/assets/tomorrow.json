@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b839-b190-7db0-8353-da3fc62e7d84",
+  "input": {
+    "prompt": "Use case: stylized-3d. Beautiful editorial artwork for GRIDLIGHT, a playful premium neighborhood energy design studio. Sculptural miniature architecture in matte terracotta orange, butter yellow, lavender and warm white, deep violet soft shadows, finely textured ceramic and painted wood, sophisticated physical model photographed with studio lighting, remarkable craft, elegant negative space. No text, numbers, typography, logos, watermark, UI or borders. Two adjacent small sculptural neighborhood islands connected by an elegant orange curved bridge, one in violet twilight and one in warm yellow daylight, identical modern houses and trees, a conceptual world of two possible days. Landscape composition on pale lavender backdrop.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T05:53:03Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 204798,
+  "completedAt": "2026-09-19T05:53:44Z"
+}

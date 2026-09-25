@@ -1,0 +1,42 @@
+{
+  "number": 26,
+  "name": "Playtest",
+  "mode": "crud",
+  "resource": "games",
+  "singular": "record",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Game name",
+      "required": true
+    },
+    {
+      "name": "description",
+      "label": "Design question",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "paper": "#f3f0f6",
+  "ink": "#38293c",
+  "accent": "#694b87",
+  "headline": "Good games begin with better questions.",
+  "intro": "A tabletop testing studio for prototypes, sessions and the next interesting choice.",
+  "nav": "Workbench",
+  "eyebrow": "THE GAME TESTING STUDIO",
+  "cta": "Assemble a prototype",
+  "meta": "Fictional tabletop experiments",
+  "imageLabel": "Afterglow / Prototype art",
+  "heroAlt": "Illustrated woodland tabletop prototype",
+  "sectionLabel": "THE PEOPLE IN THE RECORD",
+  "sectionTitle": "Make room for the next move.",
+  "emptyTitle": "An open table.",
+  "emptyText": "Begin a game and record its first design question.",
+  "newTitle": "What are you making?",
+  "footerEyebrow": "PRESERVED RESEARCH",
+  "footerTitle": "Every play leaves a trace.",
+  "footerText": "Manual test records. Exact versions. No automated gameplay.",
+  "footerNote": "Built with MK Framework and MkFrame.",
+  "direction": "Lilac tabletop studio, plum type, honey accents, illustrated woodland card racks",
+  "tagline": "People, and the evidence between them."
+}

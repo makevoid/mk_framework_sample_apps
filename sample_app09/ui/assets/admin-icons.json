@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0912a-2e09-7f51-acf5-7a3c5c487493",
+  "input": {
+    "prompt": "A precise 2 by 2 grid of four separate premium miniature 3D icons on a uniform solid very dark graphite background #171b1e. Top left a brushed copper reservation document with a check mark. Top right a brushed copper elegant electric sports car. Bottom left a brushed copper small clock. Bottom right a brushed copper shield with keyhole. Each icon centered exactly in its own quadrant with ample space, all equal scale, soft studio shadows, refined polished copper edges, minimal recognizable silhouettes, straight-on view. No text, no letters, no numbers, no logos, no watermark. This is an icon sprite sheet for a luxury automotive backoffice.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T15:50:55Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 85666,
+  "completedAt": "2026-09-11T15:51:26Z"
+}

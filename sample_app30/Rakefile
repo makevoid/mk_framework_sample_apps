@@ -1,0 +1,28 @@
+# frozen_string_literal: true
+
+require 'rake'
+require 'rbconfig'
+
+ROOT = File.expand_path('..', __dir__)
+NUMBER = 30
+API = File.join(__dir__, 'api')
+
+desc 'Install this API bundle and the shared published npm dependencies; seed demo data'
+task :setup do
+  Dir.chdir(ROOT) { sh RbConfig.ruby, '-S', 'bundle', 'install' }
+  Dir.chdir(API) { sh RbConfig.ruby, '-S', 'bundle', 'install' }
+  Dir.chdir(ROOT) { sh 'npm', 'ci' } unless File.file?(File.join(ROOT, 'node_modules', 'mkframe', 'package.json')) && File.file?(File.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'))
+  Dir.chdir(API) { sh RbConfig.ruby, '-S', 'bundle', 'exec', 'rake', 'db:seed' }
+end
+
+desc 'Start this API and UI together; Ctrl-C stops both'
+task :dev do
+  exec RbConfig.ruby, '-S', 'bundle', 'exec', 'rake', '-f', File.join(ROOT, 'Rakefile'), "start_app[#{NUMBER}]", chdir: ROOT
+end
+
+desc 'Run this API request suite'
+task :spec do
+  Dir.chdir(API) { sh RbConfig.ruby, '-S', 'bundle', 'exec', 'rspec' }
+end
+
+task default: :dev

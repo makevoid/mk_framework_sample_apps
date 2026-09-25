@@ -1,0 +1,48 @@
+section.page-heading
+  div
+    p.eyebrow THE IDENTITY DESK
+    h1 One person. Two records?
+    p A match joins identities. It never erases an original.
+  button(type='button' data-click='edit' data-kind='proposal' disabled=people.filter(p => !p.merged_into_id).length < 2) Compare identities +
+.identity-intro
+  span.identity-symbol ∞
+  p A safe undo is possible until later research depends on the joined identity. Names, events, claims and linked source corrections are checked before separating records.
+.identity-grid
+  each proposal in d.proposals
+    - const merge = mergeFor(proposal.id)
+    article.identity-case(data-key=proposal.id)
+      .case-heading
+        span.eyebrow= 'MATCH / ' + count(proposal.id)
+        span.badge(class=proposal.status)= proposal.status
+      .identity-pair
+        .identity-person
+          img(src=image(people.find(p => p.id === proposal.source_id).portrait) alt='' width='1024' height='1024')
+          a(href='#/person/' + proposal.source_id)= personName(proposal.source_id)
+          small= 'Original #' + proposal.source_id
+        span ≍
+        .identity-person
+          img(src=image(people.find(p => p.id === proposal.target_id).portrait) alt='' width='1024' height='1024')
+          a(href='#/person/' + proposal.target_id)= personName(proposal.target_id)
+          small= 'Primary #' + proposal.target_id
+      p= proposal.reason
+      if merge
+        .merge-decision
+          p= merge.notes
+          small= merge.reviewer + ' / ' + date(merge.created_at)
+        if merge.undone_at
+          p.undo-note= 'Separated again: ' + merge.undo_reason
+        else
+          button.secondary(type='button' data-click='edit' data-kind='undo' data-id=merge.id) Undo if safe ↗
+        details
+          summary Inspect original records before the match
+          each original in JSON.parse(merge.before_state)
+            .original-record(data-key=original.id)
+              strong= '#' + original.id + ' / ' + original.display_name
+              p= original.biography
+              small= 'Born ' + birth(original)
+      else
+        button(type='button' data-click='edit' data-kind='merge' data-id=proposal.id) Review & join identities ↗
+  if !d.proposals.length
+    .empty
+      h2 No identity matches proposed.
+      p Compare two original records when names, places or other evidence suggest the same person.

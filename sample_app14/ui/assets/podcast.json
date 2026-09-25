@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a091c9-6ec6-7a23-8fba-bb8bf60f40a0",
+  "input": {
+    "prompt": "Premium editorial photograph of a professional podcast booth, two microphones on boom arms at small oak table, terracotta acoustic panels, headphones, warm moody light, tidy modern creative space. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T18:44:52Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 176496,
+  "completedAt": "2026-09-11T18:45:26Z"
+}

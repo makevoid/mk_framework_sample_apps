@@ -1,0 +1,18 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f02-f395-7291-bfdc-c4aec65d7988",
+  "input": {
+    "prompt": "One sculptural polished chrome V shaped folded ribbon emblem centered on plain warm off-white background. Refined premium automotive symbol, no actual manufacturer logo, realistic metal and subtle soft shadows. Large symbol readable at 44 pixels. Beautifully art directed, realistic material detail. No text, license plate lettering, logos or watermarks.",
+    "image_size": "square_hd",
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:48:50Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 53896,
+  "completedAt": "2026-09-11T05:49:24Z"
+}

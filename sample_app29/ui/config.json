@@ -1,0 +1,42 @@
+{
+  "number": 29,
+  "name": "Plotshare",
+  "mode": "crud",
+  "resource": "gardens",
+  "singular": "record",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Garden name",
+      "required": true
+    },
+    {
+      "name": "description",
+      "label": "About this shared garden",
+      "type": "textarea",
+      "required": true
+    }
+  ],
+  "paper": "#f7f3e7",
+  "ink": "#333d25",
+  "accent": "#d7663d",
+  "headline": "Your patch. Our place.",
+  "intro": "Make room for neighbors, plan the next growing season and share water with a clear record.",
+  "nav": "Garden plan",
+  "eyebrow": "THE COMMON PATCH",
+  "cta": "Explore the garden",
+  "meta": "A fictional community allotment",
+  "imageLabel": "Plotshare / Good things grow side by side",
+  "heroAlt": "A sunlit shared vegetable allotment",
+  "sectionLabel": "THE PEOPLE IN THE RECORD",
+  "sectionTitle": "Good things grow side by side.",
+  "emptyTitle": "Make room for a garden.",
+  "emptyText": "Draw a small grid and invite fictional households into the plan.",
+  "newTitle": "Begin a shared patch.",
+  "footerEyebrow": "PRESERVED RESEARCH",
+  "footerTitle": "A little room to grow.",
+  "footerText": "Fictional households and locally configured rules. No agronomic advice.",
+  "footerNote": "Built with MK Framework and MkFrame.",
+  "direction": "Butter-cream garden almanac, vermilion and olive, bold geometric type, colored plot blocks and editorial produce still lifes",
+  "tagline": "People, and the evidence between them."
+}

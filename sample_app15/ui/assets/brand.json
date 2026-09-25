@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a091ca-cb53-7283-9e4d-bf95b44f3c5d",
+  "input": {
+    "prompt": "Single sculptural emblem made from a dark olive green glazed ceramic bowl holding two small warm ivory ceramic leaf forms, isolated on pale oatmeal plaster background, minimal tactile still life, soft light. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T18:46:21Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 189962,
+  "completedAt": "2026-09-11T18:46:55Z"
+}

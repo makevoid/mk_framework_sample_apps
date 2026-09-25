@@ -1,0 +1,18 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f02-0e19-71a2-b61c-a76a5b4e79f0",
+  "input": {
+    "prompt": "A single elegant sculptural brand emblem inspired by terracotta clay planters with tiny botanical shoots, blank cream planning cards, peach paper, warm shadows. One simple abstract symbolic form centered large on plain #fbf5ef background. Use the palette #986344. Premium tactile 3D art with refined shadows. No words, letters or watermark. Designed to remain legible as a 44px circular brand mark.",
+    "image_size": "square_hd",
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:47:51Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 93318,
+  "completedAt": "2026-09-11T05:48:29Z"
+}

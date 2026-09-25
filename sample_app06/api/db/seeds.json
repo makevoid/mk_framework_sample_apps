@@ -1,0 +1,17 @@
+{
+  "locations": [
+    "Zurich",
+    "Lisbon",
+    "Kyoto"
+  ],
+  "temperature_changes": [
+    0,
+    2,
+    4,
+    3,
+    0,
+    -2,
+    -3,
+    -1
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b80e-140c-7af3-b8bf-0969e9729de3",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Asset for NIGHTJAR, an exceptionally beautiful contemporary wildlife field atlas, 2030 editorial design. Generated fictional wildlife illustration in the visual language of refined documentary photography, organic fine film grain, remarkable natural detail, muted olive greens and warm cream highlights, gentle cinematic shadows. No text, typography, logo, watermark, borders or UI. A beautiful fictional sedge meadow in early summer, softly waving grasses, a narrow footpath and distant hedgerow, tiny white wildflowers, warm silver dawn light, contemporary editorial landscape photograph, wide composition.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T05:05:25Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 444104,
+  "completedAt": "2026-09-19T05:06:20Z"
+}

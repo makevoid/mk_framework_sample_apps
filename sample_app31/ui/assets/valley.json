@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b7dd-bb3f-7150-a370-1d0184953313",
+  "input": {
+    "prompt": "Premium contemporary 2030 design studio editorial art. Exquisite architectural miniature built from tactile terracotta clay, warm limestone, ivory plaster and tiny sage trees, with vivid clear cobalt and turquoise water. Beautiful physically rendered model photography, crisp sculptural detail, soft warm studio daylight, modern restrained materials, playful sophisticated composition. No text, lettering, numbers, labels, watermark, logo or UI. A wide beautiful imaginary miniature valley with an elegant arched stone aqueduct leading from a spring to a round blue reservoir, branching canals towards two tiny terracotta neighborhoods and orchards. The entire sculpted miniature landscape floats on an irregular low limestone island surrounded by warm off-white negative space, elevated three-quarter view. Architecture feels modern and timeless, charming and rich in detail.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T04:12:37Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 426366,
+  "completedAt": "2026-09-19T04:13:28Z"
+}

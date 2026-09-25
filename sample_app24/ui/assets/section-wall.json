@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b6ee-bfab-7c92-9f45-18e4962fddd9",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Asset type: fictional archaeological field notebook photographic plate for Digsite. Museum-quality editorial photography, tactile material detail, sophisticated 2030 scientific publication art direction. Warm ochre earth and charcoal shadows with restrained mineral green. No words, text, logos, watermarks or interface elements. Close frontal field photograph of an immaculate archaeological trench section, distinct pale windblown silt over a thin compact russet floor over coarse natural gravel. A small blank black and white photographic scale at lower right. Fine roots and granular texture, warm side lighting. No invented objects or writing.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-18T23:51:35Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 606798,
+  "completedAt": "2026-09-18T23:52:41Z"
+}

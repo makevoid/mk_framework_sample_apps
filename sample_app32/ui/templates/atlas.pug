@@ -1,0 +1,86 @@
+section.hero-heading
+  .hero-title
+    span.eyebrow FIELD ATLAS / YOUR PATCH OF THE WORLD
+    h1 Pay attention.<br><em>Leave a trace.</em>
+  .hero-aside
+    span.coordinates 51° — A FICTIONAL PLACE
+    p A flash in the reeds. A shape in the trees.<br>A local record of looking closer, and coming back.
+    .hero-facts
+      div
+        strong= String(d.sites.length).padStart(2,'0')
+        span NAMED PLACES
+      div
+        strong= String(d.visits.length).padStart(2,'0')
+        span RECORDED VISITS
+      div
+        strong= String(d.snapshots.length).padStart(2,'0')
+        span SAVED SUMMARIES
+section.atlas-layout(aria-label='Fictional local field map')
+  .map-panel
+    .map-heading
+      span.eyebrow= d.project.name + ' / FICTIONAL MAP'
+      button.map-zoom(type='button' data-click='zoom' aria-pressed=zoom)= zoom ? '− Wider view' : '+ Look closer'
+    .map-scroll(class=zoom ? 'zoomed' : '')
+      .field-map
+        img.map-image(src=art.fieldMap alt='Illustrated overhead fictional wetland, meadow and woodland; markers locate the field group’s named places.' width='1536' height='1024' fetchpriority='high')
+        svg.route-overlay(viewBox='0 0 1000 650' preserveAspectRatio='none' aria-hidden='true')
+          each route in d.routes
+            polyline(points=routePoints(route) fill='none' stroke='#def665' stroke-width='2' stroke-dasharray='7 8' opacity='.7')
+        each s, i in d.sites
+          button.map-pin(type='button' data-click='site' data-id=s.id style='left:' + s.x + '%;top:' + s.y + '%' class=(site && site.id) === s.id ? 'selected' : '' aria-label='Inspect ' + s.name aria-pressed=(site && site.id) === s.id)
+            span= String(i+1).padStart(2,'0')
+            small= s.name
+        span.map-north(aria-hidden='true') N<br>↑
+    .map-caption
+      span ● Named site
+      span – – Recorded route
+      span Generated landscape · Map positions are fictional
+  aside.site-folio(class=site ? '' : 'empty-folio')
+    if site
+      .folio-top
+        span.eyebrow PLACE / #{String(site.id).padStart(2,'0')}
+        span.pill= site.habitat
+      img.site-image(src=art[site.habitat] alt='Generated illustration of ' + site.habitat + ' habitat' width='1536' height='1024')
+      p.image-note GENERATED HABITAT ILLUSTRATION
+      h2= site.name
+      p.site-description= site.description
+      .site-position
+        span LOCAL MAP POSITION
+        strong= site.x + ' / ' + site.y
+      button.text-button(type='button' data-click='edit' data-kind='site' data-id=site.id) Edit this place ↗
+    else
+      span.eyebrow THE FIRST WAYPOINT
+      h2 Name a place<br>to return to.
+      p Add a site before recording your first visit.
+      button(type='button' data-click='edit' data-kind='site') Add a place ↗
+section.contact-section
+  .section-heading
+    div
+      span.eyebrow= d.visit ? d.visit.date + ' / ' + d.visit.title : 'THE FIELD NOTES'
+      h2 What we noticed.
+    if d.visit
+      a.text-button(href='#/visits') Visit & effort ↗
+      button(type='button' data-click='edit' data-kind='encounter') + Add encounter
+  if encounters.length
+    .contact-grid
+      each e, i in encounters
+        a.contact-card(href='#/encounter/' + e.id data-key=e.id)
+          .contact-image
+            img(src=e.image alt=e.title width='1536' height='1024' loading='lazy')
+            span.contact-index= String(i+1).padStart(2,'0')
+            if e.omitted
+              span.image-badge Linked duplicate
+            else if !e.identification.taxon
+              span.image-badge Unresolved
+          .contact-meta
+            span= clock(e.occurred_minute)
+            span= (e.identification.photos[0] && e.identification.photos[0].source_type) === 'generated' ? 'GENERATED ILLUSTRATION' : 'SOURCE PHOTOGRAPH'
+          h3= e.title
+          .contact-bottom
+            span= (e.identification.taxon && e.identification.taxon.common_name) || 'Identification open'
+            strong= e.count === null ? '? COUNT' : format(e.count) + ' OBSERVED'
+  else
+    .inline-empty
+      h3 A visit starts with attention.
+      p= d.visit ? 'Record the first encounter, including notes, time and an optional count.' : 'Record a visit to begin a contact sheet.'
+      button(type='button' data-click='edit' data-kind=d.visit ? 'encounter' : 'visit')= d.visit ? '+ Add encounter' : '+ Record a visit'

@@ -1,0 +1,44 @@
+[
+  {
+    "title": "A page before the scroll",
+    "description": "Keep a book where the phone usually goes.",
+    "cue": "pour the first coffee",
+    "weekly_goal": 5,
+    "completed": false
+  },
+  {
+    "title": "Find a little outside",
+    "description": "A short walk counts. So does five minutes on the balcony.",
+    "cue": "finish lunch",
+    "weekly_goal": 4,
+    "completed": false
+  },
+  {
+    "title": "Leave a line for tomorrow",
+    "description": "One sentence about what mattered today.",
+    "cue": "put the kettle on at night",
+    "weekly_goal": 3,
+    "completed": false
+  },
+  {
+    "title": "Stretch into the morning",
+    "description": "Shoulders, spine, a deep breath. No equipment needed.",
+    "cue": "brush my teeth",
+    "weekly_goal": 5,
+    "completed": false
+  },
+  {
+    "title": "Make something with my hands",
+    "description": "Drawing, folding, fixing or cooking.",
+    "cue": "close the laptop on Friday",
+    "weekly_goal": 1,
+    "completed": false
+  },
+  {
+    "title": "A slower Sunday breakfast",
+    "description": "A ritual taking a little rest.",
+    "cue": "wake up on Sunday",
+    "weekly_goal": 1,
+    "completed": true
+  }
+]

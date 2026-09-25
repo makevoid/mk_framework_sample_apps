@@ -1,0 +1,18 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f08-8173-7240-9e02-8152c48ddbe5",
+  "input": {
+    "prompt": "A single elegant sculptural brand emblem inspired by cinematic alpine landscape with lake, morning mist and soft billowing clouds, pale blue green atmospheric mountain layers. One simple abstract symbolic form centered large on plain #f1f5f4 background. Use the palette #3f6875. Premium tactile 3D art with refined shadows. No words, letters or watermark. Designed to remain legible as a 44px circular brand mark.",
+    "image_size": "square_hd",
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:54:54Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 84598,
+  "completedAt": "2026-09-11T05:55:31Z"
+}

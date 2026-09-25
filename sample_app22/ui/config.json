@@ -1,0 +1,49 @@
+{
+  "number": 22,
+  "name": "Edition",
+  "mode": "crud",
+  "resource": "pitches",
+  "singular": "record",
+  "fields": [
+    {
+      "name": "title",
+      "label": "Working headline",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "angle",
+      "label": "Reporting angle",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "name": "reporter",
+      "label": "Reporter",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "paper": "#f3f0e8",
+  "ink": "#292b26",
+  "accent": "#a33428",
+  "headline": "Good stories. On the record.",
+  "intro": "A working newsroom for reporting, evidence and the next issue.",
+  "nav": "The desk",
+  "eyebrow": "THE WORKING ISSUE",
+  "cta": "Bring a story to the desk",
+  "meta": "Independent reporting",
+  "imageLabel": "Edition / On the record",
+  "heroAlt": "Working waterfront at dawn",
+  "sectionLabel": "THE RUNNING ORDER",
+  "sectionTitle": "Stories worth following.",
+  "emptyTitle": "A fresh issue.",
+  "emptyText": "Commission a pitch to begin reporting.",
+  "newTitle": "What is the story?",
+  "footerEyebrow": "THE COLOPHON",
+  "footerTitle": "A considered point of view.",
+  "footerText": "Local shared newsroom. Fictional reporting.",
+  "footerNote": "Built with MK Framework and MkFrame.",
+  "direction": "Ivory paper, ink, oxblood editorial marks, documentary photography",
+  "tagline": "Good stories. On the record."
+}

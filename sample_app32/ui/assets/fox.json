@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b808-4b60-7700-9f7f-60ae687cca8b",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Asset for NIGHTJAR, an exceptionally beautiful contemporary wildlife field atlas, 2030 editorial design. Generated fictional wildlife illustration in the visual language of refined documentary photography, organic fine film grain, remarkable natural detail, muted olive greens and warm cream highlights, gentle cinematic shadows. No text, typography, logo, watermark, borders or UI. A red fox standing quietly at the edge of a sedge path, whole fox including its long bushy tail visible centered, rust-red fur and attentive ears, muted wetland grasses, early morning mist and soft light.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T04:59:06Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 183648,
+  "completedAt": "2026-09-19T05:00:19Z"
+}

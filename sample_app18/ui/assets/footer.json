@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09348-6428-76e0-ace1-56955df09b0d",
+  "input": {
+    "prompt": "Orange acrylic waves flowing across perforated white aluminium, panoramic abstract industrial landscape with white negative space. Orange enamel, white perforated aluminium, warm grey surfaces, industrial product design. No text, letters, words, logos, UI, or watermark. Intended as custom website background artwork.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:43:10Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 220628,
+  "completedAt": "2026-09-12T01:43:40Z"
+}

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0934a-59e3-7761-9ce4-2e8798bccaf7",
+  "input": {
+    "prompt": "Four separate silver-blue engraved brass astronomy icons evenly spaced in one horizontal row: telescope, crescent moon, celestial globe, open observing journal. Solid midnight blue background, precise silhouettes, tactile miniature instruments. Midnight blue, silver blue, antique celestial maps, cinematic astronomy observatory. No text, letters, words, logos, UI, or watermark. Intended as custom website illustration or icon asset.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:45:18Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 164684,
+  "completedAt": "2026-09-12T01:45:45Z"
+}

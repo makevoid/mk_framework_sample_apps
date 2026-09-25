@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0976f-a5b2-7b02-889b-b6d7f6be52b4",
+  "input": {
+    "prompt": "Four isolated handcut gouache botanical emblems: seed, sprout, unfurling leaf, blooming flower. Exactly four separate emblems in a horizontal row centered in four equal square cells on butter yellow, plum purple and coral palette, crisp silhouettes, no text, no shadows crossing cell boundaries.",
+    "image_size": {
+      "width": 2048,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T21:04:31Z",
+  "width": 2048,
+  "height": 1024,
+  "bytes": 104580,
+  "completedAt": "2026-09-12T21:04:54Z"
+}

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0915b-a8fd-7ef0-bc97-cb6425a747e5",
+  "input": {
+    "prompt": "Fictional developer infrastructure company logo emblem: three forest green rounded vertical arches of different heights, centered on pale mint background, strong simple geometric identity, no text no letters no watermark.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T16:44:58Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 30408,
+  "completedAt": "2026-09-11T16:45:28Z"
+}

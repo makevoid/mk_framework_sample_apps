@@ -1,0 +1,323 @@
+.shell(style='--sprites: url(' + art.sprites + ')')
+  a.skip(href='#main' data-click='skip') Skip to content
+  header.topbar
+    a.brand(href='#/')
+      img(src=art.brand alt='' width='42' height='42')
+      span signalboard
+    nav(aria-label='Main navigation')
+      a(href='#/' aria-current=view === 'home' ? 'page' : undefined) Feedback
+      a(href='#/roadmap' aria-current=view === 'roadmap' ? 'page' : undefined) Roadmap
+      a(href='#/releases' aria-current=view === 'releases' ? 'page' : undefined) Changelog
+      if admin
+        a(href='#/?status=pending') Moderation
+    .actions
+      if user
+        span.small= user.name
+        button.text-button(type='button' data-click='logout' disabled=busy) Sign out
+      else
+        a.button(href='#/login') Sign in ↗
+  main(id='main' tabindex='-1' aria-busy=loading ? 'true' : 'false')
+    if error
+      .error(role='alert')
+        p= error
+        button(type='button' data-click='retry') Reload page
+    if pendingDelete
+      .confirm(role='alertdialog' aria-label='Confirm deletion')
+        h3 Delete this record?
+        p This removes the record and its associated entries. This cannot be undone.
+        .actions
+          button.danger(type='button' data-click='confirmDelete' disabled=busy) Delete permanently
+          button(type='button' data-click='cancelDelete') Keep it
+    if loading
+      .loading(role='status') Bringing everything into view…
+    else if view === 'login'
+      section.auth
+        .auth-art
+          img(src=art.hero alt='' width='1536' height='1024')
+        form.login-form(data-submit='login' data-key=registering)
+          p.eyebrow YOUR OWN LITTLE CORNER
+          h1= registering ? 'Make yourself at home.' : 'Welcome back.'
+          p Sign in to keep your work with you.
+          if registering
+            label
+              span Your name
+              input(name='name' required maxlength='100' autocomplete='name')
+          label
+            span Email address
+            input(name='email' type='email' required autocomplete='email')
+          label
+            span Password
+            input(name='password' type='password' required minlength='10' maxlength='128' autocomplete=registering ? 'new-password' : 'current-password')
+          button.primary(type='submit' disabled=busy)= registering ? 'Create account' : 'Sign in'
+          button.text-button(type='button' data-click='register')= registering ? 'Already have an account? Sign in' : 'New here? Create an account'
+    else if view === 'missing'
+      .empty
+        h1 A little off the path.
+        p This page could not be found.
+        a.button(href='#/') Back home
+    if !loading && view === 'home'
+      section.hero
+        .hero-copy
+          p.eyebrow
+            span.live-dot
+            |  THE NEXT GOOD THING STARTS HERE
+          h1 Big ideas.
+            br
+            span Clear signals.
+          p Tell us what could be better. Shape what comes next.
+          a.primary.button(href=user ? '#/edit/new' : '#/login') + Share an idea
+          .hero-note Built together. One good idea at a time.
+        img.hero-art(src=art.hero alt='Orange sculptural signal dish on a white industrial plinth' width='1536' height='1024' fetchpriority='high')
+        .hero-stamp OPEN CHANNEL / 018
+      section.board-layout
+        aside.board-side
+          p.eyebrow THE WORKSPACE
+          h2 A product shaped
+            br
+            | by you.
+          p.small.muted Your feedback helps us put our energy in the right places.
+          a.side-link(href='#/roadmap')
+            span.sprite.s1
+            span See the roadmap
+            span ↗
+          a.side-link(href='#/releases')
+            span.sprite.s3
+            span Freshly shipped
+            span ↗
+          if user
+            a.side-link(href='#/?mine=true') My submissions ↗
+          .side-status
+            span.live-dot
+            |  Listening, always.
+        .board-main
+          .row.list-heading
+            h2 The idea board
+            span.small.muted= total + ' ideas in this view'
+          form.filters(data-submit='filter' data-key=JSON.stringify(filters))
+            label.search
+              span.sr-only Search ideas
+              input(name='q' type='search' value=filters.q placeholder='Search for an idea…')
+            label
+              span.sr-only Topic
+              select(name='tag')
+                option(value='') All topics
+                each tag in catalog.tags
+                  option(value=tag selected=filters.tag === tag)= label(tag)
+            label
+              span.sr-only Sort
+              select(name='sort')
+                option(value='votes' selected=filters.sort === 'votes') Most voted
+                option(value='newest' selected=filters.sort === 'newest') Newest first
+            input(type='hidden' name='status' value=filters.status)
+            input(type='hidden' name='mine' value=filters.mine)
+            button(type='submit') Filter
+          .idea-list
+            each item in requests
+              article.idea(data-key=item.id)
+                button.vote(type='button' data-click='vote' data-id=item.id data-voted=item.voted ? 'true' : 'false' aria-label=(item.voted ? 'Remove vote for ' : 'Vote for ') + item.title aria-pressed=item.voted ? 'true' : 'false' disabled=busy || item.status === 'pending' || item.status === 'declined')
+                  span ↑
+                  strong= item.votes
+                a.idea-copy(href='#/requests/' + item.id)
+                  .idea-meta
+                    span.tag= label(item.tag)
+                    span.status(class=item.status)= label(item.status)
+                  h3= item.title
+                  p= item.description
+                  span.small.muted= '#' + item.id + ' · ' + item.author
+                a.idea-arrow(href='#/requests/' + item.id aria-label='Open ' + item.title) ↗
+            if !requests.length
+              .empty
+                h2 No signals yet.
+                p Try another search, or share the first idea.
+          if total > 12
+            .pagination
+              button(type='button' data-click='page' data-delta='-12' disabled=filters.offset === 0) Previous
+              button(type='button' data-click='page' data-delta='12' disabled=filters.offset + 12 >= total) Next
+    if !loading && view === 'roadmap'
+      .page-heading
+        div
+          p.eyebrow FROM POSSIBLE TO POSSIBLE NOW
+          h1 The way forward.
+        a.button(href='#/edit/new') + Share an idea
+      .roadmap
+        each status in ['under_review', 'planned', 'in_progress', 'shipped']
+          section.road-column(data-key=status)
+            .row
+              h2= label(status)
+              span.badge= catalog.counts[status]
+            each item in requests.filter(item => item.status === status)
+              a.road-card(href='#/requests/' + item.id data-key=item.id)
+                span.tag= label(item.tag)
+                h3= item.title
+                .row
+                  span.small= '↑ ' + item.votes + ' signals'
+                  span ↗
+            if catalog.counts[status] > requests.filter(item => item.status === status).length
+              a.button(href='#/?status=' + status) View all ideas →
+    if !loading && view === 'detail' && request
+      a.back(href='#/') ← All feedback
+      .detail-layout
+        article.detail-main
+          .idea-meta
+            span.status(class=request.status)= label(request.status)
+            span.tag= label(request.tag)
+            span.small.muted= '#' + request.id
+          h1= request.title
+          p.detail-author= 'Shared by ' + request.author + ' · ' + date(request.created_at)
+          p.prose= request.description
+          if request.image_url
+            img.request-image(src=image(request.image_url) alt='Screenshot attached to this request' width='900' height='600')
+          if request.merged_into
+            a.button.primary(href='#/requests/' + request.merged_into) Continue at the merged idea →
+          else
+            .actions
+              button.vote.inline(type='button' data-click='vote' data-id=request.id data-voted=request.voted ? 'true' : 'false' aria-pressed=request.voted ? 'true' : 'false' disabled=busy || request.status === 'pending' || request.status === 'declined')= (request.voted ? '✓ Voted · ' : '↑ Add your signal · ') + request.votes
+              if user && (admin || user.id === request.user_id)
+                a.button(href='#/edit/' + request.id) Edit idea
+              if user && (admin || (user.id === request.user_id && request.status === 'pending'))
+                button.text-button(type='button' data-click='askDelete' data-type='requests' data-id=request.id data-after='/') Delete
+          if release
+            a.release-link(href='#/releases/' + release.id)= 'Shipped in: ' + release.title + ' →'
+          section.discussion
+            h2= 'The conversation (' + comments.length + ')'
+            each comment in comments
+              article.comment(data-key=comment.id)
+                .row
+                  strong= comment.author
+                  span.small.muted= date(comment.created_at)
+                p.prose= comment.body
+                if user && (admin || user.id === comment.user_id)
+                  .actions
+                    button.text-button(type='button' data-click='editComment' data-id=comment.id) Edit
+                    button.text-button(type='button' data-click='askDelete' data-type='comments' data-id=comment.id) Delete
+            if draft && draft.type === 'comment'
+              form.comment-edit(data-submit='saveComment' data-key=formKey)
+                label
+                  span Edit your comment
+                  textarea(name='body' required maxlength='2000')= draft.body
+                .actions
+                  button.primary(type='submit' disabled=busy) Save comment
+                  button(type='button' data-click='closeDraft') Cancel
+            else if user && request.status !== 'merged'
+              form.comment-form(data-submit='comment')
+                label
+                  span Add to the conversation
+                  textarea(name='body' required maxlength='2000' placeholder='Share a use case, a detail, or a different perspective…')
+                button.primary(type='submit' disabled=busy) Post comment ↗
+            else if !user
+              a.button(href='#/login') Sign in to join the conversation
+        aside.detail-side
+          h2 Activity log
+          each entry in history
+            .history-item(data-key=entry.id)
+              span.small.muted= date(entry.created_at)
+              strong= label(entry.to_status)
+              if entry.note
+                p.small= entry.note
+          if admin && request.status !== 'merged'
+            form.moderation-form(data-submit='status' data-key=request.version)
+              h2 Maintainer desk
+              label
+                span Status
+                select(name='status')
+                  each status in catalog.statuses.filter(s => s !== 'merged')
+                    option(value=status selected=status === request.status)= label(status)
+              label
+                span Topic
+                select(name='tag')
+                  each tag in catalog.tags
+                    option(value=tag selected=tag === request.tag)= label(tag)
+              label
+                span Link shipped idea to release
+                select(name='release_id')
+                  option(value='') Choose a release
+                  each row in releases
+                    option(value=row.id selected=row.id === request.release_id)= row.title
+              button.primary(type='submit' disabled=busy) Save changes
+            form.merge-form(data-submit='merge')
+              h3 Merge duplicate
+              p.small Comments and unique votes move to the destination. The original keeps its history.
+              label
+                span Destination idea number
+                input(name='target_id' type='number' min='1' required placeholder='e.g. 12')
+              button(type='submit' disabled=busy) Merge into idea
+    if !loading && view === 'editor' && draft
+      form.editor.idea-form(data-submit='saveRequest' data-key=formKey)
+        p.eyebrow MAKE A LITTLE NOISE
+        h1= draft.id ? 'Refine your idea.' : 'What could be better?'
+        p.muted Start with the problem. The best ideas leave room for a conversation.
+        .form-grid
+          label.full
+            span A short, clear title
+            input(name='title' value=draft.title required maxlength='140')
+          label.full
+            span The problem you want to solve
+            textarea(name='description' required maxlength='5000')= draft.description
+          label
+            span Topic
+            select(name='tag')
+              each tag in catalog.tags
+                option(value=tag selected=draft.tag === tag)= label(tag)
+          label
+            span Add a screenshot (optional)
+            input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' disabled=busy)
+          if draft.image_url
+            img.upload-preview(src=image(draft.image_url) alt='Screenshot preview')
+        p.small.muted Submissions and author edits are reviewed before appearing publicly.
+        .actions
+          button.primary(type='submit' disabled=busy)= draft.id ? 'Save idea' : 'Send your signal ↗'
+          a.button(href='#/') Cancel
+    if !loading && view === 'releases'
+      .page-heading
+        div
+          p.eyebrow SMALL STEPS. REAL PROGRESS.
+          h1 Freshly shipped.
+        if admin
+          button.primary(type='button' data-click='newRelease') + Write a release
+      .release-list
+        each row in releases
+          a.release-card(href='#/releases/' + row.id data-key=row.id)
+            p.eyebrow= date(row.date) + (row.published ? ' / RELEASE' : ' / DRAFT')
+            h2= row.title
+            p= row.body.slice(0, 230)
+            span Read the update ↗
+        if !releases.length
+          .empty No releases published yet.
+    if !loading && view === 'release' && release
+      a.back(href='#/releases') ← All releases
+      article.release-detail
+        p.eyebrow= date(release.date) + (release.published ? ' / SHIPPED' : ' / DRAFT')
+        h1= release.title
+        p.prose= release.body
+        h2 Ideas in this release
+        each row in requests
+          a.release-link(href='#/requests/' + row.id data-key=row.id)= row.title + ' ↗'
+        if admin
+          .actions
+            button(type='button' data-click='editRelease') Edit release
+            button(type='button' data-click='askDelete' data-type='releases' data-id=release.id data-after='/releases') Delete release
+    if !loading && (view === 'releases' || view === 'release') && draft
+      form.editor.release-form(data-submit='saveRelease' data-key=formKey)
+        h2 Release notes
+        .form-grid
+          label.full
+            span Title
+            input(name='title' value=draft.title required maxlength='140')
+          label.full
+            span What changed?
+            textarea(name='body' required maxlength='5000')= draft.body
+          label
+            span Date
+            input(name='date' type='date' value=draft.date required)
+          label.check
+            input(name='published' type='checkbox' checked=draft.published)
+            span Publish this release
+        .actions
+          button.primary(type='submit' disabled=busy) Save release
+          button(type='button' data-click='closeDraft') Cancel
+  footer.footer
+    div
+      strong signalboard / A work in progress. Together.
+      p.small Made with MK Framework · Sample 18
+    img(src=art.footer alt='' width='1536' height='1024' loading='lazy')
+    a(href='/samples.html') Explore the collection ↗

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b7b7-d6f0-72f0-9144-7b5fa3b16c68",
+  "input": {
+    "prompt": "Sophisticated fictional-world atlas artwork, delicate hand-inked cartography and translucent watercolor on warm ivory parchment, exquisite miniature detail, muted sage green, slate teal, ochre and dusty coral palette, contemporary premium illustrated atlas art direction. No text, lettering, numbers, labels, symbols resembling letters, map borders, interface or logos. A directly overhead terrain tile of warm ochre sand dunes and softly eroded rock formations, detailed fine stippled ink textures and muted watercolor, no buildings.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T03:31:13Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 388128,
+  "completedAt": "2026-09-19T03:32:33Z"
+}

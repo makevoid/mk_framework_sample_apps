@@ -1,0 +1,56 @@
+{
+  "number": 8,
+  "name": "Gather",
+  "mode": "shop",
+  "resource": "products",
+  "singular": "product",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Product name",
+      "required": true
+    },
+    {
+      "name": "description",
+      "label": "Description",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "name": "category",
+      "label": "Category",
+      "required": true
+    },
+    {
+      "name": "stock",
+      "label": "Stock",
+      "type": "number",
+      "min": 0,
+      "max": 1000000,
+      "required": true
+    },
+    {
+      "name": "image_url"
+    }
+  ],
+  "accent": "#655c3c",
+  "paper": "#f8f5ed",
+  "headline": "Everyday objects. Lasting pleasure.",
+  "intro": "Thoughtfully chosen pieces for slower mornings, warmer spaces, and the small rituals that make a day your own.",
+  "nav": "Collection",
+  "eyebrow": "OBJECTS FOR A CONSIDERED LIFE",
+  "cta": "Explore the collection ↗",
+  "meta": "Thoughtfully made · MkFrame",
+  "imageLabel": "Gather / A new perspective",
+  "heroAlt": "premium lifestyle still life of handmade ivory ceramic cup, linen throw, sculptural amber glass vase and oak tray on warm limestone plinths, morning sun",
+  "sectionLabel": "THE COLLECTION",
+  "sectionTitle": "A few of our favorite things.",
+  "emptyTitle": "Your collection starts here.",
+  "emptyText": "Add your first product with a photo to begin.",
+  "newTitle": "Add something lovely.",
+  "footerEyebrow": "ROOM TO EXPLORE",
+  "footerTitle": "Less, but a little lovelier.",
+  "footerText": "Thoughtfully chosen pieces for slower mornings, warmer spaces, and the small rituals that make a day your own.",
+  "footerNote": "A single-user collection. No checkout or payments.",
+  "direction": "premium lifestyle still life of handmade ivory ceramic cup, linen throw, sculptural amber glass vase and oak tray on warm limestone plinths, morning sun"
+}

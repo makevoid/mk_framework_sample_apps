@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0917c-0a9d-7493-b7ed-20d24a37563b",
+  "input": {
+    "prompt": "A single elegant three-dimensional circular return-arrow emblem in brushed dark green metal on warm ivory, a minimal premium circular economy brand object, centered with breathing room, no typography, no letters, no watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:20:20Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 77702,
+  "completedAt": "2026-09-11T17:20:50Z"
+}

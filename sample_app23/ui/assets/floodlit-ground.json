@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a099dc-1267-7362-aa71-7d8c82b35ff7",
+  "input": {
+    "prompt": "Cinematic editorial sports photography for Matchday amateur football league. An intimate British community football ground at blue hour under brilliant floodlights, rich emerald pitch with crisp white markings, moody navy sky, small packed grandstand, subtle mist catching light, distant players very small. Low sideline wide angle composition, pitch across bottom half, open dark sky upper half. Authentic film grain, premium football magazine, vivid natural green against midnight blue. No text, no logos, no watermarks, no UI.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-13T08:22:11Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 273842,
+  "completedAt": "2026-09-13T08:22:57Z"
+}

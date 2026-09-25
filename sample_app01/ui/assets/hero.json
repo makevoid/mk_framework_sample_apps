@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08eff-09dc-7cd1-bce3-653c49a9d7a3",
+  "input": {
+    "prompt": "Premium editorial website hero photograph: sage green linen notebook, sculptural olive branches, ivory paper, ceramic espresso cup on sunlit limestone desk. Rich tactile material detail, exceptionally art-directed studio photography, natural light, sophisticated magazine composition, generous breathing room, beautiful realistic textures. Horizontal frame suitable for a landscape image panel. No text, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:44:34Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 286848,
+  "completedAt": "2026-09-11T05:45:22Z"
+}

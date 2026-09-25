@@ -1,0 +1,42 @@
+{
+  "name": "Tend",
+  "noun": "ritual",
+  "nav": "My ritual garden",
+  "tagline": "Good things take a little tending.",
+  "fields": [
+    {
+      "name": "title",
+      "label": "Title",
+      "required": true,
+      "maxlength": 100
+    },
+    {
+      "name": "description",
+      "label": "Notes",
+      "type": "textarea",
+      "maxlength": 10000
+    },
+    {
+      "name": "cue",
+      "label": "After I\u2026 \u00b7 the cue for this ritual",
+      "maxlength": 200
+    },
+    {
+      "name": "weekly_goal",
+      "label": "Weekly goal \u00b7 days",
+      "type": "number",
+      "min": 1,
+      "max": 7,
+      "default": 3,
+      "required": true
+    },
+    {
+      "name": "completed",
+      "label": "Pause this ritual",
+      "type": "checkbox"
+    }
+  ],
+  "number": 2,
+  "resource": "todos",
+  "singular": "todo"
+}

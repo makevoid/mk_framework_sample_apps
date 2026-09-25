@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b7bb-83e0-7011-b65a-23815bf15778",
+  "input": {
+    "prompt": "Sophisticated fictional-world atlas artwork, delicate hand-inked cartography and translucent watercolor on warm ivory parchment, exquisite miniature detail, muted sage green, slate teal, ochre and dusty coral palette, contemporary premium illustrated atlas art direction. No text, lettering, numbers, labels, symbols resembling letters, map borders, interface or logos. One exquisite small heraldic medallion depicting a stylized twelve-ray sun above three tiny rolling hills, terracotta coral enamel on aged warm brass, centered isolated on ivory parchment, no shield weapons or text, photographed handmade object with fine inlaid details.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T03:35:14Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 152966,
+  "completedAt": "2026-09-19T03:36:27Z"
+}

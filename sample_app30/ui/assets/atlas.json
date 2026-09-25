@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b7c2-5ffb-71d2-aa13-21d040cf710d",
+  "input": {
+    "prompt": "Sophisticated fictional-world atlas artwork, delicate hand-inked cartography and translucent watercolor on warm ivory parchment, exquisite miniature detail, muted sage green, slate teal, ochre and dusty coral palette, contemporary premium illustrated atlas art direction. No text, lettering, numbers, labels, symbols resembling letters, map borders, interface or logos. A beautiful directly overhead imaginary peninsula atlas landscape, intricate coastlines, tiny mountains, forests, waterways and miniature settlements connected by delicate trails. A rich invented geography on ivory parchment with no text, no grid, no labels, and plenty of organic watercolor detail.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T03:42:44Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 602602,
+  "completedAt": "2026-09-19T03:43:46Z"
+}

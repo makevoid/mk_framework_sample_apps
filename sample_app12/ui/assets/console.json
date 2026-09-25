@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0917b-6829-7fc1-aa36-2a9d9d10be9b",
+  "input": {
+    "prompt": "Photorealistic catalog photograph of an unbranded handheld gaming console and a small charcoal wireless controller on warm pale gray tabletop, soft natural light, muted green screen. No text, logos, watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T17:19:39Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 148638,
+  "completedAt": "2026-09-11T17:20:20Z"
+}

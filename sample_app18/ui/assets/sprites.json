@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09347-f904-76e2-8489-93285d898665",
+  "input": {
+    "prompt": "Four separate miniature orange enamel icons in a precisely aligned horizontal row of equal quarter widths: speech bubble, road sign, rising arrow, launch rocket. Clear isolated silhouettes, white background. Orange enamel, white perforated aluminium, warm grey surfaces, industrial product design. No text, letters, words, logos, UI, or watermark. Intended as custom website illustration or icon asset.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-12T01:42:42Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 67180,
+  "completedAt": "2026-09-12T01:43:09Z"
+}

@@ -1,0 +1,291 @@
+.shell
+  a.skip(href='#main' data-click='skip') Skip to content
+  header.header
+    a.wordmark(href='#/' aria-label='Studio Hours home') STUDIO
+      span HOURS®
+    nav(aria-label='Main navigation')
+      a(href='#/') Spaces & gear
+      a(href='#/bookings') Your bookings
+      if user && user.role === 'admin'
+        a(href='#/desk') Studio desk
+    if user
+      button.account(data-click='logout' disabled=busy) Sign out ↗
+    else
+      a.account(href='#/login') Sign in ↗
+  .ticker
+    span SPACE TO THINK. ROOM TO MAKE.
+    span ZURICH / EUROPE–ZURICH TIME
+  main#main(tabindex='-1' aria-busy=(loading || busy) ? 'true' : 'false')
+    if error
+      .alert(role='alert')
+        strong= error
+        button(data-click='retry') Reload
+    if loading
+      .loading Loading the studio…
+    else if view === 'browse'
+      section.hero
+        .hero-type
+          .eyebrow INDEPENDENT SPACES. SHARED POSSIBILITIES.
+          h1 MAKE
+            br
+            | ROOM.
+          .hero-bottom
+            p A meeting of minds. A new sound. Your next big idea. Find the space to make it happen.
+            button.round-arrow(data-click='explore' aria-label='Explore spaces') ↘
+          .hero-code SH—014 / BOOK YOUR NEXT CHAPTER
+        .hero-visual
+          img(src=art.hero alt='Sunlit creative studio with a long communal table and sculptural orange chairs' width='1536' height='1024' fetchpriority='high')
+          .image-tag YOUR IDEAS LOOK GOOD IN HERE.
+          .circle-stamp OPEN
+            br
+            | TO IDEAS
+      section#spaces.section
+        .section-heading
+          h2 THE SPACE
+            span IS YOURS.
+          p Rooms to gather. Gear to go further.
+        form.filters(data-submit='filter' data-key=JSON.stringify(filters))
+          label
+            span FIND YOUR SPACE
+            input(name='q' placeholder='Search spaces or gear' value=filters.q)
+          label
+            span WHAT ARE YOU MAKING?
+            select(name='kind')
+              option(value='') All spaces & gear
+              each kind in catalog.kinds
+                option(data-key=kind value=kind selected=filters.kind === kind)= label(kind)
+          button(type='submit') Find a space ↗
+        if resources.length
+          .resource-grid
+            each item in resources
+              article.resource-card(data-id=item.id)
+                a.card-photo(href='#/resources/' + item.id)
+                  img(src=image(item.image_url) alt=item.name width='1536' height='1024' loading='lazy')
+                  span.number= '0' + item.id
+                  span.kind= label(item.kind)
+                .card-body
+                  .card-top
+                    h3
+                      a(href='#/resources/' + item.id)= item.name
+                    span= item.kind === 'equipment' ? '01 KIT' : item.capacity + ' PEOPLE'
+                  p= item.description
+                  a.card-link(href='#/resources/' + item.id) Check availability
+                    span ↗
+        else
+          .empty No spaces match. Try another search.
+    else if view === 'detail' && resource
+      .detail-heading.section
+        a.back(href='#/') ← ALL SPACES & GEAR
+        .eyebrow= label(resource.kind) + ' / ' + resource.capacity + ' CAPACITY'
+        h1= resource.name
+        p= resource.description
+      .detail-layout.section
+        .resource-info
+          img.detail-photo(src=image(resource.image_url) alt=resource.name width='1536' height='1024')
+          h2 READY WHEN YOU ARE.
+          p= resource.amenities
+          h3 OPENING HOURS
+          .hours-list
+            each day in weekdays
+              .hours-row(data-key=day)
+                span= day
+                strong= resource.opening_hours.find(h => h.weekday === weekdays.indexOf(day)) ? hm(resource.opening_hours.find(h => h.weekday === weekdays.indexOf(day)).opens) + '–' + hm(resource.opening_hours.find(h => h.weekday === weekdays.indexOf(day)).closes) : 'Closed'
+        .booking-panel
+          .eyebrow YOUR TIME. YOUR SPACE.
+          h2 BOOK IT IN.
+          p All times Europe/Zurich. Bookings are one-off, in 15-minute increments.
+          .date-nav
+            button(data-click='day' data-delta='-1' aria-label='Previous day') ←
+            label
+              span DATE
+              input(type='date' value=date data-change='changeDate' aria-label='Booking date')
+            button(data-click='day' data-delta='1' aria-label='Next day') →
+          h3= dateLabel(date)
+          if availability.opening
+            .legend
+              span Available
+              span.unavailable Reserved / unavailable
+            .slots(aria-label='Quarter-hour availability')
+              each slot in availability.slots
+                button.slot(data-key=slot.id data-click='chooseSlot' data-minute=slot.id disabled=!slot.available || !user class=slot.available ? 'free' : 'taken' aria-label=slot.time + (slot.available ? ' available' : ' unavailable'))= slot.time
+          else
+            .empty The studio is closed on this day. Choose another date.
+          if availability.events.length
+            .day-events
+              each entry in availability.events
+                .event(data-key=entry.id class=entry.kind)
+                  strong= clock(entry.starts_at) + '–' + clock(entry.ends_at)
+                  span= entry.label
+          if confirmed
+            .confirmation(role='status')
+              h3 YOU’RE BOOKED.
+              p= stamp(confirmed.starts_at) + '–' + clock(confirmed.ends_at)
+              a(href='#/bookings') See your bookings ↗
+          else if user && availability.opening
+            form.book-form(data-submit='book' data-key=version)
+              .form-row
+                label Start time
+                  input(type='time' name='start_time' step='900' value=hm(availability.opening.opens) required)
+                label End time
+                  input(type='time' name='end_time' step='900' value=hm(Math.min(availability.opening.opens + 60, availability.opening.closes)) required)
+              label What are you working on?
+                input(name='purpose' placeholder='A team workshop, your next recording…' minlength='2' maxlength='200' required)
+              button.primary(type='submit' disabled=busy) Reserve this time ↗
+          else if !user
+            a.primary(href='#/login') Sign in to book ↗
+    else if view === 'login'
+      section.login-layout
+        .login-art
+          img(src=art.podcast alt='A recording booth ready for your next conversation' width='1536' height='1024')
+          h1 YOUR NEXT
+            br
+            | GOOD IDEA
+            br
+            | STARTS HERE.
+        .login-panel
+          .eyebrow WELCOME TO THE STUDIO
+          h2= registering ? 'MAKE YOURSELF AT HOME.' : 'YOU’RE IN GOOD COMPANY.'
+          form(data-submit='login' data-key=registering)
+            if registering
+              label Your name
+                input(name='name' autocomplete='name' required maxlength='100')
+            label Email
+              input(name='email' type='email' autocomplete='email' required)
+            label Password
+              input(name='password' type='password' minlength='10' maxlength='128' autocomplete=registering ? 'new-password' : 'current-password' required)
+            button.primary(type='submit' disabled=busy)= registering ? 'Create account ↗' : 'Sign in ↗'
+          button.text-button(data-click='toggleRegister')= registering ? 'Already a member? Sign in' : 'New here? Create an account'
+          .demo-note Demo member: member@studio.test / member144556
+    else if view === 'bookings'
+      section.section
+        .section-heading
+          h1= user && user.role === 'admin' ? 'ON THE BOOKS.' : 'YOUR NEXT SESSIONS.'
+          a.primary(href='#/') Book something new ↗
+        p Europe/Zurich time. Cancel upcoming bookings here to release the space.
+        form.filters(data-submit='bookingFilter' data-key=JSON.stringify(filters))
+          label Date
+            input(type='date' name='date' value=filters.date)
+          label Status
+            select(name='status')
+              option(value='') All statuses
+              option(value='confirmed' selected=filters.status === 'confirmed') Confirmed
+              option(value='cancelled' selected=filters.status === 'cancelled') Cancelled
+          button(type='submit') Filter bookings
+        if !bookings.length
+          .empty Nothing on the calendar yet. Make room for your next idea.
+        each booking in bookings
+          article.booking-row(data-id=booking.id)
+            .booking-date= stamp(booking.starts_at)
+            .booking-description
+              span.eyebrow= booking.status
+              h3= booking.resource_name
+              p= booking.purpose
+              if booking.member_name
+                p= 'Booked by ' + booking.member_name
+            strong= clock(booking.starts_at) + '–' + clock(booking.ends_at)
+            if canCancel(booking)
+              button(data-click='cancel' data-id=booking.id disabled=busy) Cancel booking
+    else if view === 'desk'
+      section.section
+        .section-heading
+          h1 STUDIO DESK.
+          a.primary(href='#/edit/new') Add resource ↗
+        p Manage the spaces, opening hours and maintenance calendar.
+        .desk-resources
+          each item in catalog.resources
+            .desk-row(data-id=item.id)
+              img(src=image(item.image_url) alt='' width='1536' height='1024')
+              h3= item.name
+              span= item.active ? 'Accepting bookings' : 'Hidden from directory'
+              a(href='#/edit/' + item.id) Edit resource ↗
+        .desk-columns
+          .panel
+            h2 BLOCK SOME TIME.
+            p Maintenance blocks cannot overlap confirmed bookings.
+            form(data-submit='block')
+              label Resource
+                select(name='resource_id' required)
+                  each item in catalog.resources
+                    option(value=item.id)= item.name
+              label Date
+                input(type='date' name='date' min=catalog.today required)
+              .form-row
+                label Start
+                  input(type='time' name='start_time' step='900' value='09:00' required)
+                label End
+                  input(type='time' name='end_time' step='900' value='10:00' required)
+              label Reason
+                input(name='reason' minlength='2' maxlength='200' required)
+              button.primary(type='submit' disabled=busy) Add maintenance block
+          .panel
+            h2 MAINTENANCE.
+            if !blocks.length
+              .empty No upcoming blocks.
+            each block in blocks
+              .block-card(data-id=block.id)
+                h3= block.resource_name
+                p= stamp(block.starts_at) + '–' + clock(block.ends_at)
+                p= block.reason
+                button(data-click='unblock' data-id=block.id disabled=busy) Remove block
+    else if view === 'editor'
+      section.section.editor-section
+        a.back(href='#/desk') ← STUDIO DESK
+        h1= draft.id ? 'FINE-TUNE THE SPACE.' : 'MAKE MORE ROOM.'
+        form.editor(data-submit='saveResource' data-key=version)
+          .desk-columns
+            .panel
+              label Resource name
+                input(name='name' value=draft.name minlength='2' maxlength='100' required)
+              label Description
+                textarea(name='description' minlength='10' maxlength='5000' required)= draft.description
+              .form-row
+                label Kind
+                  select(name='kind')
+                    each kind in catalog.kinds
+                      option(data-key=kind value=kind selected=draft.kind === kind)= label(kind)
+                label Capacity
+                  input(type='number' name='capacity' min='1' max='100' value=draft.capacity required)
+              label Amenities
+                textarea(name='amenities' maxlength='1000')= draft.amenities
+              label.check
+                input(type='checkbox' name='active' checked=draft.active)
+                span Accept new bookings
+              label Photo
+                select(name='image_url')
+                  each key in ['meeting', 'podcast', 'camera', 'hero']
+                    option(data-key=key value=key selected=draft.image_url === key)= key
+                  if draft.image_url.startsWith('/uploads/')
+                    option(value=draft.image_url selected) Uploaded photo
+              img.upload-preview(src=image(draft.image_url) alt='Resource photograph' width='1536' height='1024')
+              label Upload a photo (PNG, JPEG, WebP · up to 5 MB)
+                input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' disabled=busy)
+            .panel
+              h2 OPENING HOURS.
+              p Europe/Zurich time. Unchecked days are closed. Changes must preserve existing bookings.
+              each day in weekdays
+                .opening-row(data-key=day)
+                  label.check
+                    input(type='checkbox' name='day' + weekdays.indexOf(day) checked=draft.opening_hours.some(h => h.weekday === weekdays.indexOf(day)))
+                    span= day
+                  input(type='time' name='opens' + weekdays.indexOf(day) step='900' value=hm((draft.opening_hours.find(h => h.weekday === weekdays.indexOf(day)) || {opens:480}).opens) aria-label=day + ' opens')
+                  input(type='time' name='closes' + weekdays.indexOf(day) step='900' value=hm((draft.opening_hours.find(h => h.weekday === weekdays.indexOf(day)) || {closes:1200}).closes) aria-label=day + ' closes')
+          button.primary(type='submit' disabled=busy) Save resource ↗
+    else
+      .empty This space could not be found.
+    if !loading && (view === 'browse' || view === 'bookings') && total > (view === 'browse' ? 12 : 20)
+      .pagination
+        button(data-click='previous' disabled=offset === 0) ← Previous
+        span= offset + 1 + '–' + Math.min(offset + (view === 'browse' ? 12 : 20), total) + ' of ' + total
+        button(data-click='next' disabled=offset + (view === 'browse' ? 12 : 20) >= total) Next →
+  footer
+    .footer-art
+      img(src=art.footer alt='' width='1536' height='1024' loading='lazy')
+    .footer-copy
+      span.eyebrow GOOD SPACE. GOOD COMPANY.
+      h2 SEE YOU
+        br
+        | IN THE STUDIO.
+      a(href='#/') Make room ↗
+      .footer-meta
+        span STUDIO HOURS® / ZURICH
+        a(href='/samples.html') THE SAMPLE COLLECTION ↗

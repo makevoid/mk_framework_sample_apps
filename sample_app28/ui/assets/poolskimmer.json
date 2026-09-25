@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b772-6380-7d42-9ff9-e436e37b9cc6",
+  "input": {
+    "prompt": "Premium original miniature nature artwork for a futuristic fictional ecosystem sandbox named Biome. Tactile natural-history stop-motion realism, jewel-like botanical detail, deep almost-black forest-green studio backdrop, gentle luminous mint accents and faint lilac rim lighting, sophisticated curious mood, beautifully composed. No writing, text, labels, letters, numbers, logos, watermark or UI. Macro natural-history portrait of a fictional tiny aquatic grazer: a smooth rounded opalescent teal creature with four paddle-like feet, a delicate translucent lilac back fin and small black eyes, resting beside a shallow reflective pool on dark moss. Sophisticated whimsical biological miniature, precise reflections.",
+    "image_size": {
+      "width": 1024,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T02:15:22Z",
+  "width": 1024,
+  "height": 1024,
+  "bytes": 172798,
+  "completedAt": "2026-09-19T02:16:39Z"
+}

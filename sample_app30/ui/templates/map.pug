@@ -1,0 +1,24 @@
+svg.hex-map(viewBox='0 0 ' + canvas.width + ' ' + canvas.height role='group' aria-label='Illustrated hex map of ' + canvas.map.world.name class=interactive ? layer : 'political')
+  defs
+    each hex in canvas.hexes
+      pattern(id=prefix + '-terrain-' + hex.id data-key=hex.id patternUnits='userSpaceOnUse' viewBox='0 0 72 72' x=hex.x - 36 y=hex.y - 36 width='72' height='72')
+        image(href=image(hex.terrain.terrain) x='0' y='0' width='72' height='72' preserveAspectRatio='xMidYMid slice')
+    marker(id=prefix + '-river-arrow' viewBox='0 0 8 8' refX='5' refY='4' markerWidth='3' markerHeight='3' orient='auto')
+      path(d='M 0 0 L 8 4 L 0 8 z' fill='#4d8a9a')
+  each hex in canvas.hexes
+    g.hex-cell(data-key=hex.id data-click=interactive ? 'cell' : null data-id=hex.id role=interactive ? 'button' : null tabindex=interactive ? '0' : null aria-label=coordinate(hex) + ', ' + hex.terrain.terrain + (hex.faction ? ', ' + hex.faction.name : ', unclaimed') aria-pressed=interactive ? (cell && cell.id === hex.id ? 'true' : 'false') : null class=interactive && cell && cell.id === hex.id ? 'selected' : '')
+      polygon.hex-ground(points=hex.points fill='url(#' + prefix + '-terrain-' + hex.id + ')')
+      polygon.hex-tint(points=hex.points fill=hex.faction ? colors[hex.faction.color] : 'transparent' stroke=hex.faction ? colors[hex.faction.color] : '#8b8b72')
+      text.hex-coordinate(x=hex.x y=hex.y - 23 text-anchor='middle')= coordinate(hex)
+      if hex.terrain.outlet
+        circle.outlet-ring(cx=hex.x cy=hex.y r='10')
+        text.outlet-glyph(x=hex.x y=hex.y + 3 text-anchor='middle') ◎
+      if hex.settlement
+        circle.settlement-marker(cx=hex.x cy=hex.y r='7')
+        text.settlement-glyph(x=hex.x y=hex.y + 3 text-anchor='middle')= hex.settlement.kind === 'citadel' ? '◆' : hex.settlement.kind === 'harbor' ? '⚓' : '•'
+        text.settlement-label(x=hex.x y=hex.y + 21 text-anchor='middle')= hex.settlement.name
+  g.map-links(pointer-events='none')
+    each road in canvas.roads
+      line.road-line(data-key=road.id x1=road.from.x y1=road.from.y x2=road.to.x y2=road.to.y)
+    each river in canvas.rivers
+      line.river-line(data-key=river.id x1=river.from.x y1=river.from.y x2=river.to.x y2=river.to.y marker-end='url(#' + prefix + '-river-arrow)')

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f03-e6cc-7c90-a6d9-3f5dfb879997",
+  "input": {
+    "prompt": "A perfectly aligned row of four separate 3D miniature icons: battery, lightning charging plug, curved road, calendar. One centered in each equal-width quarter of frame, identical scale and generous padding, brushed chrome and muted sage clay, warm off-white plain background, premium automotive icon sprite sheet. Beautifully art directed, realistic material detail. No text, license plate lettering, logos or watermarks.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:49:52Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 73084,
+  "completedAt": "2026-09-11T05:50:19Z"
+}

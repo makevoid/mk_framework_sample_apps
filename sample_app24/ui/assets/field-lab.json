@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b6f1-423a-7ce0-b7b4-13b6e717b44c",
+  "input": {
+    "prompt": "Use case: photorealistic-natural. Asset type: fictional archaeological field notebook photographic plate for Digsite. Museum-quality editorial photography, tactile material detail, sophisticated 2030 scientific publication art direction. Warm ochre earth and charcoal shadows with restrained mineral green. No words, text, logos, watermarks or interface elements. Quiet archaeological field laboratory at dusk: linen-covered workbench, shallow trays of ceramic fragments, magnifying lens and blank paper tags, open window looking across a fictional ochre desert excavation, sophisticated amber and cool green light, cinematic editorial photograph. No text, no people.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-18T23:54:19Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 263424,
+  "completedAt": "2026-09-18T23:55:08Z"
+}

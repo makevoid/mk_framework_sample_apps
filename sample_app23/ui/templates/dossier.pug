@@ -1,0 +1,155 @@
+a.back-link(href='#/fixtures') ← Fixtures & results
+section.match-banner
+  img(src=ball alt='' width='1536' height='1024')
+  .match-banner-copy
+    p.eyebrow= d.stage.name + ' / MATCHWEEK ' + String(f.round).padStart(2,'0')
+    h1= f.home.name + ' vs ' + f.away.name
+    p= date(f.starts_at) + ' · ' + time(f.starts_at) + ' UTC · ' + f.venue.name
+    span.status(class=result && result.status === 'disputed' ? 'warning' : '')= statusLabel(f)
+    if result
+      .big-score= result.home_score + ' — ' + result.away_score
+    else
+      .big-score= time(f.starts_at)
+.match-layout
+  section
+    .section-heading
+      h2 The match sheet
+      span.tag= ['draft','scheduled'].includes(f.status) ? 'SELECT YOUR LINEUPS' : 'LINEUPS LOCKED'
+    .lineup-grid
+      each side in [f.home, f.away]
+        .lineup-team(data-key=side.id)
+          h3.club-label
+            span.crest(style='--club:' + side.color)= side.code
+            span= side.name
+          each member in d.memberships.filter(m => m.team_id === side.id)
+            .player-row(data-key=member.id)
+              span.shirt= member.shirt_number
+              div
+                strong= member.player.name
+                small= member.player.position
+              if ['draft','scheduled'].includes(f.status)
+                form(data-submit='operation' data-operation=selected(member.id) ? 'remove_lineup' : 'add_lineup')
+                  input(type='hidden' name='id' value=f.id)
+                  input(type='hidden' name='version' value=f.version)
+                  input(type='hidden' name='membership_id' value=member.id)
+                  button.small(type='submit' disabled=busy aria-label=(selected(member.id) ? 'Remove ' : 'Select ') + member.player.name)= selected(member.id) ? '✓ In XI' : '+ Select'
+              else
+                span.tag= selected(member.id) ? 'Played' : 'Not selected'
+          if !d.memberships.some(m => m.team_id === side.id)
+            p No registered players. Add players and roster places before starting the stage.
+    if f.status === 'scheduled'
+      form.action-box(data-submit='operation' data-operation='kickoff')
+        input(type='hidden' name='id' value=f.id)
+        input(type='hidden' name='version' value=f.version)
+        h3 Ready for the first whistle?
+        p Select at least one eligible player per club. Kickoff locks the match sheet.
+        button.primary(type='submit' disabled=busy) Kick off match →
+    if ['draft','scheduled'].includes(f.status)
+      details.panel
+        summary Move this fixture
+        if f.conflicts.length
+          p.warning-text= f.conflicts.join(' · ')
+        form.form-stack.reschedule(data-submit='operation' data-operation='reschedule' data-key='schedule-' + epoch)
+          input(type='hidden' name='id' value=f.id)
+          input(type='hidden' name='version' value=f.version)
+          label Ground
+            select(name='venue_id' required)
+              each venue in venues
+                option(data-key=venue.id value=venue.id selected=venue.id === f.venue_id)= venue.name
+          label Kickoff (UTC)
+            input(type='datetime-local' name='starts_at' value=datetime(f.starts_at) required)
+          label Final whistle (UTC)
+            input(type='datetime-local' name='ends_at' value=datetime(f.ends_at) required)
+          button(type='submit' disabled=busy) Save schedule
+    .section-heading
+      h2 Result history
+      span.eyebrow THE OFFICIAL RECORD
+    if !d.results.length
+      p.muted No score submitted yet. Start the match to record the result.
+    each entry in d.results
+      article.history-entry(data-key=entry.id)
+        .history-title
+          strong= entry.home_score + ' : ' + entry.away_score
+          span.status(class=entry.status === 'disputed' ? 'warning' : '')= entry.status
+        p= 'Submitted by ' + entry.submitted_by + ' · ' + date(entry.created_at)
+        if entry.winner_team_id && entry.home_score === entry.away_score
+          p= 'Shootout winner: ' + team(entry.winner_team_id).name
+        each dispute in d.disputes.filter(item => item.result_submission_id === entry.id)
+          blockquote(data-key=dispute.id)= 'Dispute (' + dispute.status + '): ' + dispute.reason
+        each decision in d.decisions.filter(item => item.result_submission_id === entry.id)
+          p.decision(data-key=decision.id)= decision.reviewer + ': ' + decision.reason
+  aside.match-actions
+    p.eyebrow THE REFEREE’S NOTEBOOK
+    h2 Next decision
+    if f.status === 'started'
+      form.form-stack.result-form(data-submit='operation' data-operation='submit_result' data-key='result-' + epoch)
+        input(type='hidden' name='id' value=f.id)
+        input(type='hidden' name='version' value=f.version)
+        h3 Record the full-time score
+        .score-inputs
+          label= f.home.code
+            input(type='number' name='home_score' min='0' max='99' required value='0')
+          span :
+          label= f.away.code
+            input(type='number' name='away_score' min='0' max='99' required value='0')
+        if d.stage.kind === 'knockout'
+          label Shootout winner (if drawn)
+            select(name='winner_team_id')
+              option(value='') No shootout
+              option(value=f.home.id)= f.home.name
+              option(value=f.away.id)= f.away.name
+        label Match official
+          input(name='submitted_by' required placeholder='Your name')
+        button.primary(type='submit' disabled=busy) Submit result →
+    else if result && ['pending','disputed'].includes(result.status)
+      form.form-stack.confirm-result(data-submit='operation' data-operation='confirm_result' data-key='confirm-' + epoch)
+        input(type='hidden' name='id' value=result.id)
+        input(type='hidden' name='version' value=result.version)
+        h3= result.status === 'disputed' ? 'Resolve the disputed score' : 'Confirm the match card'
+        p Confirm this score after checking the match card, or record a corrected result below.
+        label Reviewer
+          input(name='reviewer' required placeholder='League official')
+        label Decision notes
+          textarea(name='reason' required rows='3' placeholder='What evidence supports this score?')
+        button.primary(type='submit' disabled=busy) Confirm this score →
+    else if result && result.status === 'confirmed'
+      .action-box
+        h3 All in the book.
+        p This confirmed score counts towards the standings.
+        a.text-link(href='#/standings') See the league table ↗
+    else
+      p.muted Select lineups and start the match. Its score will appear here after full time.
+    if result && ['pending','confirmed'].includes(result.status) && f.status !== 'void'
+      details.panel
+        summary Dispute this score
+        form.form-stack.dispute-form(data-submit='operation' data-operation='dispute' data-key='dispute-' + epoch)
+          input(type='hidden' name='id' value=result.id)
+          input(type='hidden' name='version' value=result.version)
+          label Reason for dispute
+            textarea(name='reason' required rows='3')
+          p.hint Disputes remove this result from the standings and block dependent advancement.
+          button(type='submit' disabled=busy) Open a dispute
+    if result && f.status === 'completed'
+      details.panel
+        summary Correct the result
+        form.form-stack.correction-form(data-submit='operation' data-operation='correct_result' data-key='correction-' + epoch)
+          input(type='hidden' name='id' value=f.id)
+          input(type='hidden' name='version' value=f.version)
+          .score-inputs
+            label= f.home.code
+              input(type='number' name='home_score' min='0' max='99' required value=result.home_score)
+            span :
+            label= f.away.code
+              input(type='number' name='away_score' min='0' max='99' required value=result.away_score)
+          if d.stage.kind === 'knockout'
+            label Shootout winner (if drawn)
+              select(name='winner_team_id')
+                option(value='') No shootout
+                option(value=f.home.id)= f.home.name
+                option(value=f.away.id)= f.away.name
+          label Reviewer
+            input(name='reviewer' required)
+          label Reason & supporting evidence
+            textarea(name='reason' required rows='3')
+          p.hint If a dependent knockout game has started, this becomes a competition review. Existing participants remain in place until a recorded decision.
+          button(type='submit' disabled=busy) Submit corrected score

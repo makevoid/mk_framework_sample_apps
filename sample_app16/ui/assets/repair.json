@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a09208-f04d-7881-9a3b-7be4efe7b04e",
+  "input": {
+    "prompt": "Editorial risograph poster artwork, overhead hands repairing a vintage radio at a community repair cafe, grainy duotone mint and black photography, warm vermilion paper circle in corner, torn paper edges, art-school print aesthetic, dark backdrop. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T19:54:14Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 522622,
+  "completedAt": "2026-09-11T19:54:48Z"
+}

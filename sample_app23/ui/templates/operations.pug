@@ -1,0 +1,110 @@
+.page-heading
+  div
+    p.eyebrow BEHIND EVERY GREAT MATCHDAY
+    h1 The league office
+  .button-group
+    if c.status === 'planning'
+      a.button(href='#/edit/competitions/' + c.id) Edit competition rules
+    a.button.primary(href='#/new/competitions') + New competition
+.office-summary
+  div
+    h2= c.name
+    p= c.season + ' · Win ' + c.win_points + ' / Draw ' + c.draw_points + ' / Loss 0'
+    p Rules freeze when fixtures are generated. Rosters lock when a stage starts.
+  span.status(class=c.status === 'review' ? 'warning' : '')= c.status
+.office-grid
+  section.panel
+    p.eyebrow 01 / BUILD THE SEASON
+    h2 League schedule
+    p= teams.length + ' clubs · ' + players.length + ' players · ' + venues.length + ' grounds'
+    .office-links
+      a.text-link(href='#/teams') Manage clubs & rosters ↗
+      a.text-link(href='#/venues') Manage grounds & availability ↗
+    if league
+      p.tag= league.name + ' · ' + league.status
+      if league.status === 'draft' && !fixtures.length
+        form.form-stack.generate-form(data-submit='operation' data-operation='generate')
+          input(type='hidden' name='id' value=league.id)
+          input(type='hidden' name='version' value=league.version)
+          label Opening matchweek kickoff (UTC)
+            input(type='datetime-local' name='starts_at' required value='2026-10-04T14:00')
+          p.hint Round-robin: each club meets every other club once. Matchweeks are seven days apart; shared grounds use two-hour kickoff slots.
+          button.primary(type='submit' disabled=busy) Generate draft fixtures →
+      else if league.status === 'draft'
+        form.form-stack(data-submit='operation' data-operation='publish')
+          input(type='hidden' name='id' value=league.id)
+          input(type='hidden' name='version' value=league.version)
+          p All fixtures must fit venue availability, without overlapping team or ground assignments.
+          button.primary(type='submit' disabled=busy) Check & publish fixtures →
+        a.text-link(href='#/fixtures') Inspect draft fixtures ↗
+      else if league.status === 'published'
+        form.form-stack(data-submit='operation' data-operation='start_stage')
+          input(type='hidden' name='id' value=league.id)
+          input(type='hidden' name='version' value=league.version)
+          p Starting the stage locks all roster registrations. Every team needs at least one player.
+          button.primary(type='submit' disabled=busy) Lock rosters & start season →
+      else
+        p.decision ✓ League underway. Rosters and scoring rules are frozen.
+        a.button(href='#/fixtures') Open match centre ↗
+    else
+      a.button(href='#/new/stages') Add league stage
+  section.panel
+    p.eyebrow 02 / THE DECIDING DETAILS
+    h2 Ties & qualification
+    p Standings use points, goal difference, then goals scored. Record a manual order for remaining ties before seeding the final four.
+    details
+      summary Record a tie-break decision
+      form.form-stack.tie-form(data-submit='operation' data-operation='tie_break')
+        input(type='hidden' name='id' value=c.id)
+        input(type='hidden' name='version' value=c.version)
+        p.hint= teams.map(t => t.id + ' = ' + t.code).join(' · ')
+        label Team IDs, highest priority first
+          input(name='team_order' required placeholder=teams.map(t => t.id).join(', '))
+        label Deciding official
+          input(name='reviewer' required)
+        label Decision & rationale
+          textarea(name='reason' required rows='3')
+        button(type='submit' disabled=busy) Record tie-break order
+    p.hint= c.tie_order === '[]' ? 'No manual tie-break decision recorded.' : 'Recorded order: ' + c.tie_order
+    a.button(href='#/bracket') Open the final four ↗
+    if !knockout
+      a.text-link(href='#/new/stages') Add knockout stage
+if reviews.length
+  .section-heading
+    h2 Competition reviews
+    span.eyebrow PROTECTING THE MATCH RECORD
+  each review in reviews
+    article.review-card(data-key=review.id)
+      span.status(class=review.status === 'pending' ? 'warning' : '')= review.status
+      h3= 'Proposed correction · Match #' + review.fixture_id + ' · ' + review.home_score + ' : ' + review.away_score
+      p= review.reason
+      if review.status === 'pending'
+        p.warning-text Approval voids affected downstream games, preserving their match history. The bracket must then be regenerated. Rejection keeps existing scores and participants.
+        form.form-stack.review-approve(data-submit='operation' data-operation='approve_review')
+          input(type='hidden' name='id' value=review.id)
+          input(type='hidden' name='version' value=review.version)
+          label Reviewing official
+            input(name='reviewer' required)
+          label Recorded decision
+            textarea(name='reason' required)
+          button.danger(type='submit' disabled=busy) Approve correction & void dependent games
+        details
+          summary Keep the existing result
+          form.form-stack(data-submit='operation' data-operation='reject_review')
+            input(type='hidden' name='id' value=review.id)
+            input(type='hidden' name='version' value=review.version)
+            label Reviewing official
+              input(name='reviewer' required)
+            label Reason for rejection
+              textarea(name='reason' required)
+            button(type='submit' disabled=busy) Reject correction
+.section-heading
+  h2 The league log
+  span.eyebrow EVERY DECISION, ON RECORD
+.activity-list
+  each entry in events
+    .activity-row(data-key=entry.id)
+      time= date(entry.created_at) + ' · ' + time(entry.created_at)
+      p= entry.message
+  if !events.length
+    p.muted Your competition history starts here.

@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a0b737-745a-7a43-9600-4cb7fd5fda11",
+  "input": {
+    "prompt": "An original full-bleed vertical botanical illustration for a premium tabletop game card. A beautiful miniature arrangement of soft emerald moss, tiny ferns, polished dark wooden arches and one glowing amber seed at the center. Painterly sculptural gouache surfaces, dusk plum and lavender shadows, delicate honey-colored light, exquisite natural detail, atmospheric forest backdrop. Sophisticated contemporary collectible illustration. No people, characters, writing, text, logos, borders or watermarks.",
+    "image_size": {
+      "width": 1024,
+      "height": 1536
+    },
+    "background": "opaque",
+    "quality": "xhigh",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-19T01:10:59Z",
+  "width": 1024,
+  "height": 1536,
+  "bytes": 413684,
+  "completedAt": "2026-09-19T01:11:59Z"
+}

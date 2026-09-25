@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a08f03-7aa4-7e13-a07b-2700e29d8784",
+  "input": {
+    "prompt": "Close-up luxury automotive detail photograph of the sculptural rear quarter and glowing tail light of a fictional graphite electric sports coupe, brushed aluminum wheel, misty mountains reflected in paint, sage-gray atmosphere, sophisticated high-end automotive campaign. Tight abstract crop, cinematic horizontal composition. Beautifully art directed, realistic material detail. No text, license plate lettering, logos or watermarks.",
+    "image_size": {
+      "width": 1536,
+      "height": 864
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T05:49:25Z",
+  "width": 1536,
+  "height": 864,
+  "bytes": 142072,
+  "completedAt": "2026-09-11T05:49:52Z"
+}

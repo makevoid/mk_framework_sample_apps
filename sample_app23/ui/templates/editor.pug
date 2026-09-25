@@ -1,0 +1,26 @@
+a.back-link(href='#/operations') ← League office
+.editor-layout
+  section
+    p.eyebrow THE SEASON STARTS WITH GOOD RECORDS
+    h1= (editor ? 'Edit ' : 'Add a ') + resourceLabel
+    p Keep club details, people, grounds and competition rules in one place.
+    img.editor-art(src=ball alt='Match ball resting on the touchline' width='1536' height='1024')
+  form.record-form.form-stack(data-submit='save' data-key='editor-' + epoch)
+    each field in fields
+      label(data-key=field.name)= field.label
+        if field.options.length || ['teams','players','venues','kinds'].includes(field.type)
+          select(name=field.name required)
+            option(value='') Select…
+            each option in field.options
+              option(data-key=option.id value=option.id selected=String(field.value) === String(option.id))= option.name
+        else
+          input(type=field.type name=field.name value=field.type === 'datetime-local' ? datetime(field.value) : field.value required maxlength='2000' min='0' max=field.name === 'shirt_number' ? '99' : '10')
+    button.primary(type='submit' disabled=busy)= editor ? 'Save changes →' : 'Add ' + resourceLabel + ' →'
+    if editor
+      if confirmDelete
+        .delete-confirm(role='alertdialog' aria-label='Confirm record deletion')
+          p Delete this record? Records with competition history are protected.
+          button.danger(type='button' data-click='remove' disabled=busy) Confirm deletion
+          button(type='button' data-click='cancelDelete') Keep record
+      else
+        button.text-button(type='button' data-click='askDelete') Delete this record

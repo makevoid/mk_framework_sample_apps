@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-image-2.5/sunburst/text-to-image",
+  "requestId": "01a091cb-524c-7bf3-908e-626542f4b313",
+  "input": {
+    "prompt": "Editorial photograph of a quiet home kitchen counter, basket of ripe tomatoes, fresh basil in a glass, jar of lentils and flour, folded linen, honey oak and warm white tiles, evening golden light, peaceful generous composition. No text, letters, logos or watermark.",
+    "image_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "background": "opaque",
+    "quality": "high",
+    "num_images": 1,
+    "output_format": "webp",
+    "output_compression": 88
+  },
+  "submittedAt": "2026-09-11T18:46:56Z",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 278876,
+  "completedAt": "2026-09-11T18:47:33Z"
+}
