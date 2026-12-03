@@ -9,6 +9,13 @@ coverage/
 log/
 tmp/
 .env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+.netrc
+.npmrc
 artifacts/
 node_modules/
 dist/
