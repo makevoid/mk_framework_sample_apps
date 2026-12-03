@@ -41,9 +41,9 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
             p.eyebrow YOUR LITTLE PATCH
             h2 This week, we grow.
           .week-navigation
-            button.secondary(type='button' data-click='changeWeek' data-days='-7' disabled=busy aria-label='Previous week') ←
-            strong= weekLabel
-            button.secondary(type='button' data-click='changeWeek' data-days='7' disabled=busy || isCurrentWeek aria-label='Next week') →
+            button.secondary(type='button' data-click='changeWeek' data-days='-7' aria-disabled=String(busy) aria-label='Previous week') ←
+            strong(aria-live='polite')= weekLabel
+            button.secondary(type='button' data-click='changeWeek' data-days='7' disabled=isCurrentWeek aria-disabled=String(busy) aria-label='Next week') →
             if !isCurrentWeek
               button.text-link(type='button' data-click='thisWeek' disabled=busy) This week
         .garden-stats
@@ -72,23 +72,23 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
             a.button(href='#/new') Plant a ritual +
         .ritual-grid
           each item, index in rituals
-            article.ritual-card(data-key=item.id class=count(item) >= item.weekly_goal ? 'goal-met' : '')
+            article.ritual-card(data-key=item.id class=!item.completed && count(item) >= item.weekly_goal ? 'goal-met' : '')
               .ritual-heading
-                span.art-icon(aria-hidden='true' style=iconStyle(index % 4))
-                span.pill= count(item) >= item.weekly_goal ? 'Blooming ✳' : 'A little every week'
+                span.art-icon(aria-hidden='true' style=iconStyle(stage(item)))
+                span.pill= item.completed ? 'Resting' : count(item) >= item.weekly_goal ? 'Blooming ✳' : 'A little every week'
                 a.text-link(href='#/items/' + item.id + '/edit' aria-label='Edit ' + item.title) Edit ↗
               a(href='#/items/' + item.id)
                 h3= item.title
-              p.cue= item.cue ? 'After I ' + item.cue : item.description || 'Give this ritual a cue to help it take root.'
-              .checkin-week(aria-label='Weekly check-ins for ' + item.title)
+              p.cue= cue(item) ? 'After I ' + cue(item) : item.description || 'Give this ritual a cue to help it take root.'
+              .checkin-week(role='group' aria-label='Weekly check-ins for ' + item.title)
                 each day in days
                   .checkin-day(data-key=day.id)
                     span= day.label
-                    button(type='button' data-click='checkIn' data-id=item.id data-day=day.id disabled=busy || day.future || item.completed aria-pressed=String(!!checkin(item, day.id)) aria-label=(checkin(item, day.id) ? 'Undo ' : 'Check in ') + item.title + ' on ' + day.id)= checkin(item, day.id) ? '✳' : day.date
+                    button(type='button' data-click='checkIn' data-id=item.id data-day=day.id disabled=day.future || item.completed aria-disabled=String(busy) aria-pressed=String(!!checkin(item, day.id)) aria-label='Check in ' + item.title + ' on ' + prettyDate(day.id))= checkin(item, day.id) ? '✳' : day.date
               .ritual-progress
-                progress(value=count(item) max=item.weekly_goal aria-label='Weekly goal progress')
+                progress(value=count(item) max=item.weekly_goal aria-label=item.title + ' weekly goal')
                 strong= count(item) + ' / ' + item.weekly_goal + ' days'
-              button.text-link(type='button' data-click='toggle' data-id=item.id disabled=busy)= item.completed ? 'Wake this ritual ↗' : 'Let it rest'
+              button.text-link(type='button' data-click='toggle' data-id=item.id disabled=busy)= item.completed ? 'Wake this ritual' : 'Let it rest'
         if more
           button.secondary(type='button' data-click='more' disabled=busy || loading) Load more rituals
         p.collection-note= more ? 'Totals cover loaded rituals. Load more to include the next page.' : 'Tap a past or present day to check in. Tap again to undo. Your garden remembers.'
@@ -114,8 +114,8 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
                 else if field.type === 'checkbox'
                   input(type='checkbox' name=field.name checked=draft[field.name])
                 else
-                  input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength step=field.type === 'number' ? '1' : null)
-            button.button(type='submit')= busy ? 'Saving…' : 'Save ' + config.noun + ' ↗'
+                  input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength placeholder=field.placeholder step=field.type === 'number' ? '1' : null)
+            button.button(type='submit' disabled=busy)= busy ? 'Saving…' : 'Save ' + config.noun + ' ↗'
     else if view === 'detail' && record
       section.detail-page
         a.back(href='#/') ← Back to workspace
@@ -132,7 +132,7 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
         .detail-actions
           a.button(href='#/items/' + record.id + '/edit') Edit details ↗
           if config.number !== 5
-            button.secondary(type='button' data-click='toggle' data-id=record.id disabled=busy)= config.number === 2 ? (record.completed ? 'Restore ritual' : 'Pause ritual') : (record.completed ? 'Reopen' : config.number === 3 ? 'Conclude experiment' : 'Mark completed')
+            button.secondary(type='button' data-click='toggle' data-id=record.id disabled=busy)= config.number === 2 ? (record.completed ? 'Wake this ritual' : 'Let it rest') : (record.completed ? 'Reopen' : config.number === 3 ? 'Conclude experiment' : 'Mark completed')
           if config.number === 5 && record.status !== 'Done'
             button.secondary(type='button' data-click='deliver' data-id=record.id disabled=busy || !ready(record)) Mark delivered ↗
           button.danger(type='button' data-click='askDelete' disabled=busy) Delete

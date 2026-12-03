@@ -18,7 +18,7 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
       .notice(role='status')= notice
     if view === 'index'
       section.lab-hero
-        img(src=hero width='1536' height='1024' alt='Cobalt glass sphere and a chrome frame with a chartreuse filament' fetchpriority='high')
+        img(src=hero width='1536' height='1024' alt='' fetchpriority='high')
         .lab-title
           p.eyebrow FORMA / EXPERIMENT WORKSPACE
           h1 Less guessing.
@@ -34,17 +34,25 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
           div
             p.eyebrow 01 / THE OPPORTUNITY SPACE
             h2 Put ideas in perspective.
-          .tabs.layout-tabs
+          .tabs.layout-tabs(role='group' aria-label='Layout')
             button(type='button' data-click='layoutView' data-layout='matrix' aria-pressed=String(layout === 'matrix')) Matrix
             button(type='button' data-click='layoutView' data-layout='ranked' aria-pressed=String(layout === 'ranked')) Ranked list
         .lab-toolbar
-          .tabs
-            button(type='button' data-click='filterRecords' data-filter='' aria-pressed=String(!filter)) Active
-            button(type='button' data-click='filterRecords' data-filter='concluded' aria-pressed=String(filter === 'concluded')) Concluded
+          .tabs(role='group' aria-label='Status filter')
+            button(type='button' data-click='filterRecords' data-filter='' aria-pressed=String(!filter))
+              = 'Active '
+              span.tab-count= activeCount
+            button(type='button' data-click='filterRecords' data-filter='concluded' aria-pressed=String(filter === 'concluded'))
+              = 'Concluded '
+              span.tab-count= testedCount
           form.search(data-submit='search')
             input(name='q' type='search' value=query aria-label='Search experiments' placeholder='Search the lab…')
             button.secondary(type='submit') Search
           span.axis-key IMPACT ↑ / EFFORT →
+        if query && !loading
+          p.search-status(role='status')
+            = experiments.length + (experiments.length === 1 ? ' experiment matches ' : ' experiments match ') + '“' + query + '”'
+            button.text-link(type='button' data-click='clearSearch') Clear search
         if loading
           p.empty(role='status') Opening the lab…
         else if layout === 'matrix'
@@ -57,13 +65,13 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
                     p= quadrant.note
                   span.art-icon(aria-hidden='true' style=iconStyle(quadrant.icon))
                 if !quadrant.records.length
-                  p.quadrant-empty No experiments here yet.
+                  p.quadrant-empty= query ? 'Nothing here matches “' + query + '”.' : filter === 'concluded' ? 'No concluded experiments here yet.' : 'No experiments here yet.'
                 each item in quadrant.records
-                  a.experiment-chip(href='#/items/' + item.id data-key=item.id)
+                  a.experiment-chip(href='#/items/' + item.id data-key=item.id aria-label=item.title + ', priority ' + score(item))
                     div
                       small= 'F—' + String(item.id).padStart(3, '0')
                       h4= item.title
-                      p= item.hypothesis || 'Add a hypothesis to make this testable.'
+                      p(class={ placeholder: !item.hypothesis })= item.hypothesis || 'Add a hypothesis to make this testable.'
                     span.score
                       strong= score(item)
                       small PRIORITY
@@ -71,21 +79,29 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
           .ranked-experiments
             if !experiments.length
               .empty
-                h3 A blank page is a good start.
-                a.button(href='#/new') Add an experiment
+                if query
+                  h3= 'Nothing matches “' + query + '”.'
+                  p Try another word, or search the hypotheses with a shorter phrase.
+                  button.secondary(type='button' data-click='clearSearch') Clear search
+                else if filter === 'concluded'
+                  h3 No concluded experiments yet.
+                  p Conclude an experiment from its page once you have learned something.
+                else
+                  h3 A blank page is a good start.
+                  a.button(href='#/new') Add an experiment
             each item, index in experiments
               article.ranked-item(data-key=item.id)
                 span.rank= String(index + 1).padStart(2, '0')
                 a(href='#/items/' + item.id)
                   h3= item.title
-                  p= item.hypothesis || 'No hypothesis yet'
-                .rating
+                  p(class={ placeholder: !item.hypothesis })= item.hypothesis || 'No hypothesis yet'
+                .rating.rating-impact
                   span Impact
                   strong= item.impact + '/5'
-                .rating
+                .rating.rating-effort
                   span Effort
                   strong= item.effort + '/5'
-                .rating
+                .rating.rating-confidence
                   span Confidence
                   strong= item.confidence + '%'
                 .score
@@ -133,15 +149,25 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
       section.detail-page
         a.back(href='#/') ← Back to workspace
         .detail-heading
-          p.eyebrow= config.name + ' / ' + config.noun + ' ' + String(record.id).padStart(3, '0')
+          p.eyebrow= config.name + ' / ' + config.noun + ' F—' + String(record.id).padStart(3, '0')
           h1= record.title
-          p.detail-notes= record.description || 'No notes yet. Add the details that will help you get started.'
+          p.detail-meta
+            span.pill(class={ concluded: record.completed })= record.completed ? 'Concluded' : 'Active'
+            span.pill= 'Priority ' + score(record)
+          p.detail-notes(class={ placeholder: !record.description })= record.description || 'No notes yet. Add the details that will help you get started.'
         .detail-facts
-          each field in fields
-            if !['title', 'description', 'completed'].includes(field.name)
-              div.fact(data-key=field.name)
-                span= field.label
-                strong= field.type === 'checkbox' ? (record[field.name] ? 'Yes' : 'Not yet') : (record[field.name] === '' || record[field.name] === null || record[field.name] === undefined ? '—' : record[field.name])
+          div.fact.fact-wide(data-key='hypothesis')
+            span Hypothesis
+            strong(class={ placeholder: !record.hypothesis })= record.hypothesis || 'No hypothesis yet. Add one to make this testable.'
+          div.fact(data-key='impact')
+            span Potential impact
+            strong= record.impact + '/5'
+          div.fact(data-key='effort')
+            span Effort
+            strong= record.effort + '/5'
+          div.fact(data-key='confidence')
+            span Confidence
+            strong= record.confidence + '%'
         .detail-actions
           a.button(href='#/items/' + record.id + '/edit') Edit details ↗
           if config.number !== 5

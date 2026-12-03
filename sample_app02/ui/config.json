@@ -19,6 +19,7 @@
     {
       "name": "cue",
       "label": "After I\u2026 \u00b7 the cue for this ritual",
+      "placeholder": "make my morning coffee",
       "maxlength": 200
     },
     {

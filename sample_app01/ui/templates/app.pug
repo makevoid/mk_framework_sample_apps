@@ -11,13 +11,15 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
     span.edition= 'VOL. 0' + config.number + ' / PERSONAL WORKSPACE'
   main#main(aria-busy=String(loading || busy) tabindex='-1')
     if error
-      .alert(role='alert')
+      .alert(role='alert' data-key='alert')
         strong= error
         button.secondary(type='button' data-click='retry' disabled=busy) Retry
-    if notice
-      .notice(role='status')= notice
+    //- Always-present live region so notices (e.g. focus session complete) are announced.
+    div(role='status' data-key='notices')
+      if notice
+        .notice= notice
     if view === 'index'
-      .daybook-layout
+      .daybook-layout(data-key='index')
         section.agenda
           .page-heading
             p.eyebrow YOUR DAY, WITH A LITTLE BREATHING ROOM
@@ -26,18 +28,18 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
             .date-heading
               h2= dayLabel
               button.secondary(type='button' data-click='today') Today
-          .date-strip(aria-label='Choose a day')
+          .date-strip(role='group' aria-label='Choose a day')
             each day in days
-              button.day-tab(type='button' data-key=day.id data-click='chooseDay' data-day=day.id aria-pressed=String(selectedDay === day.id))
+              button.day-tab(type='button' data-key=day.id data-click='chooseDay' data-day=day.id aria-pressed=String(selectedDay === day.id) aria-label=day.full aria-current=day.isToday ? 'date' : null)
                 span= day.label
                 strong= day.number
           .agenda-toolbar
-            .tabs
+            .tabs(role='group' aria-label='View')
               button(type='button' data-click='filterRecords' data-filter='' aria-pressed=String(!filter)) Agenda
               button(type='button' data-click='filterRecords' data-filter='inbox' aria-pressed=String(filter === 'inbox'))= 'Inbox · ' + inbox.length
             label.date-picker
               span Jump to date
-              input(type='date' value=selectedDay data-change='dateChange' data-controlled='true' aria-label='Agenda date')
+              input(type='date' value=selectedDay data-change='dateChange' data-controlled='true')
             a.button(href='#/new') + Add a plan
           .day-summary
             strong= minutes + ' min'
@@ -45,38 +47,40 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
             span.summary-divider /
             strong= finished + ' of ' + scheduled.length
             span complete
-          form.search(data-submit='search')
+          form.search(data-submit='search' data-input='search' role='search')
             input(name='q' type='search' value=query aria-label='Search plans' placeholder='Find a plan…')
             button.secondary(type='submit') Search
           if loading
             p.empty(role='status') Opening your agenda…
-          else if !plans.length
+          else if !plans.length && !loadFailed
             .empty
-              h3= filter === 'inbox' ? 'Nothing waiting in the wings.' : 'A little room for possibility.'
-              p= query ? 'Try another search.' : filter === 'inbox' ? 'Unscheduled plans will appear here.' : 'Add a plan for this day, or bring one over from your inbox.'
+              h3= query ? 'No plans match “' + query + '”.' : filter === 'inbox' ? 'Nothing waiting in the wings.' : 'A little room for possibility.'
+              p= query ? 'Try another word, or clear the search.' : filter === 'inbox' ? 'Unscheduled plans will appear here.' : 'Add a plan for this day, or bring one over from your inbox.'
               a.text-link(href='#/new') Add a plan ↗
           each group in groups
             if group.records.length
               section.daypart(data-key=group.id)
                 .daypart-label
-                  span.art-icon(aria-hidden='true' style=iconStyle(group.index))
+                  span.art-icon(aria-hidden='true' style=iconStyle(group.icon))
                   h3= group.name
                   span= group.records.reduce((sum, r) => sum + r.minutes, 0) + ' min'
                 each item in group.records
                   article.agenda-item(data-key=item.id class=item.completed ? 'is-done' : '')
-                    button.check(type='button' data-click='toggle' data-id=item.id disabled=busy aria-label=(item.completed ? 'Reopen ' : 'Complete ') + item.title aria-pressed=String(item.completed))= item.completed ? '✓' : '○'
+                    button.check(type='button' data-click='toggle' data-id=item.id disabled=busy aria-label='Complete ' + item.title aria-pressed=String(item.completed))= item.completed ? '✓' : '○'
                     div.item-copy
                       a(href='#/items/' + item.id)
-                        h3= item.title
-                      p= item.description
+                        h4= item.title
+                      if item.description
+                        p= item.description
                     span.duration= item.minutes + 'm'
                     if filter === 'inbox'
                       button.text-link(type='button' data-click='schedule' data-id=item.id disabled=busy)= 'Plan for ' + prettyDate(selectedDay) + ' ↗'
-                    else
-                      button.text-link(type='button' data-click='focusOn' data-id=item.id disabled=item.completed) Focus ↗
+                    else if !item.completed
+                      button.text-link(type='button' data-click='focusOn' data-id=item.id aria-label='Focus on ' + item.title) Focus ↗
           if more
             button.secondary(type='button' data-click='more' disabled=busy || loading) Load more plans
-          p.collection-note= more ? 'Agenda and totals cover loaded plans. Load more to include older pages.' : 'Your plans are saved. Blank dates live in the inbox.'
+          if !loadFailed
+            p.collection-note= more ? 'Agenda and totals cover loaded plans. Load more to include older pages.' : 'Your plans are saved. Blank dates live in the inbox.'
         aside.day-aside
           figure.desk-art
             img(src=hero width='1536' height='1024' alt='Apricot hourglass and a navy notebook in morning light' fetchpriority='high')

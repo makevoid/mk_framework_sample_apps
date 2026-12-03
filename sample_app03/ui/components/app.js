@@ -5,13 +5,21 @@ import hero from '../assets/forma-v2-hero.webp';
 import paper from '../assets/forma-v2-paper.webp';
 import icons from '../assets/forma-v2-icons.webp';
 const score = r => Math.round(r.impact * r.confidence / r.effort);
+const layoutKey = 'forma.layout';
+const storedLayout = () => { try { return localStorage.getItem(layoutKey) === 'ranked' ? 'ranked' : 'matrix'; } catch { return 'matrix'; } };
 export default class App extends Workspace {
-  constructor(options = {}) { super(options, config, template, { hero, paper, icons }, { layout: 'matrix' }); }
+  constructor(options = {}) { super(options, config, template, { hero, paper, icons }, { layout: storedLayout() }); }
   defaults() { return { impact: 3, effort: 3, confidence: 50, hypothesis: '' }; }
+  fail(error) {
+    super.fail(error);
+    if (error.name !== 'AbortError') this.root?.querySelector('.alert')?.scrollIntoView({ block: 'nearest' });
+  }
   locals() {
-    const base = super.locals(), s = this.state;
-    const experiments = s.records.filter(base.matches).filter(r => s.filter === 'concluded' ? r.completed : !r.completed).sort((a, b) => score(b) - score(a) || a.id - b.id);
-    return { ...base, experiments, score, leading: experiments[0],
+    const base = super.locals(), s = this.state, query = s.query.toLowerCase();
+    // The hypothesis is the main content of an experiment, so search it too.
+    const matches = r => !query || `${r.title} ${r.description || ''} ${r.hypothesis || ''}`.toLowerCase().includes(query);
+    const experiments = s.records.filter(matches).filter(r => s.filter === 'concluded' ? r.completed : !r.completed).sort((a, b) => score(b) - score(a) || a.id - b.id);
+    return { ...base, matches, experiments, score, leading: experiments[0],
       activeCount: s.records.filter(r => !r.completed).length,
       testedCount: s.records.filter(r => r.completed).length,
       quadrants: [
@@ -22,5 +30,17 @@ export default class App extends Workspace {
       ],
     };
   }
-  actions = { ...this.actions, layoutView(event, button) { this.setState({ layout: button.dataset.layout }); } };
+  actions = { ...this.actions,
+    layoutView(event, button) {
+      const layout = button.dataset.layout;
+      try { localStorage.setItem(layoutKey, layout); } catch {}
+      this.setState({ layout });
+    },
+    clearSearch() {
+      // The search field is uncontrolled, so reset its live value before rendering.
+      const input = this.root.querySelector('.search input[name=q]');
+      if (input) { input.value = ''; input.focus(); }
+      this.setState({ query: '' });
+    },
+  };
 }
