@@ -2,13 +2,15 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
 .workspace(style='--paper-image:url(' + paper + ')')
   header.site-header
     a.brand(href='#/' aria-label=config.name + ' home')
-      span.brand-mark(aria-hidden='true')= config.number === 1 ? '◒' : config.number === 2 ? '✳' : config.number === 3 ? '◈' : '↗'
-      span= config.name
+      span.brand-mark.art-icon(aria-hidden='true' style=iconStyle(0))
+      span.brand-name= config.name
     nav(aria-label='Main navigation')
       a(href='#/' aria-current=view === 'index' ? 'page' : null)= config.nav
-      a(href='#/new')= '+ New ' + config.noun
+      a(href='#/new' aria-current=view === 'editor' && !record ? 'page' : null)= '+ New ' + config.noun
       a.all-samples(href='/samples.html') All samples ↗
-    span.edition= 'VOL. 0' + config.number + ' / PERSONAL WORKSPACE'
+    span.edition
+      span.edition-rule(aria-hidden='true')
+      = 'VOL. 0' + config.number + ' / PERSONAL WORKSPACE'
   main#main(aria-busy=String(loading || busy) tabindex='-1')
     if error
       .alert(role='alert' data-key='alert')
@@ -22,38 +24,50 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
       .daybook-layout(data-key='index')
         section.agenda
           .page-heading
-            p.eyebrow YOUR DAY, WITH A LITTLE BREATHING ROOM
+            p.eyebrow.ruled YOUR DAY, WITH A LITTLE BREATHING ROOM
             h1 Make time.
               em  Leave space.
             .date-heading
-              h2= dayLabel
-              button.secondary(type='button' data-click='today') Today
+              h2
+                span.date-weekday= stamp.weekday
+                = ' '
+                span.date-rest= stamp.rest
+              button.secondary(type='button' data-click='today' class=selectedDay === today ? 'is-today' : '') Today
           .date-strip(role='group' aria-label='Choose a day')
             each day in days
-              button.day-tab(type='button' data-key=day.id data-click='chooseDay' data-day=day.id aria-pressed=String(selectedDay === day.id) aria-label=day.full aria-current=day.isToday ? 'date' : null)
-                span= day.label
+              button.day-tab(type='button' data-key=day.id data-click='chooseDay' data-day=day.id aria-pressed=String(selectedDay === day.id) aria-label=day.full aria-current=day.isToday ? 'date' : null class=day.isWeekend ? 'is-weekend' : '')
+                span.day-name= day.label
                 strong= day.number
           .agenda-toolbar
             .tabs(role='group' aria-label='View')
               button(type='button' data-click='filterRecords' data-filter='' aria-pressed=String(!filter)) Agenda
-              button(type='button' data-click='filterRecords' data-filter='inbox' aria-pressed=String(filter === 'inbox'))= 'Inbox · ' + inbox.length
+              button(type='button' data-click='filterRecords' data-filter='inbox' aria-pressed=String(filter === 'inbox'))
+                | Inbox
+                span.count(aria-hidden='true')= inbox.length
+                span.visually-hidden= ' · ' + inbox.length
             label.date-picker
               span Jump to date
               input(type='date' value=selectedDay data-change='dateChange' data-controlled='true')
             a.button(href='#/new') + Add a plan
           .day-summary
-            strong= minutes + ' min'
-            span planned, still to do
-            span.summary-divider /
-            strong= finished + ' of ' + scheduled.length
-            span complete
+            .summary-stat
+              strong= minutes
+              span min planned, still to do
+            .summary-stat
+              strong
+                = finished
+                span.summary-of= ' of ' + scheduled.length
+              span complete
+            .summary-meter(aria-hidden='true' style='--progress:' + progress + '%')
+              span
           form.search(data-submit='search' data-input='search' role='search')
             input(name='q' type='search' value=query aria-label='Search plans' placeholder='Find a plan…')
             button.secondary(type='submit') Search
           if loading
-            p.empty(role='status') Opening your agenda…
+            p.empty.is-loading(role='status') Opening your agenda…
           else if !plans.length && !loadFailed
             .empty
+              span.art-icon.empty-art(aria-hidden='true' style=iconStyle(filter === 'inbox' ? 3 : 2))
               h3= query ? 'No plans match “' + query + '”.' : filter === 'inbox' ? 'Nothing waiting in the wings.' : 'A little room for possibility.'
               p= query ? 'Try another word, or clear the search.' : filter === 'inbox' ? 'Unscheduled plans will appear here.' : 'Add a plan for this day, or bring one over from your inbox.'
               a.text-link(href='#/new') Add a plan ↗
@@ -62,11 +76,14 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
               section.daypart(data-key=group.id)
                 .daypart-label
                   span.art-icon(aria-hidden='true' style=iconStyle(group.icon))
-                  h3= group.name
-                  span= group.records.reduce((sum, r) => sum + r.minutes, 0) + ' min'
-                each item in group.records
-                  article.agenda-item(data-key=item.id class=item.completed ? 'is-done' : '')
-                    button.check(type='button' data-click='toggle' data-id=item.id disabled=busy aria-label='Complete ' + item.title aria-pressed=String(item.completed))= item.completed ? '✓' : '○'
+                  div
+                    h3= group.name
+                    span.daypart-hint= group.hint
+                  span.daypart-total= group.records.reduce((sum, r) => sum + r.minutes, 0) + ' min'
+                each item, index in group.records
+                  article.agenda-item(data-key=item.id class=item.completed ? 'is-done' : '' style='--i:' + Math.min(index, 8))
+                    button.check(type='button' data-click='toggle' data-id=item.id disabled=busy aria-label='Complete ' + item.title aria-pressed=String(item.completed))
+                      span(aria-hidden='true')= item.completed ? '✓' : ''
                     div.item-copy
                       a(href='#/items/' + item.id)
                         h4= item.title
@@ -83,105 +100,109 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
             p.collection-note= more ? 'Agenda and totals cover loaded plans. Load more to include older pages.' : 'Your plans are saved. Blank dates live in the inbox.'
         aside.day-aside
           figure.desk-art
-            img(src=hero width='1536' height='1024' alt='Apricot hourglass and a navy notebook in morning light' fetchpriority='high')
+            .desk-frame
+              img(src=hero width='1536' height='1024' alt='Apricot hourglass and a navy notebook in morning light' fetchpriority='high')
+              span.date-stamp(aria-hidden='true')
+                strong= stamp.day
+                span= stamp.month
             figcaption A small pause, before the next thing.
-          section.focus-card
+          section.focus-card(class=ticking ? 'is-ticking' : remaining === 0 ? 'is-complete' : '')
             .focus-top
               p.eyebrow ONE THING AT A TIME
               span.art-icon(aria-hidden='true' style=iconStyle(1))
             h2 A pocket of focus.
             p.focus-task= focus ? focus.title : 'Choose a plan, or take 25 quiet minutes.'
-            .timer(role='timer' aria-label='Focus time remaining')= clockText
+            .timer-ring(style='--elapsed:' + elapsed + '%')
+              .timer(role='timer' aria-label='Focus time remaining')= clockText
+              span.timer-state= ticking ? 'In session' : remaining === 0 ? 'Complete' : elapsed ? 'Paused' : 'Ready'
             .timer-actions
               button.button(type='button' data-click='timer')= ticking ? 'Pause session' : remaining === 0 ? 'Begin again' : 'Start focus →'
               button.text-link(type='button' data-click='resetTimer') Reset
             p.small-note Timer runs on this page. It never marks a plan complete for you.
           .margin-note
-            span 01 / A DAILY PRACTICE
+            span.ornament(aria-hidden='true') ✦
+            span.margin-folio 01 / A DAILY PRACTICE
             p A full day doesn’t need a full page.
     else if view === 'editor'
       section.editor-page
         a.back(href=record ? '#/items/' + record.id : '#/') ← Back to workspace
-        .editor-heading
-          span.art-icon(aria-hidden='true' style=iconStyle(1))
-          div
-            p.eyebrow= config.name + ' / ' + config.noun
-            h1= record ? 'Fine-tune the details.' : 'A new ' + config.noun + '.'
-        form.editor(data-submit='save' data-key='editor-' + (record ? record.id : 'new') + '-' + version)
-          fieldset(disabled=busy)
-            each field in fields
-              label.field(data-key=field.name class=field.type === 'checkbox' ? 'checkbox-field' : '')
-                span= field.label
-                if field.type === 'textarea'
-                  textarea(name=field.name required=field.required rows='4' maxlength=field.maxlength)= draft[field.name] || ''
-                else if field.type === 'select'
-                  select(name=field.name)
-                    each choice in field.options
-                      option(value=choice selected=draft[field.name] === choice)= choice
-                else if field.type === 'checkbox'
-                  input(type='checkbox' name=field.name checked=draft[field.name])
+        .editor-layout
+          .editor-heading
+            span.art-icon(aria-hidden='true' style=iconStyle(record ? daypartIcon(record.daypart) : 2))
+            div
+              p.eyebrow= config.name + ' / ' + config.noun
+              h1= record ? 'Fine-tune the details.' : 'A new ' + config.noun + '.'
+              p.editor-lede= record ? 'Small changes, saved in one go.' : 'Give it a name, a moment in the day and a little time. Leave the day blank to keep it in the inbox.'
+          form.editor(data-submit='save' data-key='editor-' + (record ? record.id : 'new') + '-' + version)
+            fieldset(disabled=busy)
+              each field in fields
+                if field.name === 'daypart'
+                  fieldset.field.daypart-field(data-key=field.name)
+                    legend= field.label
+                    .daypart-choices
+                      each choice in field.options
+                        label.daypart-choice(data-key=choice)
+                          input(type='radio' name=field.name value=choice checked=(draft[field.name] || field.default) === choice)
+                          span.art-icon(aria-hidden='true' style=iconStyle(daypartIcon(choice)))
+                          span= choice
                 else
-                  input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength step=field.type === 'number' ? '1' : null)
-            button.button(type='submit')= busy ? 'Saving…' : 'Save ' + config.noun + ' ↗'
+                  label.field(data-key=field.name class=field.type === 'checkbox' ? 'checkbox-field' : '')
+                    span= field.label
+                    if field.type === 'textarea'
+                      textarea(name=field.name required=field.required rows='4' maxlength=field.maxlength)= draft[field.name] || ''
+                    else if field.type === 'select'
+                      select(name=field.name)
+                        each choice in field.options
+                          option(value=choice selected=draft[field.name] === choice)= choice
+                    else if field.type === 'checkbox'
+                      input(type='checkbox' name=field.name checked=draft[field.name])
+                    else
+                      input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength step=field.type === 'number' ? '1' : null)
+              .editor-actions
+                button.button(type='submit')= busy ? 'Saving…' : 'Save ' + config.noun + ' ↗'
+                a.text-link(href=record ? '#/items/' + record.id : '#/') Cancel
     else if view === 'detail' && record
       section.detail-page
         a.back(href='#/') ← Back to workspace
-        .detail-heading
-          p.eyebrow= config.name + ' / ' + config.noun + ' ' + String(record.id).padStart(3, '0')
-          h1= record.title
-          p.detail-notes= record.description || 'No notes yet. Add the details that will help you get started.'
-        .detail-facts
-          each field in fields
-            if !['title', 'description', 'completed'].includes(field.name)
-              div.fact(data-key=field.name)
-                span= field.label
-                strong= field.type === 'checkbox' ? (record[field.name] ? 'Yes' : 'Not yet') : (record[field.name] === '' || record[field.name] === null || record[field.name] === undefined ? '—' : record[field.name])
-        .detail-actions
-          a.button(href='#/items/' + record.id + '/edit') Edit details ↗
-          if config.number !== 5
-            button.secondary(type='button' data-click='toggle' data-id=record.id disabled=busy)= config.number === 2 ? (record.completed ? 'Restore ritual' : 'Pause ritual') : (record.completed ? 'Reopen' : config.number === 3 ? 'Conclude experiment' : 'Mark completed')
-          if config.number === 5 && record.status !== 'Done'
-            button.secondary(type='button' data-click='deliver' data-id=record.id disabled=busy || !ready(record)) Mark delivered ↗
-          button.danger(type='button' data-click='askDelete' disabled=busy) Delete
-        if confirmDelete
-          .delete-confirm(role='alert')
-            p= 'Delete this ' + config.noun + '? Its saved history will also be removed.'
-            button.danger(type='button' data-click='remove' disabled=busy) Yes, delete
-            button.secondary(type='button' data-click='cancelDelete') Keep it
-        if config.number === 5
-          section.comments
-            p.eyebrow THE PAPER TRAIL
-            h2 Notes from the studio.
-            form.comment-form(data-submit='comment' data-key='comment-' + version)
-              label.field
-                span Your name
-                input(name='author' maxlength='100' placeholder='Studio team')
-              label.field
-                span Production note
-                textarea(name='content' required maxlength='10000' rows='3' placeholder='What should the next person know?')
-              button.button(type='submit' disabled=busy) Add note +
-            if !comments.length
-              p.empty No production notes yet.
-            each comment in comments
-              article.comment(data-key=comment.id)
-                form(data-submit='editComment')
-                  input(type='hidden' name='id' value=comment.id)
-                  label.field
-                    span Author
-                    input(name='author' maxlength='100' value=comment.author || '')
-                  label.field
-                    span Note
-                    textarea(name='content' required maxlength='10000' rows='2')= comment.content
-                  button.secondary(type='submit' disabled=busy) Save note
-                  button.danger(type='button' data-click='deleteComment' data-id=comment.id disabled=busy) Remove note
-            if commentMore
-              button.secondary(type='button' data-click='moreComments' disabled=busy) Load more notes
+        .detail-banner
+          img(src=hero width='1536' height='1024' alt='')
+          span.art-icon.detail-medallion(aria-hidden='true' style=iconStyle(daypartIcon(record.daypart)))
+        .detail-layout
+          .detail-heading
+            p.eyebrow= config.name + ' / ' + config.noun + ' ' + String(record.id).padStart(3, '0')
+            h1= record.title
+            p.status-badge(class=record.completed ? 'is-done' : '')= record.completed ? '✓ Completed' : 'Still to do'
+            p.detail-notes(class=record.description ? '' : 'is-placeholder')= record.description || 'No notes yet. Add the details that will help you get started.'
+          .detail-side
+            .detail-facts
+              each field in fields
+                if !['title', 'description', 'completed'].includes(field.name)
+                  div.fact(data-key=field.name)
+                    span= field.label.split(' · ')[0]
+                    strong= field.name === 'scheduled_on' ? (record.scheduled_on ? longDate(record.scheduled_on) : 'Inbox · unscheduled') : field.name === 'minutes' ? record.minutes + ' minutes' : field.type === 'checkbox' ? (record[field.name] ? 'Yes' : 'Not yet') : (record[field.name] === '' || record[field.name] === null || record[field.name] === undefined ? '—' : record[field.name])
+            .detail-actions
+              a.button(href='#/items/' + record.id + '/edit') Edit details ↗
+              button.secondary(type='button' data-click='toggle' data-id=record.id disabled=busy)= record.completed ? 'Reopen' : 'Mark completed'
+              button.danger(type='button' data-click='askDelete' disabled=busy) Delete
+            if confirmDelete
+              .delete-confirm(role='alert')
+                p= 'Delete this ' + config.noun + '? Its saved history will also be removed.'
+                button.danger(type='button' data-click='remove' disabled=busy) Yes, delete
+                button.secondary(type='button' data-click='cancelDelete') Keep it
     else if loading
-      p.empty(role='status') Opening your workspace…
+      p.empty.is-loading(role='status') Opening your workspace…
     else
-      section.empty
+      section.empty.missing
+        span.art-icon.empty-art(aria-hidden='true' style=iconStyle(3))
         h1 This page is not here.
+        p It may have been moved to another day, or deleted.
         a.button(href='#/') Back to workspace
   footer.site-footer
-    p= config.name + ' / ' + config.tagline
-    span Local, single-user sample · MK Framework + MkFrame
+    .footer-icons(aria-hidden='true')
+      each icon in [0, 1, 2, 3]
+        span.art-icon(style=iconStyle(icon))
+    .footer-copy
+      p
+        = config.name + ' / '
+        em= config.tagline
+      span Local, single-user sample · MK Framework + MkFrame

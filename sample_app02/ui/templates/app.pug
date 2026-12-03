@@ -2,11 +2,11 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
 .workspace(style='--paper-image:url(' + paper + ')')
   header.site-header
     a.brand(href='#/' aria-label=config.name + ' home')
-      span.brand-mark(aria-hidden='true')= config.number === 1 ? '◒' : config.number === 2 ? '✳' : config.number === 3 ? '◈' : '↗'
-      span= config.name
+      span.brand-mark(aria-hidden='true' style=plant(3))
+      span.brand-word= config.name
     nav(aria-label='Main navigation')
       a(href='#/' aria-current=view === 'index' ? 'page' : null)= config.nav
-      a(href='#/new')= '+ New ' + config.noun
+      a.nav-cta(href='#/new' aria-current=view === 'editor' && !record ? 'page' : null)= '+ New ' + config.noun
       a.all-samples(href='/samples.html') All samples ↗
     span.edition= 'VOL. 0' + config.number + ' / PERSONAL WORKSPACE'
   main#main(aria-busy=String(loading || busy) tabindex='-1')
@@ -19,162 +19,209 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
     if view === 'index'
       section.garden-hero
         .garden-title
-          p.eyebrow SMALL RITUALS. ROOM TO GROW.
+          p.eyebrow
+            span.eyebrow-mark(aria-hidden='true') ✳
+            | SMALL RITUALS. ROOM TO GROW.
           h1 A little,
             br
             em often.
-          p Water the habits you want to keep. One small check-in at a time.
-          a.button(href='#/new') Plant a ritual +
-        img(src=hero width='1536' height='1024' alt='Handcut lavender and coral flowers growing from plum pots' fetchpriority='high')
-        .garden-stamp
-          strong= growing
-          span rituals growing
+          p.garden-lede Water the habits you want to keep. One small check-in at a time.
+          .hero-actions
+            a.button(href='#/new') Plant a ritual +
+            p.hero-aside No streaks to break.
+              br
+              | No guilt to carry.
+        figure.garden-window
+          img(src=hero width='1536' height='1024' alt='Handcut lavender and coral flowers growing from plum pots' fetchpriority='high')
+          .garden-stamp
+            svg.stamp-ring(viewBox='0 0 120 120' aria-hidden='true' focusable='false')
+              defs
+                path#tend-stamp-path(d='M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0')
+              text(textLength='292' lengthAdjust='spacing')
+                textPath(href='#tend-stamp-path') A LITTLE ✳ OFTEN ✳ A LITTLE ✳ OFTEN ✳
+            strong= growing
+            span rituals growing
       .garden-ribbon
         span Progress, without the pressure.
-        span ✳
+        span.ribbon-mark(aria-hidden='true') ✳
         span A missed day is just a day.
-        span ✳
+        span.ribbon-mark(aria-hidden='true') ✳
         span Come back when you can.
       section.garden-workspace
         .section-heading
           div
-            p.eyebrow YOUR LITTLE PATCH
+            p.eyebrow
+              span.eyebrow-mark(aria-hidden='true') ✳
+              | YOUR LITTLE PATCH
             h2 This week, we grow.
           .week-navigation
-            button.secondary(type='button' data-click='changeWeek' data-days='-7' aria-disabled=String(busy) aria-label='Previous week') ←
-            strong(aria-live='polite')= weekLabel
-            button.secondary(type='button' data-click='changeWeek' data-days='7' disabled=isCurrentWeek aria-disabled=String(busy) aria-label='Next week') →
+            button.secondary.week-step(type='button' data-click='changeWeek' data-days='-7' aria-disabled=String(busy) aria-label='Previous week') ←
+            strong.week-label(aria-live='polite')
+              span.week-kicker= isCurrentWeek ? 'This week' : 'Looking back'
+              span.week-dates= weekLabel
+            button.secondary.week-step(type='button' data-click='changeWeek' data-days='7' disabled=isCurrentWeek aria-disabled=String(busy) aria-label='Next week') →
             if !isCurrentWeek
               button.text-link(type='button' data-click='thisWeek' disabled=busy) This week
         .garden-stats
-          p
+          p.stat
+            span.stat-icon(aria-hidden='true' style=plant(1))
             strong= weeklyCount
             span little check-ins
-          p
+          p.stat
+            span.stat-icon(aria-hidden='true' style=plant(3))
             strong= goalsMet
-            span weekly goals met
+            span= 'of ' + growing + ' weekly goals met'
           p.garden-reminder The goal is a rhythm.
             br
             em Not a perfect streak.
         .toolbar
           .tabs
             button(type='button' data-click='filterRecords' data-filter='' aria-pressed=String(!filter)) Growing
+              span.tab-count= growing
             button(type='button' data-click='filterRecords' data-filter='paused' aria-pressed=String(filter === 'paused')) Resting
-          form.search(data-submit='search')
+              span.tab-count= resting
+          form.search(data-submit='search' role='search')
             input(name='q' type='search' value=query aria-label='Search rituals' placeholder='Find a ritual…')
             button.secondary(type='submit') Search
         if loading
-          p.empty(role='status') Opening your garden…
+          .empty.garden-loading(role='status')
+            span.plant-tile(aria-hidden='true' style=plant(0))
+            p Opening your garden…
         else if !rituals.length
-          .empty
-            h3= filter === 'paused' ? 'No rituals resting here.' : 'Start with something small.'
-            p= query ? 'Try another search.' : 'A glass of water. A page of a book. Five minutes outside.'
+          .empty.garden-empty
+            span.plant-tile(aria-hidden='true' style=plant(query ? 2 : filter === 'paused' ? 0 : 1))
+            h3= query ? 'Nothing by that name yet.' : filter === 'paused' ? 'No rituals resting here.' : 'Start with something small.'
+            if query
+              p Try another search, or plant it fresh.
+            else if filter === 'paused'
+              p Rituals you let rest wait here, safe, until you wake them.
+            else
+              ul.ritual-ideas(aria-label='Ideas to start with')
+                li A glass of water
+                li A page of a book
+                li Five minutes outside
             a.button(href='#/new') Plant a ritual +
         .ritual-grid
           each item, index in rituals
-            article.ritual-card(data-key=item.id class=!item.completed && count(item) >= item.weekly_goal ? 'goal-met' : '')
+            article.ritual-card(data-key=item.id class=[!item.completed && count(item) >= item.weekly_goal ? 'goal-met' : '', item.completed ? 'is-resting' : '', tended(item)])
               .ritual-heading
-                span.art-icon(aria-hidden='true' style=iconStyle(stage(item)))
+                span.plant-tile(aria-hidden='true' style=plant(stage(item)))
                 span.pill= item.completed ? 'Resting' : count(item) >= item.weekly_goal ? 'Blooming ✳' : 'A little every week'
                 a.text-link(href='#/items/' + item.id + '/edit' aria-label='Edit ' + item.title) Edit ↗
-              a(href='#/items/' + item.id)
-                h3= item.title
-              p.cue= cue(item) ? 'After I ' + cue(item) : item.description || 'Give this ritual a cue to help it take root.'
+              h3
+                a.ritual-title(href='#/items/' + item.id)= item.title
+              if cue(item)
+                p.cue
+                  span.cue-lead After I
+                  |  #{cue(item)}
+              else
+                p.cue.cue-note= item.description || 'Give this ritual a cue to help it take root.'
               .checkin-week(role='group' aria-label='Weekly check-ins for ' + item.title)
                 each day in days
-                  .checkin-day(data-key=day.id)
+                  .checkin-day(data-key=day.id class=day.id === today ? 'is-today' : '')
                     span= day.label
-                    button(type='button' data-click='checkIn' data-id=item.id data-day=day.id disabled=day.future || item.completed aria-disabled=String(busy) aria-pressed=String(!!checkin(item, day.id)) aria-label='Check in ' + item.title + ' on ' + prettyDate(day.id))= checkin(item, day.id) ? '✳' : day.date
+                    button(type='button' class=justChecked(item, day.id) ? 'just-checked' : '' data-click='checkIn' data-id=item.id data-day=day.id disabled=day.future || item.completed aria-disabled=String(busy) aria-pressed=String(!!checkin(item, day.id)) aria-current=day.id === today ? 'date' : null aria-label='Check in ' + item.title + ' on ' + prettyDate(day.id))= checkin(item, day.id) ? '✳' : day.date
               .ritual-progress
-                progress(value=count(item) max=item.weekly_goal aria-label=item.title + ' weekly goal')
+                span.meter(style='--goal:' + Math.max(1, item.weekly_goal || 1))
+                  progress(value=count(item) max=item.weekly_goal aria-label=item.title + ' weekly goal')
                 strong= count(item) + ' / ' + item.weekly_goal + ' days'
-              button.text-link(type='button' data-click='toggle' data-id=item.id disabled=busy)= item.completed ? 'Wake this ritual' : 'Let it rest'
+              .ritual-foot
+                button.text-link(type='button' data-click='toggle' data-id=item.id disabled=busy)= item.completed ? 'Wake this ritual' : 'Let it rest'
+                span.growth-stage
+                  span.growth-dots(aria-hidden='true')
+                    each n in [0, 1, 2, 3]
+                      i(class=n <= stage(item) ? 'on' : '')
+                  = stageNames[stage(item)]
         if more
-          button.secondary(type='button' data-click='more' disabled=busy || loading) Load more rituals
+          button.secondary.load-more(type='button' data-click='more' disabled=busy || loading) Load more rituals
         p.collection-note= more ? 'Totals cover loaded rituals. Load more to include the next page.' : 'Tap a past or present day to check in. Tap again to undo. Your garden remembers.'
     else if view === 'editor'
       section.editor-page
         a.back(href=record ? '#/items/' + record.id : '#/') ← Back to workspace
-        .editor-heading
-          span.art-icon(aria-hidden='true' style=iconStyle(1))
-          div
-            p.eyebrow= config.name + ' / ' + config.noun
-            h1= record ? 'Fine-tune the details.' : 'A new ' + config.noun + '.'
-        form.editor(data-submit='save' data-key='editor-' + (record ? record.id : 'new') + '-' + version)
-          fieldset(disabled=busy)
-            each field in fields
-              label.field(data-key=field.name class=field.type === 'checkbox' ? 'checkbox-field' : '')
-                span= field.label
-                if field.type === 'textarea'
-                  textarea(name=field.name required=field.required rows='4' maxlength=field.maxlength)= draft[field.name] || ''
-                else if field.type === 'select'
-                  select(name=field.name)
-                    each choice in field.options
-                      option(value=choice selected=draft[field.name] === choice)= choice
-                else if field.type === 'checkbox'
-                  input(type='checkbox' name=field.name checked=draft[field.name])
-                else
-                  input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength placeholder=field.placeholder step=field.type === 'number' ? '1' : null)
-            button.button(type='submit' disabled=busy)= busy ? 'Saving…' : 'Save ' + config.noun + ' ↗'
+        .editor-layout
+          .editor-intro
+            span.plant-tile.plant-tile-xl(aria-hidden='true' style=plant(record ? 2 : 0))
+            .editor-heading
+              p.eyebrow
+                span.eyebrow-mark(aria-hidden='true') ✳
+                = config.name + ' / ' + config.noun
+              h1= record ? 'Fine-tune the details.' : 'A new ' + config.noun + '.'
+            .planting-notes
+              p.eyebrow PLANTING NOTES
+              ol
+                li Make it small enough for a tired day.
+                li Tie it to a cue: after I… something you already do.
+                li Pick a rhythm, not a streak. Three days is plenty.
+          form.editor(data-submit='save' data-key='editor-' + (record ? record.id : 'new') + '-' + version)
+            fieldset(disabled=busy)
+              each field in fields
+                label.field(data-key=field.name class=field.type === 'checkbox' ? 'checkbox-field' : '')
+                  span= field.label
+                  if field.type === 'textarea'
+                    textarea(name=field.name required=field.required rows='4' maxlength=field.maxlength)= draft[field.name] || ''
+                  else if field.type === 'select'
+                    select(name=field.name)
+                      each choice in field.options
+                        option(value=choice selected=draft[field.name] === choice)= choice
+                  else if field.type === 'checkbox'
+                    input(type='checkbox' name=field.name checked=draft[field.name])
+                  else
+                    input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength placeholder=field.placeholder step=field.type === 'number' ? '1' : null)
+            .editor-actions
+              button.button(type='submit' disabled=busy)= busy ? 'Saving…' : 'Save ' + config.noun + ' ↗'
+              a.text-link(href=record ? '#/items/' + record.id : '#/') Cancel
     else if view === 'detail' && record
       section.detail-page
         a.back(href='#/') ← Back to workspace
-        .detail-heading
-          p.eyebrow= config.name + ' / ' + config.noun + ' ' + String(record.id).padStart(3, '0')
-          h1= record.title
-          p.detail-notes= record.description || 'No notes yet. Add the details that will help you get started.'
+        .detail-hero
+          span.plant-tile.plant-tile-xl(aria-hidden='true' style=plant(record.completed ? 0 : 1))
+          .detail-heading
+            p.eyebrow
+              span.eyebrow-mark(aria-hidden='true') ✳
+              = config.name + ' / ' + config.noun + ' ' + String(record.id).padStart(3, '0')
+            h1= record.title
+            span.pill= record.completed ? 'Resting' : 'Growing'
+        p.detail-notes= record.description || 'No notes yet. Add the details that will help you get started.'
         .detail-facts
           each field in fields
             if !['title', 'description', 'completed'].includes(field.name)
               div.fact(data-key=field.name)
                 span= field.label
                 strong= field.type === 'checkbox' ? (record[field.name] ? 'Yes' : 'Not yet') : (record[field.name] === '' || record[field.name] === null || record[field.name] === undefined ? '—' : record[field.name])
+                if field.name === 'weekly_goal'
+                  span.goal-dots(aria-hidden='true')
+                    each n in [1, 2, 3, 4, 5, 6, 7]
+                      i(class=n <= record.weekly_goal ? 'on' : '')
         .detail-actions
           a.button(href='#/items/' + record.id + '/edit') Edit details ↗
-          if config.number !== 5
-            button.secondary(type='button' data-click='toggle' data-id=record.id disabled=busy)= config.number === 2 ? (record.completed ? 'Wake this ritual' : 'Let it rest') : (record.completed ? 'Reopen' : config.number === 3 ? 'Conclude experiment' : 'Mark completed')
-          if config.number === 5 && record.status !== 'Done'
-            button.secondary(type='button' data-click='deliver' data-id=record.id disabled=busy || !ready(record)) Mark delivered ↗
+          button.secondary(type='button' data-click='toggle' data-id=record.id disabled=busy)= record.completed ? 'Wake this ritual' : 'Let it rest'
           button.danger(type='button' data-click='askDelete' disabled=busy) Delete
         if confirmDelete
           .delete-confirm(role='alert')
             p= 'Delete this ' + config.noun + '? Its saved history will also be removed.'
             button.danger(type='button' data-click='remove' disabled=busy) Yes, delete
             button.secondary(type='button' data-click='cancelDelete') Keep it
-        if config.number === 5
-          section.comments
-            p.eyebrow THE PAPER TRAIL
-            h2 Notes from the studio.
-            form.comment-form(data-submit='comment' data-key='comment-' + version)
-              label.field
-                span Your name
-                input(name='author' maxlength='100' placeholder='Studio team')
-              label.field
-                span Production note
-                textarea(name='content' required maxlength='10000' rows='3' placeholder='What should the next person know?')
-              button.button(type='submit' disabled=busy) Add note +
-            if !comments.length
-              p.empty No production notes yet.
-            each comment in comments
-              article.comment(data-key=comment.id)
-                form(data-submit='editComment')
-                  input(type='hidden' name='id' value=comment.id)
-                  label.field
-                    span Author
-                    input(name='author' maxlength='100' value=comment.author || '')
-                  label.field
-                    span Note
-                    textarea(name='content' required maxlength='10000' rows='2')= comment.content
-                  button.secondary(type='submit' disabled=busy) Save note
-                  button.danger(type='button' data-click='deleteComment' data-id=comment.id disabled=busy) Remove note
-            if commentMore
-              button.secondary(type='button' data-click='moreComments' disabled=busy) Load more notes
     else if loading
-      p.empty(role='status') Opening your workspace…
+      .empty.garden-loading(role='status')
+        span.plant-tile(aria-hidden='true' style=plant(0))
+        p Opening your workspace…
     else
-      section.empty
+      section.empty.garden-empty.missing-page
+        span.plant-tile(aria-hidden='true' style=plant(0))
         h1 This page is not here.
+        p Nothing has been planted at this address.
         a.button(href='#/') Back to workspace
   footer.site-footer
-    p= config.name + ' / ' + config.tagline
-    span Local, single-user sample · MK Framework + MkFrame
+    .footer-top
+      div
+        p.footer-tagline= config.tagline
+        p.footer-sub Check in when you can. The plant keeps count.
+      ol.growth-legend(aria-label='How a ritual grows each week')
+        each name, n in stageNames
+          li
+            span.plant-tile(aria-hidden='true' style=plant(n))
+            strong= name
+            small= ['No check-ins yet', 'First check-in', 'Halfway there', 'Weekly goal met'][n]
+    .footer-meta
+      p= config.name + ' / ' + config.tagline
+      span.footer-credit Local, single-user sample · MK Framework + MkFrame

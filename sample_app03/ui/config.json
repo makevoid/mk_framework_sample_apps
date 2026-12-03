@@ -11,20 +11,20 @@
       "maxlength": 100
     },
     {
+      "name": "hypothesis",
+      "label": "Hypothesis · what will you test?",
+      "type": "textarea",
+      "maxlength": 2000
+    },
+    {
       "name": "description",
       "label": "Notes",
       "type": "textarea",
       "maxlength": 10000
     },
     {
-      "name": "hypothesis",
-      "label": "Hypothesis \u00b7 what will you test?",
-      "type": "textarea",
-      "maxlength": 2000
-    },
-    {
       "name": "impact",
-      "label": "Potential impact \u00b7 1 low, 5 high",
+      "label": "Potential impact · 1 low, 5 high",
       "type": "number",
       "min": 1,
       "max": 5,
@@ -33,7 +33,7 @@
     },
     {
       "name": "effort",
-      "label": "Effort \u00b7 1 small, 5 large",
+      "label": "Effort · 1 small, 5 large",
       "type": "number",
       "min": 1,
       "max": 5,
@@ -42,7 +42,7 @@
     },
     {
       "name": "confidence",
-      "label": "Confidence \u00b7 percent",
+      "label": "Confidence · percent",
       "type": "number",
       "min": 0,
       "max": 100,
