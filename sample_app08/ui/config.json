@@ -19,7 +19,8 @@
     {
       "name": "category",
       "label": "Category",
-      "required": true
+      "required": true,
+      "maxlength": 80
     },
     {
       "name": "stock",

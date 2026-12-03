@@ -6,28 +6,30 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
       span rolecraft
       span.wordmark-dot .
     nav(aria-label='Main navigation')
-      a(href='#/') Find a role
-      a(href='#/companies') Companies
+      a(href='#/' aria-current=view === 'jobs' ? 'page' : false) Find a role
+      a(href='#/companies' aria-current=view === 'companies' ? 'page' : false) Companies
       if user && user.role === 'candidate'
-        a(href='#/saved') Saved roles
-        a(href='#/applications') My applications
+        a(href='#/saved' aria-current=view === 'saved' ? 'page' : false) Saved roles
+        a(href='#/applications' aria-current=view === 'applications' ? 'page' : false) My applications
       if canManage
-        a(href='#/dashboard') Hiring desk
-        a(href='#/applications') Applications
+        a(href='#/dashboard' aria-current=view === 'dashboard' ? 'page' : false) Hiring desk
+        a(href='#/applications' aria-current=view === 'applications' ? 'page' : false) Applications
       if user
-        button.nav-auth(type='button' data-click='logout' disabled=busy) Sign out
+        button.nav-auth(type='button' data-click='logout' aria-disabled=String(busy)) Sign out
       else
         a.nav-auth(href='#/login') Sign in ↗
   main#main(aria-busy=String(loading || busy) tabindex='-1')
     if error
       .alert(role='alert')
         p= error
-        button(type='button' data-click='retry' disabled=busy) Retry
-    if notice
-      .notice(role='status')= notice
+        if retryable
+          button(type='button' data-click='retry' aria-disabled=String(busy)) Retry
+    div(role='status' data-key='notices')
+      if notice
+        .notice= notice
     if loading
       .loading(role='status') Finding your next chapter…
-    else if ['jobs','saved','dashboard','company'].includes(view)
+    else if ['jobs','saved','dashboard'].includes(view) || (view === 'company' && company)
       if view === 'jobs'
         section.hero
           .hero-copy
@@ -36,7 +38,8 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
             p.intro Thoughtful teams. Meaningful work. A considered collection of roles in engineering, design, and product.
             .hero-links
               button.button(type='button' data-click='explore') Explore open roles ↓
-              a.text-link(href=user && canManage ? '#/post/new' : '#/login') Hiring? Post a role ↗
+              if !user || canManage
+                a.text-link(href=user ? '#/post/new' : '#/login?next=/post/new') Hiring? Post a role ↗
             .hero-meta
               span= catalog.total_jobs + ' OPEN ROLES'
               span= catalog.total_companies + ' FICTIONAL COMPANIES'
@@ -44,7 +47,7 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
           .hero-art
             img(src=art.hero alt='Sculptural lilac glass steps rising through a sunlit architectural space' width='1536' height='1024')
             span.art-label GOOD WORK STARTS WITH A GOOD CONNECTION.
-      else if view === 'company'
+      else if view === 'company' && company
         section.company-profile
           img(src=image(company.logo) alt='' width='1024' height='1024')
           div
@@ -56,7 +59,7 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
               a.text-link(href=company.website target='_blank' rel='noopener noreferrer') Company website ↗
       else
         .page-heading
-          p.eyebrow= view === 'saved' ? 'YOUR NEXT POSSIBILITIES' : 'THE HIRING DESK / ' + user.role
+          p.eyebrow= view === 'saved' ? 'YOUR NEXT POSSIBILITIES' : 'THE HIRING DESK / ' + user.role.toUpperCase()
           h1= view === 'saved' ? 'Keep the good ones close.' : 'Find your next teammate.'
           p.intro= view === 'saved' ? 'A shortlist of roles worth a closer look.' : 'Manage your listings, review progress, and make room for the right people.'
           if view === 'dashboard'
@@ -64,10 +67,11 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
               a.button(href='#/post/new') Create a listing +
               if user.company
                 a.text-link(href='#/company-edit/' + user.company.id) Edit company profile ↗
-      section.role-section#roles
+      section.role-section#roles(tabindex='-1')
         .section-heading
-          h2= view === 'saved' ? 'Your shortlist' : view === 'dashboard' ? 'Your listings' : view === 'company' ? 'Open positions' : 'A role that feels like you.'
-          span.count= total + ' ' + (total === 1 ? 'role' : 'roles')
+          h2= view === 'saved' ? 'Your shortlist' : view === 'dashboard' ? (user.role === 'admin' ? 'All listings' : 'Your listings') : view === 'company' ? 'Open positions' : 'A role that feels like you.'
+          if !error
+            span.count= total + ' ' + (total === 1 ? 'role' : 'roles')
         .board-layout(class=view === 'jobs' ? '' : 'single')
           if view === 'jobs'
             aside.filter-panel
@@ -127,20 +131,41 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
                   select(name='status')
                     option(value='') All statuses
                     each value in ['pending','published','draft','rejected','closed','expired']
-                      option(value=value selected=filters.status === value)= value
+                      option(value=value selected=filters.status === value)= statusLabel(value)
                 button(type='submit') Filter
-            if !jobs.length
+            - const filtered = Object.keys(filters).some(key => key !== 'offset' && filters[key])
+            if !jobs.length && !error
               .empty
                 span.empty-icon(style='background-image:url(' + art.sprites + ')' aria-hidden='true')
-                h3= view === 'saved' ? 'Your next possibility belongs here.' : 'No roles match just yet.'
-                p= view === 'saved' ? 'Save a role from the collection to begin your shortlist.' : 'Try broader filters or check back for the next opening.'
-                a.text-link(href='#/') Explore all roles ↗
+                if view === 'saved'
+                  h3 Your next possibility belongs here.
+                  p Save a role from the collection to begin your shortlist.
+                  a.text-link(href='#/') Explore all roles ↗
+                else if view === 'dashboard'
+                  h3= filters.status ? 'No ' + statusLabel(filters.status).toLowerCase() + ' listings.' : 'No listings yet.'
+                  p= filters.status ? 'Choose another status to see the rest of the queue.' : 'Create a listing and submit it for review when it is ready.'
+                  if filters.status
+                    a.text-link(href='#/dashboard') Show all listings ↗
+                  else
+                    a.text-link(href='#/post/new') Create a listing ↗
+                else if view === 'company'
+                  h3 No open roles right now.
+                  p= company.name + ' has nothing open at the moment. Check back for the next opening.'
+                  a.text-link(href='#/') Explore all roles ↗
+                else if filtered
+                  h3 No roles match these filters.
+                  p Try fewer filters, another currency or a lower annual minimum.
+                  a.text-link(href='#/') Clear all filters ↗
+                else
+                  h3 No open roles just yet.
+                  p Check back soon for the next opening.
             each item in jobs
               include job-card.pug
-            .pagination
-              button(type='button' data-click='previous' disabled=offset === 0) ← Previous
-              span= total ? (offset + 1) + '–' + Math.min(offset + jobs.length, total) + ' of ' + total : '0 roles'
-              button(type='button' data-click='next' disabled=offset + jobs.length >= total) Next →
+            if offset > 0 || total > jobs.length
+              .pagination
+                button(type='button' data-click='previous' disabled=offset === 0) ← Previous
+                span= total ? (offset + 1) + '–' + Math.min(offset + jobs.length, total) + ' of ' + total : '0 roles'
+                button(type='button' data-click='next' disabled=offset + jobs.length >= total) Next →
       if view === 'jobs'
         section.bottom-art
           div
@@ -159,7 +184,9 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
             h1= job.title
             p= job.location + ' · ' + label(job.remote_policy)
           if !user || user.role === 'candidate'
-            button(type='button' data-click='saveJob' data-id=job.id disabled=busy)= job.saved ? '♥ Saved' : '♡ Save role'
+            button.detail-save(type='button' data-click='saveJob' data-id=job.id aria-disabled=String(busy) aria-pressed=String(job.saved))
+              span(aria-hidden='true')= job.saved ? '♥ ' : '♡ '
+              | Save role
         .detail-layout
           article.job-description
             p.eyebrow THE OPPORTUNITY
@@ -176,8 +203,8 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
                   span(data-key=skill)= skill
             section.apply-box
               if job.applied
-                .confirmation(role='status')
-                  h2 You’re on the list.
+                .confirmation
+                  h2(tabindex='-1') You’re on the list.
                   p Your application is saved. Follow its progress in My applications.
                   a.text-link(href='#/applications') View your applications ↗
               else if user && user.role === 'candidate'
@@ -195,7 +222,7 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
               else if !user
                 h2 A good conversation starts here.
                 p Sign in or create a candidate account to apply.
-                a.button(href='#/login') Sign in to apply ↗
+                a.button(href='#/login?next=/jobs/' + job.id) Sign in to apply ↗
               else
                 p Candidates can apply to this role. You’re signed in with a hiring account.
           aside.role-facts
@@ -220,10 +247,11 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
             p= item.description
             small= item.location + ' · ' + item.size
             a.text-link(href='#/companies/' + item.id)= item.open_jobs + ' open roles ↗'
-      .pagination
-        button(type='button' data-click='previous' disabled=offset === 0) ← Previous
-        span= total + ' companies'
-        button(type='button' data-click='next' disabled=offset + companies.length >= total) Next →
+      if offset > 0 || total > companies.length
+        .pagination
+          button(type='button' data-click='previous' disabled=offset === 0) ← Previous
+          span= total + ' companies'
+          button(type='button' data-click='next' disabled=offset + companies.length >= total) Next →
     else if view === 'login'
       section.login
         .login-art
@@ -264,18 +292,22 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
         .page-heading
           p.eyebrow= user.role === 'candidate' ? 'YOUR CONVERSATIONS' : 'THE APPLICATION INBOX'
           h1= user.role === 'candidate' ? 'Your next steps.' : 'Meet the possibilities.'
-          p.intro= total + ' applications · private to you and the hiring team'
-        if !applications.length
+          p.intro= total + (total === 1 ? ' application' : ' applications') + ' · private to you and the hiring team'
+        if !applications.length && !error
           .empty
-            h3 No introductions yet.
-            p Applications will appear here once a candidate applies.
+            h2 No introductions yet.
+            if user.role === 'candidate'
+              p Apply to a role and you can follow its progress here.
+              a.text-link(href='#/') Explore open roles ↗
+            else
+              p Applications will appear here once a candidate applies.
         each item in applications
           article.application-card(data-key=item.id)
             .section-heading
               div
                 p.eyebrow= item.company_name
-                h3= item.job_title
-              span.status= item.status
+                h2= item.job_title
+              span.status(class=item.status)= statusLabel(item.status)
             strong= item.candidate.name
             p.email= item.candidate.email
             p.application-text= item.introduction
@@ -286,23 +318,30 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
               form.application-status(data-submit='applicationStatus')
                 input(type='hidden' name='id' value=item.id)
                 label
-                  span Application status
+                  span Application status#[span.sr-only= ' for ' + item.candidate.name]
                   select(name='status')
                     each value in ['received','reviewing','shortlisted','rejected']
-                      option(value=value selected=item.status === value)= value
-                button(type='submit' disabled=busy) Update status
-        .pagination
-          button(type='button' data-click='previous' disabled=offset === 0) ← Previous
-          span= total + ' applications'
-          button(type='button' data-click='next' disabled=offset + applications.length >= total) Next →
-    else if view === 'editor'
+                      option(value=value selected=item.status === value)= statusLabel(value)
+                button(type='submit' aria-disabled=String(busy)) Update status#[span.sr-only= ' for ' + item.candidate.name]
+        if offset > 0 || total > applications.length
+          .pagination
+            button(type='button' data-click='previous' disabled=offset === 0) ← Previous
+            span= total + ' applications'
+            button(type='button' data-click='next' disabled=offset + applications.length >= total) Next →
+    else if view === 'editor' && draft
       section.editor-page
         a.back(href='#/dashboard') ← Hiring desk
         p.eyebrow THE NEXT MEMBER OF YOUR TEAM
         h1= draft.id ? 'Shape the opportunity.' : 'Make room for someone.'
         p.intro Employer submissions are reviewed before publication. Editing a published role sends it back for review.
+        if draft.id
+          p.editor-status
+            | Current status
+            span.status(class=draft.effective_status || draft.status)= statusLabel(draft.effective_status || draft.status)
         if draft.review_note
-          .notice= draft.review_note
+          .review-callout
+            strong Note from the moderator
+            p= draft.review_note
         form.editor(data-submit='saveListing' data-key='job-' + version)
           fieldset(disabled=busy)
             label
@@ -343,10 +382,10 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
               textarea(name='description' rows='15' required maxlength='30000')= draft.description
             .two-columns
               label
-                span Required skills · comma separated
+                span Required skills · comma separated, up to 12
                 input(name='required_skills' value=draft.required_skills.join(', '))
               label
-                span Preferred skills · comma separated
+                span Preferred skills · comma separated, up to 12
                 input(name='preferred_skills' value=draft.preferred_skills.join(', '))
             .three-columns
               label
@@ -368,9 +407,9 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
                 span Listing status
                 select(name='status')
                   each value in user.role === 'admin' ? ['draft','pending','published','rejected','closed','expired'] : ['draft','pending','closed']
-                    option(value=value selected=draft.status === value || (value === 'pending' && draft.status === 'published' && user.role !== 'admin'))= value === 'pending' ? 'Submit for review' : value
+                    option(value=value selected=draft.status === value || (value === 'pending' && draft.status === 'published' && user.role !== 'admin'))= value === 'pending' ? 'Submit for review' : statusLabel(value)
             button.button(type='submit')= busy ? 'Saving…' : 'Save listing ↗'
-    else if view === 'company-editor'
+    else if view === 'company-editor' && company
       section.editor-page
         a.back(href='#/dashboard') ← Hiring desk
         p.eyebrow YOUR COMPANY PROFILE
@@ -398,10 +437,15 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
               span Website · optional
               input(name='website' type='url' value=company.website maxlength='2000')
             button.button(type='submit') Save company ↗
-    else
+    else if view === 'denied' || view === 'missing'
       .empty
         h1= view === 'denied' ? 'This space belongs to another role.' : 'This role has moved on.'
         p= view === 'denied' ? 'Use a candidate account to save and apply, or an employer account to manage jobs.' : 'It may have closed or expired. Explore the current collection.'
+        a.button(href='#/') Explore roles
+    else if error
+      .empty
+        h1 We couldn’t open this page.
+        p It may have been removed, or the connection dropped. Try again, or head back to the roles.
         a.button(href='#/') Explore roles
   footer.footer
     a.wordmark(href='#/') rolecraft.

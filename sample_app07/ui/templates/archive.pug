@@ -1,18 +1,43 @@
 .archive-list
   if !archived.length
-    .empty-page
-      h2 Nothing here right now
-      p Archived cards appear here. You can restore them with their comments intact.
-  each card in archived
-    a.archive-row(href='#/cards/' + card.id data-key=card.id)
-      span.card-number= '#' + card.id
-      div.archive-title
-        h2= card.title
-        p= card.assignee || 'Unassigned'
-      span.priority(class=card.priority)= card.priority
-      span= card.status
-      span(aria-hidden='true') ↗
-.pagination
-  button.button.secondary(type='button' data-click='archivePage' data-direction='-1' disabled=busy || archiveOffset === 0) Previous
-  span Page #{Math.floor(archiveOffset / 25) + 1}
-  button.button.secondary(type='button' data-click='archivePage' data-direction='1' disabled=busy || !archiveMore || archiveOffset >= 10000) Next
+    .empty-page.archive-empty
+      +sprite('archive', 'xl')
+      if Object.keys(filters).length
+        h2 No archived cards match these filters
+        p Try a different search or filter.
+        button.button.secondary(type='button' data-click='clearFilters') Clear filters
+      else if archiveOffset > 0
+        h2 No more archived cards
+        p This page is empty. Go back to the previous page.
+      else
+        h2 Nothing here right now
+        p Archived cards appear here. You can restore them with their comments intact.
+  else
+    .archive-head(aria-hidden='true')
+      span #
+      span Card
+      span Priority
+      span Last lane
+      span
+    each card, index in archived
+      a.archive-row(href='#/cards/' + card.id data-key=card.id style='--i:' + Math.min(index, 8))
+        span.card-number= '#' + card.id
+        div.archive-title
+          h2= card.title
+          p
+            span.avatar(aria-hidden='true')= (card.assignee || '–').slice(0, 1).toUpperCase()
+            = card.assignee || 'Unassigned'
+        span.archive-priority
+          span.cell-label Priority
+          +priority(card.priority)
+        span.archive-status(class=laneClass(card.status))
+          span.cell-label Last lane
+          span.lane-pill
+            span.lane-pill-index(aria-hidden='true')= laneIndex(card.status)
+            = card.status
+        span.archive-arrow(aria-hidden='true') Open ↗
+if archiveOffset > 0 || archiveMore
+  nav.pagination(aria-label='Archive pages')
+    button.button.secondary(type='button' data-click='archivePage' data-direction='-1' disabled=archiveOffset === 0 aria-disabled=String(busy)) Previous
+    span.page-number Page #{Math.floor(archiveOffset / 25) + 1}
+    button.button.secondary(type='button' data-click='archivePage' data-direction='1' disabled=!archiveMore || archiveOffset >= 10000 aria-disabled=String(busy)) Next

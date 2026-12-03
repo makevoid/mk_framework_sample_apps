@@ -1,211 +1,404 @@
+mixin dueTab(item, big)
+  - const d = due(item)
+  p.due(class=['due-' + d.tone, big ? 'due-big' : ''])
+    span.due-date(aria-hidden='true')
+      span.due-day= d.day
+      span.due-mon= d.mon
+    span.visually-hidden= item.due_on ? 'Due ' + longDate(item.due_on) + ': ' : ''
+    span.due-rel= d.rel
+mixin discTag(name)
+  span.disc-tag(class=disc(name))
+    span.swatch(aria-hidden='true')
+    = name
+mixin colourBar
+  span.colour-bar(aria-hidden='true')
+mixin reg(where)
+  span.reg(class=where aria-hidden='true')
 a.skip(href='#main' data-click='skipToContent') Skip to content
 .workspace(style='--paper-image:url(' + paper + ')')
   header.site-header
     a.brand(href='#/' aria-label=config.name + ' home')
-      span.brand-mark(aria-hidden='true')= config.number === 1 ? '◒' : config.number === 2 ? '✳' : config.number === 3 ? '◈' : '↗'
+      span.brand-mark(aria-hidden='true')
       span= config.name
     nav(aria-label='Main navigation')
       a(href='#/' aria-current=view === 'index' ? 'page' : null)= config.nav
-      a(href='#/new')= '+ New ' + config.noun
+      a.nav-new(href='#/new' aria-current=view === 'editor' && !record ? 'page' : null)= '+ New ' + config.noun
       a.all-samples(href='/samples.html') All samples ↗
-    span.edition= 'VOL. 0' + config.number + ' / PERSONAL WORKSPACE'
+    span.edition
+      span.edition-dot(aria-hidden='true')
+      = 'VOL. 0' + config.number + ' / PERSONAL WORKSPACE'
   main#main(aria-busy=String(loading || busy) tabindex='-1')
     if error
-      .alert(role='alert')
+      .alert(role='alert' data-key='alert')
         strong= error
         button.secondary(type='button' data-click='retry' disabled=busy) Retry
-    if notice
-      .notice(role='status')= notice
+    //- Always-present live region so delivery notices are announced.
+    div(role='status' data-key='notices')
+      if notice
+        .notice(class=deliveredNotice ? 'notice-delivered' : '')
+          if deliveredNotice
+            span.notice-stamp(aria-hidden='true') Delivered
+          span.notice-text= notice
     if view === 'index'
       .production-banner
         span INDEPENDENT STUDIO / PRODUCTION CONTROL
+        span.banner-date= todayLabel + ' · ' + pad(openCount) + ' ON THE WALL'
         span FROM FIRST PROOF TO OUT THE DOOR ↗
-      section.production-hero
+      section.production-hero.view-in
         .production-title
-          p.eyebrow THE CURRENT DESK
+          p.eyebrow
+            span.eyebrow-no 05
+            | THE CURRENT DESK
           h1 Good work.
-            br
             em Going out.
-          p A home for the briefs, proofs and final approvals that turn work in progress into work in the world.
-          a.button(href='#/new') Open a job ticket +
-        figure
-          img(src=hero width='1536' height='1024' alt='Vermilion print tools, cobalt paper and fresh proof sheets on a studio desk' fetchpriority='high')
-          figcaption STUDIO STUDY / INK, PAPER, POSSIBILITY
-      .production-stats
-        button(type='button' data-click='filterRecords' data-filter='' aria-pressed=String(!filter))
-          strong= String(openCount).padStart(2, '0')
+          p.lede A home for the briefs, proofs and final approvals that turn work in progress into work in the world.
+          .hero-actions
+            a.button(href='#/new') Open a job ticket +
+            p.hero-aside Three checks, then out the door.
+        .hero-art
+          figure.proof-sheet
+            .proof-frame
+              img(src=hero width='1536' height='1024' alt='' fetchpriority='high')
+              +reg('reg-t')
+              +reg('reg-r')
+              +reg('reg-l')
+            .proof-margin
+              +colourBar
+              figcaption PROOF 01 / STUDIO STUDY — INK, PAPER, POSSIBILITY
+          if nextUp && !loading
+            - const nd = due(nextUp)
+            a.next-out(href='#/items/' + nextUp.id class='due-' + nd.tone)
+              span.next-label Next out the door
+              span.next-title= nextUp.title
+              span.next-meta
+                span= jobNo(nextUp.id)
+                span.next-rel= nd.rel
+                span= readiness(nextUp) + '/3 checks'
+      .production-stats(role='group' aria-label='Filter jobs')
+        button.stat-open(type='button' data-click='filterRecords' data-filter='' aria-pressed=String(!filter))
+          strong= pad(openCount)
           span In the studio
-        button(type='button' data-click='filterRecords' data-filter='blocked' aria-pressed=String(filter === 'blocked'))
-          strong= String(blockedCount).padStart(2, '0')
+        button.stat-blocked(type='button' data-click='filterRecords' data-filter='blocked' aria-pressed=String(filter === 'blocked'))
+          strong= pad(blockedCount)
           span Waiting on something
-        button(type='button' data-click='filterRecords' data-filter='ready' aria-pressed=String(filter === 'ready'))
-          strong= String(readyCount).padStart(2, '0')
+        button.stat-ready(type='button' data-click='filterRecords' data-filter='ready' aria-pressed=String(filter === 'ready'))
+          strong= pad(readyCount)
           span Ready to go
-        button(type='button' data-click='filterRecords' data-filter='delivered' aria-pressed=String(filter === 'delivered'))
-          strong= String(deliveredCount).padStart(2, '0')
+        button.stat-done(type='button' data-click='filterRecords' data-filter='delivered' aria-pressed=String(filter === 'delivered'))
+          strong= pad(deliveredCount)
           span Out the door
       section.production-workspace
         .section-heading
           div
-            p.eyebrow LIVE JOB SHEET
+            p.eyebrow
+              span.eyebrow-no 01
+              | LIVE JOB SHEET
             h2 The work on the table.
-          button.secondary(type='button' data-click='filterRecords' data-filter='overdue' aria-pressed=String(filter === 'overdue')) Past due
+          button.secondary.past-due(type='button' data-click='filterRecords' data-filter='overdue' aria-pressed=String(filter === 'overdue'))
+            span.late-dot(aria-hidden='true')
+            | Past due
+            span.count(aria-hidden='true')= overdueCount
+            span.visually-hidden= ' · ' + overdueCount
         .toolbar
-          span.pill= filter ? filter === 'delivered' ? 'Delivered archive' : filter + ' jobs' : 'All open jobs'
+          span.pill= filterLabel
           if filter
             button.text-link(type='button' data-click='filterRecords' data-filter='') Clear filter ×
-          form.search(data-submit='search')
+          ul.due-key(aria-label='Delivery date key')
+            li.key-late Late
+            li.key-today Today
+            li.key-soon Within 3 days
+            li.key-later Later
+          form.search(data-submit='search' data-input='search' role='search')
             input(name='q' type='search' value=query aria-label='Search job tickets' placeholder='Find a job…')
             button.secondary(type='submit') Search
-        .desk-columns
-          .job-sheet
-            .sheet-legend
-              span JOB / DISCIPLINE
-              span BRIEF → PROOF → APPROVAL
-              span DELIVERY
-            if loading
-              p.empty(role='status') Opening the studio…
-            else if !tickets.length
-              .empty
-                h3 A clear corner of the desk.
-                p No jobs match this view. Open a ticket or choose another filter.
-                a.button(href='#/new') Open a job ticket +
-            each item in tickets
-              article.job-ticket(data-key=item.id class=item.blocker ? 'blocked' : ready(item) ? 'ready' : '')
-                .job-main
-                  .job-reference
-                    span= 'CUR—' + String(item.id).padStart(3, '0')
-                    span= item.deliverable
-                  a(href='#/items/' + item.id)
-                    h3= item.title
-                  p= item.description
-                  if item.blocker
-                    p.blocker= '↳ Waiting on: ' + item.blocker
-                  a.text-link(href='#/items/' + item.id + '/edit') Edit ticket ↗
-                .job-readiness
-                  .readiness-checks
-                    each check in checks
-                      button(type='button' data-key=check.id data-click='readinessCheck' data-id=item.id data-field=check.id disabled=busy || item.status === 'Done' aria-pressed=String(item[check.id]) aria-label=check.label + ' for ' + item.title)
-                        span= item[check.id] ? '✓' : '○'
-                        small= check.label
-                  span.readiness-label= readiness(item) + '/3 checks' + (item.blocker ? ' · blocked' : ready(item) ? ' · ready' : ' · in preparation')
-                .job-delivery
-                  strong(class=overdue(item) ? 'overdue' : '')= prettyDate(item.due_on)
-                  span= overdue(item) ? 'Past due' : item.status === 'Done' ? 'Delivered' : item.status
-                  if item.status === 'Todo'
-                    button.text-link(type='button' data-click='startProduction' data-id=item.id disabled=busy) Start work →
-                  if item.status !== 'Done'
-                    button.button(type='button' data-click='deliver' data-id=item.id disabled=busy || !ready(item)) Deliver ↗
-            if more
-              button.secondary(type='button' data-click='more' disabled=busy || loading) Load more jobs
-          aside.production-guide
-            span.art-icon(aria-hidden='true' style=iconStyle(2))
-            p.eyebrow BEFORE IT GOES
-            h3 Three checks.
-              br
+        //- Always present so match counts are announced while typing.
+        div(role='status' data-key='search-status')
+          if query && !loading
+            p.search-status
+              = tickets.length + (tickets.length === 1 ? ' job matches ' : ' jobs match ') + '“' + query + '”'
+              button.text-link(type='button' data-click='clearSearch') Clear search
+        if loading
+          .empty.empty-loading(role='status')
+            span.art-icon.icon-tile(aria-hidden='true' style=icon(1))
+            p Opening the studio…
+        else if !tickets.length && !loadFailed
+          .empty
+            if query
+              span.art-icon.icon-tile(aria-hidden='true' style=icon(3))
+              h3= 'Nothing matches “' + query + '”.'
+              p= filter ? 'Try another word, clear the search, or show all open jobs.' : 'Try another word, or clear the search.'
+              button.secondary(type='button' data-click='clearSearch') Clear search
+            else if filter
+              span.art-icon.icon-tile(aria-hidden='true' style=icon(filter === 'delivered' ? 3 : 2))
+              h3= filter === 'delivered' ? 'Nothing out the door yet.' : filter === 'ready' ? 'Nothing is ready to go yet.' : filter === 'blocked' ? 'Nothing is waiting on anyone.' : 'Nothing is past due.'
+              p= filter === 'delivered' ? 'Delivered jobs collect here once all three checks are done.' : 'Choose another view to see the rest of the desk.'
+              button.secondary(type='button' data-click='filterRecords' data-filter='') Show all open jobs
+            else
+              span.art-icon.icon-tile(aria-hidden='true' style=icon(0))
+              h3 A clear corner of the desk.
+              p No open jobs right now. Open a ticket to start the next one.
+              a.button(href='#/new') Open a job ticket +
+        else if tickets.length
+          .board(class=filter === 'delivered' ? 'board-archive' : 'board-lanes')
+            each lane in lanes
+              section.lane(class='lane-' + lane.id data-key='lane-' + lane.id aria-labelledby='lane-' + lane.id)
+                header.lane-head
+                  span.art-icon.icon-tile(aria-hidden='true' style=icon(lane.icon))
+                  div
+                    h3(id='lane-' + lane.id)
+                      = lane.title
+                      span.visually-hidden= ' · ' + lane.items.length + (lane.items.length === 1 ? ' job' : ' jobs')
+                    p.lane-kicker= lane.kicker
+                  span.lane-count(aria-hidden='true')= pad(lane.items.length)
+                if !lane.items.length
+                  p.lane-empty= lane.empty
+                .lane-tickets
+                  each item, index in lane.items
+                    article.job-ticket(data-key=item.id class=[disc(item.deliverable), item.status === 'Done' ? 'done' : blocked(item) ? 'blocked' : ready(item) ? 'ready' : ''] style='--i:' + Math.min(index, 8))
+                      .ticket-head
+                        .job-reference
+                          span.job-no= jobNo(item.id)
+                          +discTag(item.deliverable)
+                        +dueTab(item)
+                      h4.ticket-title
+                        a(href='#/items/' + item.id)= item.title
+                      if item.description
+                        p.job-notes= item.description
+                      if blocked(item)
+                        p.blocker
+                          strong Waiting on:
+                          = ' ' + item.blocker
+                      .press-run
+                        .readiness-checks(role='group' aria-label='Checks for ' + item.title)
+                          each check, ci in checks
+                            button.step(type='button' data-key=check.id data-click='readinessCheck' data-id=item.id data-field=check.id disabled=item.status === 'Done' aria-disabled=String(busy) aria-pressed=String(item[check.id]) aria-label=check.label + ' for ' + item.title)
+                              span.step-mark(aria-hidden='true')= item[check.id] ? '✓' : ci + 1
+                              span.step-label= check.label
+                        p.readiness-label
+                          strong= readiness(item) + '/3'
+                          = ' checks' + (item.status === 'Done' ? ' · delivered' : blocked(item) ? ' · blocked' : ready(item) ? ' · ready' : ' · in preparation')
+                      .ticket-foot
+                        a.text-link(href='#/items/' + item.id + '/edit' aria-label='Edit ' + item.title) Edit ticket
+                        if item.status === 'Todo'
+                          button.text-link(type='button' data-click='startProduction' data-id=item.id aria-disabled=String(busy) aria-label='Start work on ' + item.title) Start work →
+                        if item.status === 'Done'
+                          span.mini-stamp Delivered
+                        else
+                          button.button.deliver(type='button' data-click='deliver' data-id=item.id disabled=!ready(item) aria-disabled=String(busy) aria-label='Deliver ' + item.title) Deliver ↗
+          if more
+            button.secondary.load-more(type='button' data-click='more' disabled=busy || loading) Load more jobs
+        section.production-guide(aria-labelledby='guide-title')
+          .guide-intro
+            p.eyebrow
+              span.eyebrow-no 02
+              | BEFORE IT GOES
+            h2#guide-title Three checks.
               em One good handoff.
-            ol
-              li
-                strong Agree the brief.
-                p Make the intended outcome clear.
-              li
-                strong Check the proof.
-                p Read it, play it, try it once more.
-              li
-                strong Get the nod.
-                p Record approval and clear blockers.
             p.guide-footnote Delivery is saved only when all three checks are complete and no blocker remains.
-        p.collection-note= more ? 'Queue and counts cover loaded tickets. Load more for the next page.' : 'Job tickets and studio notes stay saved. Delivery dates are plans, not automatic reminders.'
+          ol.guide-steps
+            li
+              span.art-icon.icon-tile(aria-hidden='true' style=icon(0))
+              strong Agree the brief.
+              p Make the intended outcome clear.
+            li
+              span.art-icon.icon-tile(aria-hidden='true' style=icon(3))
+              strong Check the proof.
+              p Read it, play it, try it once more.
+            li
+              span.art-icon.icon-tile(aria-hidden='true' style=icon(2))
+              strong Get the nod.
+              p Record approval and clear blockers.
+        if !loadFailed
+          p.collection-note= more ? 'Queue and counts cover loaded tickets. Load more for the next page.' : 'Job tickets and studio notes stay saved. Delivery dates are plans, not automatic reminders.'
     else if view === 'editor'
-      section.editor-page
+      section.editor-page.view-in
         a.back(href=record ? '#/items/' + record.id : '#/') ← Back to workspace
-        .editor-heading
-          span.art-icon(aria-hidden='true' style=iconStyle(1))
-          div
-            p.eyebrow= config.name + ' / ' + config.noun
-            h1= record ? 'Fine-tune the details.' : 'A new ' + config.noun + '.'
-        form.editor(data-submit='save' data-key='editor-' + (record ? record.id : 'new') + '-' + version)
-          fieldset(disabled=busy)
-            each field in fields
-              label.field(data-key=field.name class=field.type === 'checkbox' ? 'checkbox-field' : '')
-                span= field.label
-                if field.type === 'textarea'
-                  textarea(name=field.name required=field.required rows='4' maxlength=field.maxlength)= draft[field.name] || ''
-                else if field.type === 'select'
-                  select(name=field.name)
-                    each choice in field.options
-                      option(value=choice selected=draft[field.name] === choice)= choice
-                else if field.type === 'checkbox'
-                  input(type='checkbox' name=field.name checked=draft[field.name])
-                else
-                  input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength step=field.type === 'number' ? '1' : null)
-            button.button(type='submit')= busy ? 'Saving…' : 'Save ' + config.noun + ' ↗'
+        .editor-layout
+          .editor-heading
+            span.art-icon.icon-tile(aria-hidden='true' style=icon(record ? 3 : 0))
+            div
+              p.eyebrow= config.name + ' / ' + config.noun + (record ? ' ' + jobNo(record.id) : '')
+              h1= record ? 'Fine-tune the details.' : 'A new ' + config.noun + '.'
+              p.editor-lede= record ? 'Change the plan, clear a blocker or tick off a check as it lands.' : 'Name the job, set the date and tick each check as it lands.'
+            ol.editor-tips
+              li
+                strong Name it plainly.
+                | The title is what the studio scans for on the wall.
+              li
+                strong Date it.
+                | Tickets sort by delivery date; late work turns red.
+              li
+                strong Clear the way.
+                | Delivery needs all three checks and no blocker.
+          form.editor(data-submit='save' data-key='editor-' + (record ? record.id : 'new') + '-' + version)
+            p.form-ref(aria-hidden='true')
+              span= record ? 'JOB TICKET ' + jobNo(record.id) : 'JOB TICKET · NEW'
+              +colourBar
+            fieldset(disabled=busy)
+              each field in fields
+                if field.name === 'deliverable'
+                  fieldset.disc-field(data-key=field.name)
+                    legend= field.label
+                    .disc-options
+                      each choice, choiceIndex in field.options
+                        label.disc-tile(class=disc(choice))
+                          input(type='radio' name=field.name value=choice checked=draft[field.name] === choice || (!field.options.includes(draft[field.name]) && choiceIndex === 0))
+                          span.swatch(aria-hidden='true')
+                          span= choice
+                else if field.type !== 'checkbox'
+                  - const [label, hint] = field.label.split(' · ')
+                  label.field(data-key=field.name class='field-' + field.name)
+                    span
+                      = label
+                      if hint
+                        small= ' · ' + hint
+                    if field.type === 'textarea'
+                      textarea(name=field.name required=field.required rows='5' maxlength=field.maxlength)= draft[field.name] || ''
+                    else
+                      input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength step=field.type === 'number' ? '1' : null)
+              fieldset.checks-field(data-key='checks')
+                legend Readiness
+                p.checks-hint Tick each check as it lands. Delivery opens when all three are done.
+                .check-tiles
+                  each field, fieldIndex in fields.filter(f => f.type === 'checkbox')
+                    label.check-tile(data-key=field.name)
+                      input(type='checkbox' name=field.name checked=draft[field.name])
+                      span.art-icon.icon-tile(aria-hidden='true' style=icon(checks[fieldIndex] ? checks[fieldIndex].icon : 0))
+                      span.check-copy
+                        small(aria-hidden='true')= 'STEP ' + pad(fieldIndex + 1)
+                        span= field.label
+              .editor-actions
+                button.button(type='submit' disabled=busy)= busy ? 'Saving…' : 'Save ' + config.noun + ' ↗'
+                a.secondary(href=record ? '#/items/' + record.id : '#/') Cancel
     else if view === 'detail' && record
-      section.detail-page
+      section.detail-page.view-in
         a.back(href='#/') ← Back to workspace
-        .detail-heading
-          p.eyebrow= config.name + ' / ' + config.noun + ' ' + String(record.id).padStart(3, '0')
-          h1= record.title
-          p.detail-notes= record.description || 'No notes yet. Add the details that will help you get started.'
-        .detail-facts
-          .fact
-            span Production status
-            strong= record.status
-          each field in fields
-            if !['title', 'description', 'completed'].includes(field.name)
-              div.fact(data-key=field.name)
-                span= field.label
-                strong= field.type === 'checkbox' ? (record[field.name] ? 'Yes' : 'Not yet') : (record[field.name] === '' || record[field.name] === null || record[field.name] === undefined ? '—' : record[field.name])
-        .detail-actions
-          a.button(href='#/items/' + record.id + '/edit') Edit details ↗
-          if config.number !== 5
-            button.secondary(type='button' data-click='toggle' data-id=record.id disabled=busy)= config.number === 2 ? (record.completed ? 'Restore ritual' : 'Pause ritual') : (record.completed ? 'Reopen' : config.number === 3 ? 'Conclude experiment' : 'Mark completed')
-          if record.status === 'Done' || record.status === 'Todo'
-            button.secondary(type='button' data-click='startProduction' data-id=record.id disabled=busy)= record.status === 'Done' ? 'Reopen for revisions' : 'Start production'
-          if record.status === 'In Progress'
-            button.secondary(type='button' data-click='returnToQueue' data-id=record.id disabled=busy) Return to queue
-          if config.number === 5 && record.status !== 'Done'
-            button.secondary(type='button' data-click='deliver' data-id=record.id disabled=busy || !ready(record)) Mark delivered ↗
-          button.danger(type='button' data-click='askDelete' disabled=busy) Delete
-        if confirmDelete
-          .delete-confirm(role='alert')
-            p= 'Delete this ' + config.noun + '? Its saved history will also be removed.'
-            button.danger(type='button' data-click='remove' disabled=busy) Yes, delete
-            button.secondary(type='button' data-click='cancelDelete') Keep it
-        if config.number === 5
-          section.comments
-            p.eyebrow THE PAPER TRAIL
-            h2 Notes from the studio.
+        .docket(class=[disc(record.deliverable), record.status === 'Done' ? 'done' : blocked(record) ? 'blocked' : ready(record) ? 'ready' : ''])
+          .detail-heading
+            p.eyebrow.docket-ref
+              span.job-no= config.name + ' / ' + config.noun + ' ' + jobNo(record.id)
+              +discTag(record.deliverable)
+              span.lane-chip= laneOf(record)
+            h1= record.title
+            if record.status === 'Done'
+              span.stamp(class=stampId === record.id ? 'stamp-in' : '' aria-hidden='true') Delivered
+            .press-run.press-run-lg(aria-hidden='true')
+              .readiness-checks
+                each check, ci in checks
+                  span.step(class=record[check.id] ? 'is-on' : '')
+                    span.step-mark= record[check.id] ? '✓' : ci + 1
+                    span.step-label= check.label
+            if blocked(record)
+              p.blocker
+                strong Waiting on:
+                = ' ' + record.blocker
+            .detail-brief
+              p.eyebrow Brief notes
+              p.detail-notes(class={ placeholder: !record.description })= record.description || 'No notes yet. Add the details that will help you get started.'
+          aside.docket-panel(aria-label='Job facts')
+            +dueTab(record, true)
+            .detail-facts
+              .fact
+                span Production status
+                strong= record.status
+              each field in fields
+                if !['title', 'description', 'completed'].includes(field.name)
+                  div.fact(data-key=field.name class=field.type === 'checkbox' ? 'fact-check' + (record[field.name] ? ' is-on' : '') : '')
+                    if field.name === 'blocker'
+                      span Waiting on
+                      strong(class={ placeholder: !blocked(record), 'is-blocked': blocked(record) })= blocked(record) ? record.blocker : 'Nothing — unblocked'
+                    else if field.name === 'due_on'
+                      span= field.label
+                      strong(class=overdue(record) ? 'overdue' : '')= longDate(record.due_on) + (overdue(record) ? ' · past due' : '')
+                    else
+                      span= field.label
+                      strong= field.type === 'checkbox' ? (record[field.name] ? 'Yes' : 'Not yet') : (record[field.name] === '' || record[field.name] === null || record[field.name] === undefined ? '—' : record[field.name])
+            .detail-actions
+              if record.status !== 'Done'
+                button.button.deliver(type='button' data-click='deliver' data-id=record.id disabled=busy || !ready(record)) Mark delivered ↗
+              a.secondary(href='#/items/' + record.id + '/edit') Edit details ↗
+              if record.status === 'Done' || record.status === 'Todo'
+                button.secondary(type='button' data-click='startProduction' data-id=record.id disabled=busy)= record.status === 'Done' ? 'Reopen for revisions' : 'Start production'
+              if record.status === 'In Progress'
+                button.secondary(type='button' data-click='returnToQueue' data-id=record.id disabled=busy) Return to queue
+              button.danger(type='button' data-click='askDelete' disabled=busy) Delete
+            if record.status !== 'Done' && !ready(record)
+              p.deliver-hint= blocked(record) ? 'Clear the blocker and complete the brief, proof and approval checks to deliver.' : 'Complete the brief, proof and approval checks to deliver. Edit details to tick them off.'
+            if confirmDelete
+              .delete-confirm(role='alert')
+                p= 'Delete this ' + config.noun + '? Its saved history will also be removed.'
+                button.danger(type='button' data-click='remove' disabled=busy) Yes, delete
+                button.secondary(type='button' data-click='cancelDelete') Keep it
+        section.comments
+          .comments-head
+            span.art-icon.icon-tile(aria-hidden='true' style=icon(3))
+            div
+              p.eyebrow THE PAPER TRAIL
+              h2 Notes from the studio.
+            span.trail-count(aria-hidden='true')= pad(comments.length) + (commentMore ? '+' : '')
+          p.comment-status(role='status' data-key='comment-status')= commentNotice
+          .trail-layout
             form.comment-form(data-submit='comment' data-key='comment-' + version)
+              p.compose-label(aria-hidden='true') New note
               label.field
                 span Your name
                 input(name='author' maxlength='100' placeholder='Studio team')
               label.field
                 span Production note
-                textarea(name='content' required maxlength='10000' rows='3' placeholder='What should the next person know?')
+                textarea(name='content' required maxlength='1000' rows='4' placeholder='What should the next person know?')
               button.button(type='submit' disabled=busy) Add note +
-            if !comments.length
-              p.empty No production notes yet.
-            each comment in comments
-              article.comment(data-key=comment.id)
-                form(data-submit='editComment')
-                  input(type='hidden' name='id' value=comment.id)
-                  label.field
-                    span Author
-                    input(name='author' maxlength='100' value=comment.author || '')
-                  label.field
-                    span Note
-                    textarea(name='content' required maxlength='10000' rows='2')= comment.content
-                  button.secondary(type='submit' disabled=busy) Save note
-                  button.danger(type='button' data-click='deleteComment' data-id=comment.id disabled=busy) Remove note
-            if commentMore
-              button.secondary(type='button' data-click='moreComments' disabled=busy) Load more notes
+            .trail
+              if !comments.length
+                p.empty.trail-empty No production notes yet.
+              each comment, index in comments
+                article.comment(data-key=comment.id aria-label='Note ' + (index + 1) + (comment.author ? ' by ' + comment.author : ''))
+                  .note-meta
+                    span.note-no(aria-hidden='true')= pad(index + 1)
+                    span.monogram(aria-hidden='true')= initial(comment.author)
+                    span.note-by= comment.author || 'Unsigned'
+                    if comment.created_at
+                      time(datetime=comment.created_at)= noteDate(comment.created_at)
+                  form(data-submit='editComment')
+                    input(type='hidden' name='id' value=comment.id)
+                    label.field
+                      span Note
+                      textarea(name='content' required maxlength='1000' rows='3')= comment.content
+                    label.field.field-author
+                      span Author
+                      input(name='author' maxlength='100' value=comment.author || '')
+                    .comment-actions
+                      button.secondary(type='submit' aria-disabled=String(busy) aria-label='Save note ' + (index + 1)) Save note
+                      button.danger(type='button' data-click='deleteComment' data-id=comment.id aria-disabled=String(busy) aria-label='Remove note ' + (index + 1)) Remove note
+              if commentMore
+                button.secondary(type='button' data-click='moreComments' disabled=busy) Load more notes
     else if loading
-      p.empty(role='status') Opening your workspace…
+      .empty.empty-loading.empty-page(role='status')
+        span.art-icon.icon-tile(aria-hidden='true' style=icon(1))
+        p Opening your workspace…
     else
-      section.empty
+      section.empty.empty-page.view-in
+        span.art-icon.icon-tile(aria-hidden='true' style=icon(3))
+        p.eyebrow ERROR 404 · MISPRINT
         h1 This page is not here.
+        p That ticket may have been delivered, deleted or never printed.
         a.button(href='#/') Back to workspace
   footer.site-footer
-    p= config.name + ' / ' + config.tagline
-    span Local, single-user sample · MK Framework + MkFrame
+    +colourBar
+    .footer-inner
+      p.footer-brand
+        span.brand-mark(aria-hidden='true')
+        span= config.name + ' / ' + config.tagline
+      ul.footer-legend(aria-label='What the icons mean')
+        li
+          span.art-icon.icon-tile(aria-hidden='true' style=icon(0))
+          | Brief
+        li
+          span.art-icon.icon-tile(aria-hidden='true' style=icon(3))
+          | Proof
+        li
+          span.art-icon.icon-tile(aria-hidden='true' style=icon(2))
+          | Approval
+        li
+          span.art-icon.icon-tile(aria-hidden='true' style=icon(1))
+          | On press
+      span.colophon Local, single-user sample · MK Framework + MkFrame

@@ -6,16 +6,18 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
       span buildlog
       span.wordmark-dot .
     nav(aria-label='Main navigation')
-      a(href='#/journal' aria-current=kind === 'article' ? 'page' : null) Journal
-      a(href='#/projects' aria-current=kind === 'project' ? 'page' : null) Projects
-      a.nav-admin(href='#/admin') The workbench ↗
+      a(href='#/journal' aria-current=view === 'list' && kind === 'article' ? 'page' : null) Journal
+      a(href='#/projects' aria-current=view === 'list' && kind === 'project' ? 'page' : null) Projects
+      a.nav-admin(href='#/admin' aria-current=view === 'admin' || view === 'login' ? 'page' : null) The workbench ↗
   main#main(aria-busy=String(loading || busy) tabindex='-1')
     if error
       .alert(role='alert')
         p= error
-        button(data-click='retry' type='button' disabled=busy) Retry
-    if notice
-      .notice(role='status')= notice
+        if canRetry
+          button(data-click='retry' type='button' disabled=busy) Retry
+    div(role='status' data-key='notices')
+      if notice
+        .notice= notice
     if loading
       .loading(role='status') Opening the notebook…
     else if view === 'home' || view === 'list'
@@ -40,8 +42,8 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
       section.collection
         .section-heading
           h2= view === 'home' ? 'Fresh from the workbench.' : kind === 'project' ? 'The projects' : 'The journal'
-          span.mono= total + ' ENTRIES'
-        form.filters(data-submit='search' data-key=kind + query + tag + series)
+          span.mono(role='status')= total + (total === 1 ? ' ENTRY' : ' ENTRIES')
+        form.filters(data-submit='search' data-key='filters-' + kind)
           label
             span.sr-only Search entries
             input(name='q' value=query placeholder='Find an idea…' maxlength='120')
@@ -58,23 +60,28 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
               each item in catalog.series
                 option(value=item selected=series === item)= item
           button(type='submit') Search ↗
-        if !entries.length
+        if !entries.length && !error
           .empty
             span.empty-icon(style='background-image:url(' + art.sprites + ')' aria-hidden='true')
-            h3 A blank page, for now.
-            p Try another topic or search, or return after the next publication.
+            if query || tag || series
+              h3= 'Nothing matches ' + [query && '“' + query + '”', tag, series].filter(Boolean).join(' · ') + '.'
+              p Try another topic or search, or clear the filters to see every entry.
+              a.button.secondary(href=listPath()) Clear filters
+            else
+              h3 A blank page, for now.
+              p Return after the next publication.
         .cards
           each item in entries
             article.card(data-key=item.id)
-              a.card-art(href=url(item))
+              a.card-art(href=url(item) tabindex='-1' aria-hidden='true')
                 img(src=image(item.cover) alt='' width='1536' height='1024' loading='lazy')
                 span.type= item.kind === 'project' ? 'PROJECT / CASE STUDY' : 'ARTICLE / ' + item.reading_minutes + ' MIN'
               .card-body
                 .tags
                   each name in item.tags
                     span(data-key=name)= name
-                a(href=url(item))
-                  h3= item.title
+                h3
+                  a(href=url(item))= item.title
                 p= item.summary
                 .card-bottom
                   span= date(item.published_at)
@@ -99,9 +106,9 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
           p.intro= entry.summary
           .tags
             each name in entry.tags
-              a(data-key=name href='#/journal?tag=' + encodeURIComponent(name))= name
+              a(data-key=name href=listPath(entry.kind) + '?tag=' + encodeURIComponent(name))= name
           if entry.series
-            a.series-link(href='#/journal?series=' + encodeURIComponent(entry.series))= 'PART OF: ' + entry.series + ' →'
+            a.series-link(href=listPath(entry.kind) + '?series=' + encodeURIComponent(entry.series))= 'PART OF: ' + entry.series + ' →'
         img.detail-cover(src=image(entry.cover) alt='' width='1536' height='1024')
         .markdown!= markdown(entry.body)
         if entry.source_url || entry.demo_url
@@ -119,7 +126,7 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
                 figcaption= shot.caption
         if entry.related.length
           section.related
-            p.eyebrow CONNECTED IDEAS
+            h2.eyebrow CONNECTED IDEAS
             each related in entry.related
               a(data-key=related.id href=url(related))
                 span= related.kind
@@ -147,6 +154,7 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
         .admin-toolbar
           a.button(href='#/write/new') New entry +
           span= total + ' articles & projects'
+        h2.sr-only Your entries
         each item in entries
           article.editor-row(data-key=item.id)
             img(src=image(item.cover) alt='' width='1536' height='1024')
@@ -154,14 +162,14 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
               p.eyebrow= item.kind + ' / ' + item.status
               h3= item.title
               small= item.slug
-            a.button.secondary(href='#/write/' + item.id) Edit & preview ↗
-        if !entries.length
+            a.button.secondary(href='#/write/' + item.id aria-label='Edit & preview ' + item.title) Edit & preview ↗
+        if !entries.length && !error
           p.empty Start with an article or a project. Your drafts stay private.
         .pagination
           button(data-click='previous' type='button' disabled=offset === 0) ← Previous
           span= total + ' entries'
           button(data-click='next' type='button' disabled=offset + entries.length >= total) Next →
-    else if view === 'editor'
+    else if view === 'editor' && draft
       section.editor-page
         a.back(href='#/admin') ← The workbench
         .section-heading
@@ -193,7 +201,7 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
               input(name='title' value=draft.title required maxlength='160')
             label
               span Slug · stays unchanged when the title changes
-              input(name='slug' value=draft.slug placeholder='generated-from-title' pattern='[a-z0-9]+(-[a-z0-9]+)*' maxlength='160')
+              input(name='slug' value=draft.slug placeholder='generated-from-title' pattern='[a-z0-9]+(-[a-z0-9]+)*' maxlength='160' required=Boolean(draft.id) title='Lowercase words separated by hyphens')
             label
               span Short introduction
               textarea(name='summary' rows='3' maxlength='600')= draft.summary
@@ -208,7 +216,7 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
                 .markdown!= markdown(draft.body)
             .two-columns
               label
-                span Topics & technologies · comma separated
+                span Topics & technologies · comma separated, up to 12
                 input(name='tags' value=draft.tags.join(', ') placeholder='ruby, javascript, design')
               label
                 span Series · optional
@@ -224,12 +232,12 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
             .two-columns
               label
                 span Source code URL · optional
-                input(name='source_url' type='url' value=draft.source_url)
+                input(name='source_url' type='url' value=draft.source_url pattern='https?://.+' placeholder='https://')
               label
                 span Live demo URL · optional
-                input(name='demo_url' type='url' value=draft.demo_url)
+                input(name='demo_url' type='url' value=draft.demo_url pattern='https?://.+' placeholder='https://')
             label
-              span Related articles & projects · hold Ctrl / Cmd to select several
+              span Related articles & projects · up to 20 · hold Ctrl / Cmd to select several
               select(name='related_ids' multiple size='5')
                 each item in choices
                   option(data-key=item.id value=item.id selected=draft.related_ids.includes(item.id))= item.title + ' (' + item.status + ')'
@@ -241,9 +249,9 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
                 div(data-key=shot.url + '-' + index)
                   img(src=image(shot.url) alt=shot.caption width='1536' height='1024')
                   small= shot.caption
-                  button(data-click='removeImage' type='button' data-index=index) Remove
+                  button(data-click='removeImage' type='button' data-index=index aria-label='Remove ' + shot.caption) Remove
             button.button(type='submit')= busy ? 'Saving…' : 'Save entry ↗'
-    else
+    else if !error
       .empty
         h1 This page is still unwritten.
         a.button(href='#/') Return to the journal

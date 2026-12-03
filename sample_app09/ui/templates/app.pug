@@ -1,22 +1,38 @@
+//- VOLTÉ: a model-year brochure. Icons come from the 4-up sprite (battery, plug, road, calendar).
+mixin icon(kind)
+  span.icon(class=kind style='background-image:url(' + sprites + ')' aria-hidden='true')
+mixin office(kind)
+  span.admin-sprite(class=kind style='background-image:url(' + adminIcons + ')' aria-hidden='true')
+mixin price(cents, extra)
+  - const p = price(cents)
+  p.price(class=extra)
+    span.cur CHF
+    = ' '
+    span.amt= p.amount
+    if p.whole
+      span.dec(aria-hidden='true') .–
+mixin dim(value, max)
+  span.dim(style='--v:' + ratio(value, max) aria-hidden='true')
 a.skip(href='#main' data-click='skipToContent') Skip to content
 .shell(class=view === 'admin' ? 'admin-shell' : config.mode style='--accent:' + config.accent + ';--paper:' + config.paper)
   header.site-header
     a.brand(href='#/' aria-label=config.name + ' home')
       img(src=brand alt='' width='1024' height='1024')
       span= config.name
+    if records.length && fleet.available
+      span.header-status
+        span.dot(aria-hidden='true')
+        = fleet.available + ' available now'
     nav(aria-label='Main navigation')
       a(href='#/' aria-current=view === 'index' ? 'page' : null)= config.nav
-      if canCreate
-        a(href='#/new')= config.mode === 'shop' ? 'Add product' : 'Create new'
-      if config.mode === 'shop'
-        a.bag(href='#/cart')= 'Bag (' + cart.quantity + ')'
       a(href='#/admin') Backoffice
       a.sample-link(href='/samples.html') All samples ↗
   main#main(aria-busy=String(loading || busy) tabindex='-1')
     if error
       .alert(role='alert')
         strong= error
-        button(type='button' data-click='retry' disabled=busy) Retry
+        if canRetry
+          button(type='button' data-click='retry' disabled=busy) Retry
     if notice
       .notice(role='status')= notice
     if view === 'admin'
@@ -24,279 +40,384 @@ a.skip(href='#main' data-click='skipToContent') Skip to content
     else if view === 'index'
       section.hero
         .hero-copy
-          p.eyebrow= config.eyebrow
-          h1= config.headline
+          p.eyebrow.ruled= config.eyebrow
+          h1
+            = headline[0]
+            if headline[1]
+              = ' '
+              em= headline[1]
+        .hero-aside
           p.intro= config.intro
-          button.button(type='button' data-click='explore')= config.cta
-          .hero-meta
-            span= config.meta
-            span.mini-sprites(aria-hidden='true' style='background-image:url(' + sprites + ')')
-            span 0#{config.number} / COLLECTION
-        .hero-art
+          .hero-actions
+            button.button(type='button' data-click='explore')= config.cta
+            span.hero-note= config.meta
+        figure.hero-art
           img(src=hero alt=config.heroAlt width='1536' height='864' fetchpriority='high')
-          span.image-label= config.imageLabel
-      if config.mode === 'weather'
-        form.search#location-search(data-submit='weather')
-          label
-            span Location
-            input(name='location' required placeholder='Try Zurich, CH' maxlength='120')
-          button.button(type='submit' disabled=busy) Find forecast ↗
-      if config.dataNote
-        p.muted= config.dataNote
+          figcaption.image-label
+            span.plate-no Plate 01
+            span= config.imageLabel
+          if records.length
+            dl.hero-specs
+              div
+                dt Range up to
+                dd
+                  span.num= fleet.maxRange
+                  span.unit km
+              div
+                dt Fastest 10–80%
+                dd
+                  span.num= fleet.fastest
+                  span.unit min
+              div
+                dt DC peak up to
+                dd
+                  span.num= fleet.maxDc
+                  span.unit kW
+              div
+                dt Priced from
+                dd
+                  span.unit.pre CHF
+                  span.num= price(fleet.fromPrice).amount
       section.collection#collection
         .section-heading
           div
-            p.eyebrow= config.sectionLabel
-            h2= config.sectionTitle
-          span.count= records.length + (more ? '+' : '') + ' ' + config.resource
-        if config.mode !== 'weather'
-          form.search(data-submit='search')
-            label
-              span.sr-only Search loaded items
-              input(name='q' type='search' placeholder='Search ' + config.resource + '…' value=query)
-            label
-              span.sr-only Filter
-              select(name='filter' data-controlled='true')
-                option(value='' selected=!filter) All
-                if config.mode === 'todo'
-                  option(value='false' selected=filter === 'false') To do
-                  option(value='true' selected=filter === 'true') Completed
-                if config.mode === 'kanban'
-                  each status in statuses
-                    option(value=status selected=filter === status)= status
-                if config.mode === 'shop'
-                  each category in categories
-                    option(value=category selected=filter === category)= category
-                if config.mode === 'cars'
-                  option(value='sedan' selected=filter === 'sedan') Sedan
-                  option(value='coupe' selected=filter === 'coupe') Sports coupe
-            button.button.secondary(type='submit') Apply
-          p.search-note Search and filters apply to loaded items. Load more to include the next page.
+            p.eyebrow
+              span.folio 01
+              = config.sectionLabel
+            h2(tabindex='-1')= config.sectionTitle
+          p.count
+            strong= records.length + (more ? '+' : '')
+            = ' ' + config.resource
+            if fleet.available
+              span.count-available= ' · ' + fleet.available + ' available'
+        if records.length || loading || query || filter
+          form.search(data-submit='search' role='search' aria-label='Search the collection')
+            label.search-field
+              span.sr-only Search loaded #{config.resource}
+              input(name='q' type='search' placeholder='Search model, year or condition…' value=query maxlength='120')
+            fieldset.segmented(data-change='filterChange')
+              legend.sr-only Body style
+              each option in [['', 'All', records.length], ['sedan', 'Sedans', fleet.sedan], ['coupe', 'Sports coupes', fleet.coupe]]
+                label.seg(data-key='seg-' + option[1])
+                  input(type='radio' name='filter' value=option[0] checked=filter === option[0] data-controlled='true')
+                  span.seg-pill
+                    span= option[1]
+                    span.seg-count(aria-hidden='true')= option[2]
+                    span.sr-only= ' · ' + option[2] + ' loaded'
+            button.button.secondary(type='submit') Search
+          p.search-note Search and filters apply to loaded vehicles. Load more to include the next page.
+          p.match-count(role='status')= !loading && records.length && (query || filter) ? visible.length + ' of ' + records.length + ' loaded ' + config.resource + ' match.' : ''
         if loading
-          p.empty(role='status') Loading…
+          .loading-panel(role='status')
+            p Loading the collection…
+            .skeletons(aria-hidden='true')
+              each n in [0, 1, 2]
+                .skeleton(data-key='skeleton-' + n)
+        else if error && !records.length
+          .empty-panel
+            +icon('plug')
+            h3 The collection could not be loaded.
+            p Use Retry above to try again.
         else if !visible.length
-          .empty
-            span.sprite(style='background-image:url(' + sprites + ')' aria-hidden='true')
-            h3= records.length ? 'No matches yet.' : config.emptyTitle
-            p= records.length ? 'Try a different search or filter.' : config.emptyText
-            if canCreate
-              a.button(href='#/new') Create the first one ↗
+          .empty-panel
+            +icon(records.length ? 'road' : 'calendar')
+            if records.length
+              h3= query ? 'Nothing matches “' + query + '”.' : 'No ' + (filter === 'coupe' ? 'sports coupes' : filter === 'sedan' ? 'sedans' : 'matches') + ' in the loaded collection.'
+              p= more ? 'Try a different search or filter, or load more vehicles below.' : 'Try a different search or filter.'
+              button.button.secondary(type='button' data-click='clearSearch') Clear search and filter
+            else
+              p.eyebrow.ruled Next model year
+              h3= config.emptyTitle
+              p= config.emptyText
         else
-          .records(class=config.mode)
+          .records
             each record, index in visible
-              article.record(data-key=record.id || record.location)
-                if ['shop', 'cars', 'blog'].includes(config.mode)
-                  a.record-art(href='#/items/' + encodeURIComponent(record.id))
-                    img(src=image(record) alt=title(record) width='1536' height='864' loading='lazy')
-                    if config.mode === 'cars'
-                      span.chip= record.availability === 'available' ? 'Available' : 'Reserved'
-                    if config.mode === 'shop'
-                      span.chip= record.category
-                if config.mode === 'kanban'
-                  img.card-thumb(src=footerArt alt='' width='1536' height='864' loading='lazy')
+              - const available = record.availability === 'available'
+              article.record(data-key=record.id class=[available ? 'is-available' : 'is-reserved', index === 0 ? 'is-featured' : ''] style='--i:' + Math.min(index, 8))
+                .record-art(aria-hidden='true')
+                  img(src=image(record) alt='' width='1536' height='864' loading='lazy')
+                  span.badge= available ? 'Available' : 'Reserved'
+                  span.plate= (index === 0 ? 'Featured · ' : '') + 'No. ' + String(index + 1).padStart(2, '0')
                 .record-body
-                  if config.mode === 'todo'
-                    button.check(type='button' data-click='toggle' data-id=record.id aria-label=(record.completed ? 'Mark incomplete: ' : 'Complete: ') + title(record) aria-pressed=String(record.completed) disabled=busy)= record.completed ? '✓' : '○'
-                  if config.mode === 'kanban'
-                    span.chip= record.status
-                  if config.mode === 'weather'
-                    span.sprite(style='background-image:url(' + sprites + ');background-position:' + ((index % 4) * 100 / 3) + '% center' aria-hidden='true')
-                  a.record-title(href='#/items/' + encodeURIComponent(record.id || record.location))
-                    h3(class=record.completed ? 'completed' : '')= title(record)
-                  p.description= record.description || (config.mode === 'weather' ? (record.is_cached ? 'Forecast cached and ready' : 'Refresh forecast') : '')
-                  if config.mode === 'cars'
-                    p.vehicle-meta= record.year + ' · ' + record.mileage_km.toLocaleString() + ' km · ' + record.body_style
-                    .specs
-                      div
-                        strong= record.range_km + ' km'
-                        small Range
-                      div
-                        strong= record.battery_kwh + ' kWh'
-                        small Battery
-                      div
-                        strong= record.dc_charge_kw + ' kW'
-                        small DC peak
-                  if config.mode === 'shop' || config.mode === 'cars'
-                    .record-bottom
-                      strong.price= money(record.price_cents)
-                      if config.mode === 'shop'
-                        button.button.secondary(type='button' data-click='addToCart' data-id=record.id disabled=busy || record.stock < 1)= record.stock > 0 ? 'Add to bag +' : 'Out of stock'
-                      else
-                        a.text-link(href='#/items/' + record.id)= record.availability === 'available' ? 'Explore & reserve ↗' : 'View details ↗'
-                  if config.mode === 'kanban'
-                    form.move(data-submit='move')
-                      input(type='hidden' name='id' value=record.id)
-                      select(name='status' aria-label='Move ' + title(record))
-                        each status in statuses
-                          option(value=status selected=record.status === status)= status
-                      button(type='submit' disabled=busy) Move →
-                  if ['todo', 'blog'].includes(config.mode)
-                    .record-bottom
-                      span= config.mode === 'todo' ? (record.completed ? 'Completed' : 'In focus') : 'Journal entry'
-                      a.text-link(href='#/items/' + record.id + '/edit') Edit ↗
+                  p.vehicle-meta
+                    span.sr-only= (available ? 'Available' : 'Reserved') + ' · '
+                    = record.year + ' · ' + bodyLabel(record) + ' · ' + Number(record.mileage_km).toLocaleString() + ' km'
+                  h3.record-title
+                    a(href='#/items/' + encodeURIComponent(record.id))= title(record)
+                  p.description= record.description
+                  .range-line
+                    p.range-figure
+                      span.num= record.range_km
+                      span.unit km
+                      span.label range
+                    +dim(record.range_km, scales.range)
+                  dl.specs
+                    div
+                      dt Battery
+                      dd= record.battery_kwh + ' kWh'
+                    div
+                      dt DC peak
+                      dd= record.dc_charge_kw + ' kW'
+                    div
+                      dt 10–80%
+                      dd= record.charge_minutes + ' min'
+                  .record-bottom
+                    +price(record.price_cents)
+                    a.text-link(href='#/items/' + record.id)
+                      = available ? 'Explore & reserve' : 'View details'
+                      span.sr-only= ': ' + title(record)
+                      span(aria-hidden='true')= ' ↗'
         if more
-          button.button.load-more(type='button' data-click='more' disabled=loading || busy) Load more
+          button.button.load-more(type='button' data-click='more' disabled=loading || busy) Load more vehicles
       section.editorial
-        img(src=footerArt alt='' width='1536' height='864' loading='lazy')
-        div
-          p.eyebrow= config.footerEyebrow
+        .editorial-art(aria-hidden='true')
+          img(src=footerArt alt='' width='1536' height='864' loading='lazy')
+        .editorial-copy
+          p.eyebrow.ruled= config.footerEyebrow
           h2= config.footerTitle
           p= config.footerText
-    else if view === 'editor'
-      section.editor-page
-        a.text-link(href=record ? '#/items/' + record.id : '#/') ← Back
-        p.eyebrow= config.name
-        h1= record ? 'Make it yours.' : config.newTitle
-        form.editor(data-submit='save' data-key='editor-' + (record ? record.id : 'new') + '-' + version)
-          fieldset(disabled=busy)
-            each field in fields
-              if field.name !== 'image_url'
-                label(data-key=field.name)
-                  span= field.label
-                  if field.type === 'textarea'
-                    textarea(name=field.name required=field.required rows='5' maxlength=field.maxlength || '10000')= draft[field.name] || ''
-                  else if field.type === 'select'
-                    select(name=field.name)
-                      each choice in field.options
-                        option(value=choice selected=draft[field.name] === choice)= choice
-                  else if field.type === 'checkbox'
-                    input(type='checkbox' name=field.name checked=draft[field.name])
-                  else
-                    input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength || '140' step=field.step || '1')
-            if config.mode === 'shop'
-              label
-                span Price (CHF)
-                input(type='number' name='price' required min='0' max='1000000' step='0.01' value=draft.price_cents !== undefined ? (draft.price_cents / 100).toFixed(2) : '')
-              label
-                span Product image · PNG, JPEG or WebP · up to 5 MB
-                input(type='file' name='image' accept='image/png,image/jpeg,image/webp' required=!record)
-              if record
-                img.edit-preview(src=image(record) alt='Current product image' width='1536' height='864')
-            button.button(type='submit')= busy ? 'Saving…' : 'Save ' + config.singular
-    else if view === 'cart'
-      section.detail-page
-        a.text-link(href='#/') ← Continue exploring
-        p.eyebrow SAVED FOR YOU
-        h1 Your bag.
-        if !cart.items.length
-          p.empty Your bag is empty. Find something you love in the collection.
-        each item in cart.items
-          article.cart-row(data-key=item.id data-product-id=item.product.id)
-            img(src=image(item.product) alt=item.product.name width='1536' height='864')
-            div
-              a(href='#/items/' + item.product.id)
-                h3= item.product.name
-              p= money(item.product.price_cents) + ' each'
-            form(data-submit='quantity')
-              input(type='hidden' name='id' value=item.id)
-              label
-                span Quantity
-                input(type='number' name='quantity' min='1' max=Math.min(999, item.product.stock) value=item.quantity required)
-              button(type='submit' disabled=busy) Update
-            strong= money(item.line_total_cents)
-            button.text-link(type='button' data-click='removeCart' data-id=item.id disabled=busy) Remove
-        .cart-total
-          span Subtotal
-          strong= money(cart.total_cents)
-        p.muted This is your saved collection. Checkout and payments are not part of this shop.
+        ul.legend(aria-label='How to read the spec sheets')
+          li
+            +icon('road')
+            strong Range
+            span Distance on a full charge, drawn on one 0–800 km scale.
+          li
+            +icon('plug')
+            strong Charging
+            span Peak DC power and the time from 10 to 80%.
+          li
+            +icon('battery')
+            strong Battery
+            span Usable capacity and battery health.
+          li
+            +icon('calendar')
+            strong History
+            span Model year, mileage and condition.
     else if view === 'detail' && record
-      section.detail-page
-        a.text-link(href='#/') ← Back to collection
-        if ['shop', 'cars', 'blog'].includes(config.mode)
-          img.detail-image(src=image(record) alt=title(record) width='1536' height='864')
-        p.eyebrow= config.mode === 'cars' ? 'FICTIONAL DEMO INVENTORY · ' + record.availability : config.name
-        h1= title(record)
-        p.detail-description= record.description
-        if config.mode === 'todo'
-          p.chip= record.completed ? 'Completed' : 'To do'
-        if config.mode === 'kanban'
-          p.chip= record.status
-        if config.mode === 'shop'
-          p.price= money(record.price_cents)
-          p.muted= record.stock + ' available · ' + record.category
-          button.button(type='button' data-click='addToCart' data-id=record.id disabled=busy || record.stock < 1) Add to bag +
-        if config.mode === 'cars'
-          p.price= money(record.price_cents)
-          .spec-grid
-            each pair in [['Year', record.year], ['Mileage', record.mileage_km + ' km'], ['Battery', record.battery_kwh + ' kWh'], ['Range', record.range_km + ' km'], ['DC charging peak', record.dc_charge_kw + ' kW'], ['AC charging', record.ac_charge_kw + ' kW'], ['10–80% charge', record.charge_minutes + ' min'], ['Condition', record.condition], ['Battery health', record.battery_health + '%']]
-              div(data-key=pair[0])
-                small= pair[0]
-                strong= pair[1]
-          if reservation
-            .confirmation(role='status')
-              h2 Your car is reserved.
-              p= 'Reservation reference: ' + reservation.reference
-              p Keep this reference. No payment has been taken and no email or SMS has been sent.
-          else if record.availability === 'available'
-            form.editor.reservation(data-submit='reserve' data-key='reserve-' + record.id + '-' + version)
-              h2 Reserve this car.
-              p Leave your details to hold this vehicle. No payment required.
-              fieldset(disabled=busy)
-                label
-                  span Full name
-                  input(name='name' autocomplete='name' required maxlength='120')
-                label
-                  span Email address
-                  input(name='email' type='email' autocomplete='email' required maxlength='254')
-                label
-                  span Phone number
-                  input(name='phone' type='tel' autocomplete='tel' required maxlength='40')
-                button.button(type='submit')= busy ? 'Reserving…' : 'Reserve this car ↗'
-          else
-            p.notice This vehicle is already reserved. Explore the available collection.
-        if config.mode === 'weather'
-          p.muted= 'Updated ' + date(record.fetched_at) + ' · valid until ' + date(record.cache_expires_at)
-          .forecast-grid
-            each period, index in record.forecast
-              article(data-key=period.time)
-                span.sprite(style='background-image:url(' + sprites + ');background-position:' + ((index % 4) * 100 / 3) + '% center' aria-hidden='true')
-                p= date(period.time)
-                strong.temperature= period.temperature + '°C'
-                p= period.weather.description
-                small= 'Feels like ' + period.feels_like + '° · humidity ' + period.humidity + '%'
-                small= 'Wind ' + period.wind.speed + ' m/s'
-        if canCreate
-          .detail-actions
-            a.button.secondary(href='#/items/' + record.id + '/edit') Edit
-            button.text-link(type='button' data-click='askDelete' disabled=busy) Delete
-          if confirmDelete
-            .alert(role='alert')
-              p= 'Permanently delete this ' + config.singular + (['blog', 'kanban'].includes(config.mode) ? ' and its comments?' : '?')
-              button(type='button' data-click='remove' disabled=busy) Delete permanently
-              button(type='button' data-click='cancelDelete') Cancel
-        if ['blog', 'kanban'].includes(config.mode)
-          section.comments
-            h2 Conversation
-            each comment in comments
-              article.comment(data-key=comment.id)
-                form(data-submit='editComment')
-                  input(type='hidden' name='id' value=comment.id)
-                  label
-                    span Author
-                    input(name='author' value=comment.author || '' maxlength='100')
-                  label
-                    span Comment
-                    textarea(name='content' required maxlength='10000')= comment.content
-                  button(type='submit' disabled=busy) Save changes
-                  button(type='button' data-click='deleteComment' data-id=comment.id disabled=busy) Delete comment
-            if commentMore
-              button(type='button' data-click='moreComments' disabled=busy) More comments
-            form.editor(data-submit='comment' data-key='comment-' + version)
-              h3 Add your voice
-              label
-                span Your name
-                input(name='author' maxlength='100')
-              label
-                span Comment
-                textarea(name='content' required maxlength='10000')
-              button.button(type='submit' disabled=busy) Add comment
+      - const available = record.availability === 'available'
+      article.detail-page
+        nav.crumbs(aria-label='Breadcrumb')
+          a(href='#/') ← Back to collection
+          span(aria-hidden='true') /
+          span.crumb-current(aria-current='page')= title(record)
+        .detail-top
+          .gallery
+            figure.gallery-main
+              img.detail-image(src=image(record) alt=title(record) width='1536' height='864')
+              figcaption
+                span.plate-no Plate 01
+                span Front three-quarter
+            figure.gallery-crop(aria-hidden='true')
+              span.crop(style=crop(record, 'light'))
+              figcaption Light signature
+            figure.gallery-crop(aria-hidden='true')
+              span.crop(style=crop(record, 'wheel'))
+              figcaption Wheel &amp; stance
+          .detail-summary
+            p.status(class=available ? 'is-available' : 'is-reserved')
+              span.dot(aria-hidden='true')
+              = available ? 'Available · ready to reserve' : 'Reserved'
+            h1= title(record)
+            p.detail-meta= record.year + ' · ' + bodyLabel(record) + ' · ' + Number(record.mileage_km).toLocaleString() + ' km · ' + record.condition
+            .price-block
+              span.price-label Price
+              +price(record.price_cents, 'big')
+              p.price-note= reservation ? 'Reserved by you — reference below.' : available ? 'Reserve online today. No payment is taken.' : 'This vehicle is held for another customer.'
+            dl.key-figures
+              div
+                dt Range
+                dd
+                  span.num= record.range_km
+                  span.unit km
+              div
+                dt 10–80%
+                dd
+                  span.num= record.charge_minutes
+                  span.unit min
+              div
+                dt DC peak
+                dd
+                  span.num= record.dc_charge_kw
+                  span.unit kW
+            if available && !reservation
+              button.button.reserve-jump(type='button' data-click='toReserve') Reserve this car ↓
+        .detail-body
+          .detail-main
+            section.story(aria-labelledby='story-title')
+              p.eyebrow
+                span.folio 02
+                span#story-title The car
+              p.detail-description= record.description
+            section.spec-sheet(aria-labelledby='spec-title')
+              header
+                p.eyebrow
+                  span.folio 03
+                  | Specification
+                h2#spec-title The spec sheet.
+                p.spec-caption FICTIONAL DEMO INVENTORY · #{record.availability} · illustrative figures
+              .spec-block
+                +icon('road')
+                div
+                  h3 Range
+                  dl.spec-figure
+                    div
+                      dt Range
+                      dd
+                        span.num= record.range_km
+                        span.unit km
+                  .scale(aria-hidden='true')
+                    +dim(record.range_km, scales.range)
+                    span.scale-labels
+                      each mark in [0, 200, 400, 600, 800]
+                        span(data-key='mark-' + mark)= mark
+                      span.scale-unit km
+              .spec-block
+                +icon('plug')
+                div
+                  h3 Charging
+                  dl.meters
+                    div
+                      dt DC charging peak
+                      dd
+                        span.meter-value= record.dc_charge_kw + ' kW'
+                        span.bar(style='--v:' + ratio(record.dc_charge_kw, scales.dc) + ';--n:35' aria-hidden='true')
+                    div
+                      dt AC charging
+                      dd
+                        span.meter-value= record.ac_charge_kw + ' kW'
+                        span.bar(style='--v:' + ratio(record.ac_charge_kw, scales.ac) + ';--n:22' aria-hidden='true')
+                    div
+                      dt 10–80% charge
+                      dd
+                        span.meter-value= record.charge_minutes + ' min'
+                        span.batt(aria-hidden='true')
+                          span.batt-cell
+                          span.batt-mark.from 10%
+                          span.batt-mark.to 80%
+                  p.spec-note Scales: DC 0–350 kW · AC 0–22 kW.
+              .spec-block
+                +icon('battery')
+                div
+                  h3 Battery
+                  dl.meters
+                    div
+                      dt Battery
+                      dd
+                        span.meter-value= record.battery_kwh + ' kWh'
+                    div
+                      dt Battery health
+                      dd
+                        span.meter-value= record.battery_health + '%'
+                        span.bar.cells(style='--v:' + ratio(record.battery_health, 100) + ';--n:20' aria-hidden='true')
+              .spec-block
+                +icon('calendar')
+                div
+                  h3 Vehicle
+                  dl.facts
+                    each pair in [['Year', record.year], ['Mileage', Number(record.mileage_km).toLocaleString() + ' km'], ['Condition', record.condition], ['Body style', bodyLabel(record)]]
+                      div(data-key=pair[0])
+                        dt= pair[0]
+                        dd= pair[1]
+          aside.detail-aside(aria-label='Reservation')
+            if reservation
+              //- Focused after a successful reservation, so the reference is read out.
+              .confirmation(tabindex='-1' role='group' aria-labelledby='reservation-confirmed')
+                .confirm-top
+                  +office('doc confirm-medal')
+                  div
+                    p.eyebrow Reservation confirmed
+                    h2#reservation-confirmed Your car is reserved.
+                .charge(aria-hidden='true')
+                  span.charge-track
+                    span.charge-fill
+                  span.charge-label Hold secured
+                .ticket
+                  p
+                    | Reservation reference:
+                    |
+                    strong.reference= reservation.reference
+                  p.ticket-vehicle= title(record)
+                p.confirm-note Keep this reference. No payment has been taken and no email or SMS has been sent.
+                a.text-link(href='#/') Explore the collection ↗
+            else if available
+              form.reservation(data-submit='reserve' data-key='reserve-' + record.id + '-' + version aria-labelledby='reserve-title')
+                .reserve-head
+                  p.eyebrow Reservation
+                  h2#reserve-title Reserve this car.
+                  p Leave your details to hold this vehicle. No payment required.
+                .order-line
+                  img(src=image(record) alt='' width='1536' height='864' loading='lazy')
+                  div
+                    strong= title(record)
+                    span= record.year + ' · ' + bodyLabel(record)
+                fieldset(disabled=busy)
+                  legend.form-step
+                    span.step(aria-hidden='true') 1
+                    | Your details
+                  .field
+                    label
+                      span Full name
+                      input(name='name' autocomplete='name' required maxlength='120' pattern='.*\\S.*' title='Enter your full name.' aria-invalid=fieldErrors.name ? 'true' : null aria-describedby=fieldErrors.name ? 'reserve-name-error' : null)
+                    if fieldErrors.name
+                      span.field-error#reserve-name-error= fieldErrors.name
+                  .field
+                    label
+                      span Email address
+                      input(name='email' type='email' autocomplete='email' required maxlength='254' pattern='[^\\s@]+@[^\\s@]+\\.[^\\s@]+' title='An email address such as name@example.com.' aria-invalid=fieldErrors.email ? 'true' : null aria-describedby=fieldErrors.email ? 'reserve-email-error' : null)
+                    if fieldErrors.email
+                      span.field-error#reserve-email-error= fieldErrors.email
+                  .field
+                    label
+                      span Phone number
+                      input(name='phone' type='tel' autocomplete='tel' required maxlength='40' pattern='[\\+\\(\\) .\\-]*(?:[0-9][\\+\\(\\) .\\-]*){7,15}' title='7–15 digits; spaces, +, ( ), dots and dashes are allowed.' aria-invalid=fieldErrors.phone ? 'true' : null aria-describedby=(fieldErrors.phone ? 'reserve-phone-error ' : '') + 'reserve-phone-hint')
+                    span.field-hint#reserve-phone-hint 7–15 digits, for example +41 79 123 45 67
+                    if fieldErrors.phone
+                      span.field-error#reserve-phone-error= fieldErrors.phone
+                dl.order-summary
+                  div
+                    dt Vehicle price
+                    dd= money(record.price_cents)
+                  div
+                    dt Payment
+                    dd None taken
+                  div.total
+                    dt Due today
+                    dd CHF 0.00
+                button.button.reserve-submit(type='submit' disabled=busy)= busy ? 'Reserving…' : 'Reserve this car ↗'
+                ul.assurances
+                  li No payment is taken
+                  li No email or SMS is sent
+                  li Fictional demo inventory
+            else
+              .reserved-panel
+                +office('shield')
+                p.eyebrow Reserved
+                p.notice.reserved-note(tabindex='-1')
+                  | This vehicle is already reserved.
+                  |
+                  a.text-link(href='#/') Explore the available collection
     else if loading
-      p.empty(role='status') Loading…
+      .loading-panel.page-loading(role='status')
+        p Loading…
+    else if error
+      section.empty-panel.page-error
+        +icon('plug')
+        h1 Something went wrong.
+        a.button(href='#/') Back to the collection
     else
-      section.empty
+      section.not-found
+        .nf-art(aria-hidden='true')
+          img(src=hero alt='' width='1536' height='864')
+        +icon('road')
+        p.eyebrow Error 404 · Off the map
         h1 Page not found.
+        p This road doesn’t lead anywhere in the showroom.
         a.button(href='#/') Return home
   footer.site-footer
-    a.brand(href='#/')= config.name
-    p= config.footerNote
-    a(href='/samples.html') Explore the collection ↗
+    .footer-brand
+      a.brand(href='#/')
+        img(src=brand alt='' width='1024' height='1024' loading='lazy')
+        span= config.name
+      p= config.meta
+    p.footer-note= config.footerNote
+    a.footer-link(href='/samples.html') Explore the collection ↗

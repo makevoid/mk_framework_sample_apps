@@ -1,299 +1,451 @@
 a.skip(href='#main' data-click='skipToContent') Skip to content
-.shell(class=config.mode style='--accent:' + config.accent + ';--paper:' + config.paper)
+.shell(style='--accent:' + config.accent + ';--paper:' + config.paper)
+  .awning(aria-hidden='true')
   header.site-header
     a.brand(href='#/' aria-label=config.name + ' home')
-      img(src=brand alt='' width='1024' height='1024')
-      span= config.name
-    nav(aria-label='Main navigation')
-      a(href='#/' aria-current=view === 'index' ? 'page' : null)= config.nav
-      if canCreate
-        a(href='#/new')= config.mode === 'shop' ? 'Add product' : 'Create new'
-      if config.mode === 'shop'
-        a.bag(href='#/cart')= 'Bag (' + cart.quantity + ')'
-      a.sample-link(href='/samples.html') All samples ↗
+      span.brand-mark
+        img(src=brand alt='' width='1024' height='1024')
+      span.brand-text
+        span.brand-name= config.name
+        span.brand-sub General store · Nº 08
+    nav.site-nav(aria-label='Main navigation')
+      a.nav-link(href='#/' aria-current=view === 'index' ? 'page' : null)= config.nav
+      a.nav-link(href='#/new' aria-current=view === 'editor' && !editing ? 'page' : null) Add product
+      a.nav-link.sample-link(href='/samples.html') All samples ↗
+      a.bag-link(href='#/cart' class=swing aria-current=view === 'cart' ? 'page' : null)
+        span.bag-icon(aria-hidden='true' style=sprite('bag'))
+        span.bag-label Bag
+        span.bag-count(aria-hidden='true')= cart.quantity
+        span.sr-only= ', ' + cart.quantity + (cart.quantity === 1 ? ' item' : ' items')
   main#main(aria-busy=String(loading || busy) tabindex='-1')
     if error
       .alert(role='alert')
         strong= error
-        button(type='button' data-click='retry' disabled=busy) Retry
-    if notice
-      .notice(role='status')= notice
+        if retry
+          button(type='button' data-click='retry' disabled=busy) Retry
+        else
+          button(type='button' data-click='dismiss') Dismiss
+    .toast(data-key='toast' class=notice ? 'is-open' : '')
+      .notices(role='status' data-key='notices')
+        if notice
+          p.notice= notice
+      if notice
+        if view !== 'cart' && cart.quantity
+          a.toast-link(href='#/cart') View bag →
+        button.toast-close(type='button' data-click='dismissNotice' aria-label='Dismiss message') ×
+
+    //- ───────────── Shop front ─────────────
     if view === 'index'
-      section.hero
+      section.hero(aria-labelledby='hero-title')
         .hero-copy
-          p.eyebrow= config.eyebrow
-          h1= config.headline
+          p.eyebrow.ruled= config.eyebrow
+          h1#hero-title
+            = headline.first
+            if headline.rest
+              = ' '
+              em= headline.rest
           p.intro= config.intro
-          button.button(type='button' data-click='explore')= config.cta
-          .hero-meta
-            span= config.meta
-            span.mini-sprites(aria-hidden='true' style='background-image:url(' + sprites + ')')
-            span 0#{config.number} / COLLECTION
-        .hero-art
-          img(src=hero alt=config.heroAlt width='1536' height='864' fetchpriority='high')
-          span.image-label= config.imageLabel
-      if config.mode === 'weather'
-        form.search#location-search(data-submit='weather')
-          label
-            span Location
-            input(name='location' required placeholder='Try Zurich, CH' maxlength='120')
-          button.button(type='submit' disabled=busy) Find forecast ↗
-      if config.dataNote
-        p.muted= config.dataNote
-      section.collection#collection
+          .hero-actions
+            button.button(type='button' data-click='explore') Browse the shelves ↓
+            a.button.ghost(href='#/cart')
+              span.bag-icon(aria-hidden='true' style=sprite('bag'))
+              = 'Your bag · ' + cart.quantity
+        figure.window
+          .window-frame
+            img(src=hero alt=config.heroAlt width='1536' height='864' fetchpriority='high')
+          .hang-tag.shelf-tag
+            span.tag-hole(aria-hidden='true')
+            p.tag-title On the shelf today
+            dl
+              div
+                dt Objects
+                dd= loading ? '—' : shelf.products + (more ? '+' : '')
+              div
+                dt Shelves
+                dd= loading ? '—' : shelf.categories
+              div
+                dt In stock
+                dd= loading ? '—' : shelf.inStock
+              div
+                dt From
+                dd= loading || !shelf.from ? '—' : shelf.from
+          figcaption= config.imageLabel
+
+      section.collection#collection(aria-labelledby='collection-title')
         .section-heading
           div
-            p.eyebrow= config.sectionLabel
-            h2= config.sectionTitle
-          span.count= records.length + (more ? '+' : '') + ' ' + config.resource
-        if config.mode !== 'weather'
-          form.search(data-submit='search')
+            p.eyebrow.numbered
+              span.folio(aria-hidden='true') 01
+              = config.sectionLabel
+            h2#collection-title(tabindex='-1')= config.sectionTitle
+          p.shelf-count
+            strong= records.length + (more ? '+' : '')
+            = records.length === 1 ? ' object on the shelves' : ' objects on the shelves'
+        .toolbar
+          .shelf-tabs(role='group' aria-label='Shop by category')
+            button.shelf-tab(type='button' data-key='cat-all' data-click='category' data-category='' aria-pressed=String(!filter))
+              span.tab-icon(aria-hidden='true' style=sprite('bag'))
+              span All
+              span.tab-count(aria-hidden='true')= records.length
+              span.sr-only= ', ' + records.length + ' products'
+            each c in categories
+              button.shelf-tab(type='button' data-key='cat-' + c.name data-click='category' data-category=c.name aria-pressed=String(filter === c.name))
+                span.tab-icon(aria-hidden='true' style=sprite(categorySprite(c.name)))
+                span= c.name
+                span.tab-count(aria-hidden='true')= c.count
+                span.sr-only= ', ' + c.count + (c.count === 1 ? ' product' : ' products')
+          form.search(data-submit='search' role='search')
             label
-              span.sr-only Search loaded items
-              input(name='q' type='search' placeholder='Search ' + config.resource + '…' value=query)
-            label
-              span.sr-only Filter
-              select(name='filter' data-controlled='true')
-                option(value='' selected=!filter) All
-                if config.mode === 'todo'
-                  option(value='false' selected=filter === 'false') To do
-                  option(value='true' selected=filter === 'true') Completed
-                if config.mode === 'kanban'
-                  each status in statuses
-                    option(value=status selected=filter === status)= status
-                if config.mode === 'shop'
-                  each category in categories
-                    option(value=category selected=filter === category)= category
-                if config.mode === 'cars'
-                  option(value='sedan' selected=filter === 'sedan') Sedan
-                  option(value='coupe' selected=filter === 'coupe') Sports coupe
-            button.button.secondary(type='submit') Apply
-          p.search-note Search and filters apply to loaded items. Load more to include the next page.
+              span.sr-only Search loaded products
+              input(name='q' type='search' placeholder='Search the shelves…' value=query)
+            button.button.small(type='submit') Search
+            if filtering
+              button.text-button(type='button' data-click='clearSearch') Clear
+        p.search-note(role='status')= filtering && !loading ? visible.length + ' of ' + records.length + ' loaded products match' + (filter ? ' in ' + filter : '') + (more ? '. Load more to search the next page.' : '.') : 'Search and categories apply to loaded products. Load more to include the next page.'
+
         if loading
-          p.empty(role='status') Loading…
+          .shelf-loading
+            p.loading-text(role='status') Stocking the shelves…
+            .products(aria-hidden='true')
+              each n in [0, 1, 2, 3]
+                .ghost-card(data-key='ghost-' + n)
+                  .ghost-photo
+                  .ghost-line
+                  .ghost-line.short
+        else if error && !records.length
         else if !visible.length
-          .empty
-            span.sprite(style='background-image:url(' + sprites + ')' aria-hidden='true')
-            h3= records.length ? 'No matches yet.' : config.emptyTitle
-            p= records.length ? 'Try a different search or filter.' : config.emptyText
-            if canCreate
-              a.button(href='#/new') Create the first one ↗
+          .empty-state
+            span.tile.tile-xl(aria-hidden='true' style=sprite(records.length ? 'vase' : 'parcel'))
+            if records.length
+              h3= query ? 'Nothing matches “' + query + '”.' : 'Nothing on this shelf yet.'
+              p Try a different search or another shelf.
+              button.button.secondary(type='button' data-click='clearSearch') Clear search
+            else
+              h3= config.emptyTitle
+              p= config.emptyText
+              a.button(href='#/new') Add the first product ↗
         else
-          .records(class=config.mode)
+          .products
             each record, index in visible
-              article.record(data-key=record.id || record.location)
-                if ['shop', 'cars', 'blog'].includes(config.mode)
-                  a.record-art(href='#/items/' + encodeURIComponent(record.id))
-                    img(src=image(record) alt=title(record) width='1536' height='864' loading='lazy')
-                    if config.mode === 'cars'
-                      span.chip= record.availability === 'available' ? 'Available' : 'Reserved'
-                    if config.mode === 'shop'
-                      span.chip= record.category
-                if config.mode === 'kanban'
-                  img.card-thumb(src=footerArt alt='' width='1536' height='864' loading='lazy')
-                .record-body
-                  if config.mode === 'todo'
-                    button.check(type='button' data-click='toggle' data-id=record.id aria-label=(record.completed ? 'Mark incomplete: ' : 'Complete: ') + title(record) aria-pressed=String(record.completed) disabled=busy)= record.completed ? '✓' : '○'
-                  if config.mode === 'kanban'
-                    span.chip= record.status
-                  if config.mode === 'weather'
-                    span.sprite(style='background-image:url(' + sprites + ');background-position:' + ((index % 4) * 100 / 3) + '% center' aria-hidden='true')
-                  a.record-title(href='#/items/' + encodeURIComponent(record.id || record.location))
-                    h3(class=record.completed ? 'completed' : '')= title(record)
-                  p.description= record.description || (config.mode === 'weather' ? (record.is_cached ? 'Forecast cached and ready' : 'Refresh forecast') : '')
-                  if config.mode === 'cars'
-                    p.vehicle-meta= record.year + ' · ' + record.mileage_km.toLocaleString() + ' km · ' + record.body_style
-                    .specs
-                      div
-                        strong= record.range_km + ' km'
-                        small Range
-                      div
-                        strong= record.battery_kwh + ' kWh'
-                        small Battery
-                      div
-                        strong= record.dc_charge_kw + ' kW'
-                        small DC peak
-                  if config.mode === 'shop' || config.mode === 'cars'
-                    .record-bottom
-                      strong.price= money(record.price_cents)
-                      if config.mode === 'shop'
-                        button.button.secondary(type='button' data-click='addToCart' data-id=record.id disabled=busy || record.stock < 1)= record.stock > 0 ? 'Add to bag +' : 'Out of stock'
+              - const st = stock(record), t = tag(record.price_cents), q = inBag(record)
+              article.product(data-key=record.id class='is-' + st.key style='--i:' + Math.min(index, 8))
+                .product-photo
+                  img(src=image(record) alt='' width='1536' height='864' loading='lazy')
+                  .price-tag(aria-hidden='true')
+                    span.tag-hole
+                    span.tag-cur= t.cur
+                    span.tag-whole= t.whole
+                    span.tag-frac= '.' + t.frac
+                  if st.key !== 'in'
+                    span.sticker(aria-hidden='true')
+                      if st.key === 'out'
+                        | Sold
+                        br
+                        | out
                       else
-                        a.text-link(href='#/items/' + record.id)= record.availability === 'available' ? 'Explore & reserve ↗' : 'View details ↗'
-                  if config.mode === 'kanban'
-                    form.move(data-submit='move')
-                      input(type='hidden' name='id' value=record.id)
-                      select(name='status' aria-label='Move ' + title(record))
-                        each status in statuses
-                          option(value=status selected=record.status === status)= status
-                      button(type='submit' disabled=busy) Move →
-                  if ['todo', 'blog'].includes(config.mode)
-                    .record-bottom
-                      span= config.mode === 'todo' ? (record.completed ? 'Completed' : 'In focus') : 'Journal entry'
-                      a.text-link(href='#/items/' + record.id + '/edit') Edit ↗
+                        strong= st.n
+                        | left
+                  if q
+                    span.in-bag(aria-hidden='true')
+                      span.bag-icon(style=sprite('bag'))
+                      = q + ' in bag'
+                .product-body
+                  p.product-meta
+                    span= record.category
+                    span.item-no= itemNo(record)
+                  h3.product-title
+                    a(href='#/items/' + encodeURIComponent(record.id))= title(record)
+                  p.sr-only= 'Price ' + t.text + (q ? ' · ' + q + ' in your bag' : '')
+                  p.description= record.description
+                  .product-foot
+                    p.stock(class='stock-' + st.key)
+                      span.stock-dot(aria-hidden='true')
+                      = st.key === 'in' ? 'In stock · ' + st.n : st.label
+                    if st.n > 0
+                      button.add-button(type='button' data-click='addToCart' data-id=record.id aria-label='Add ' + title(record) + ' to bag' aria-disabled=String(busy))
+                        | Add to bag
+                        span.plus(aria-hidden='true') +
+                    else
+                      button.add-button(type='button' disabled) Sold out
+          p.ornament(aria-hidden='true') ✳
         if more
-          button.button.load-more(type='button' data-click='more' disabled=loading || busy) Load more
-      section.editorial
-        img(src=footerArt alt='' width='1536' height='864' loading='lazy')
-        div
-          p.eyebrow= config.footerEyebrow
-          h2= config.footerTitle
-          p= config.footerText
-    else if view === 'editor'
+          button.button.secondary.load-more(type='button' data-click='more' disabled=loading || busy) Load more products
+
+      section.display(aria-labelledby='display-title')
+        .display-art
+          img(src=footerArt alt='' width='1536' height='864' loading='lazy')
+        .display-copy
+          p.eyebrow.numbered
+            span.folio(aria-hidden='true') 02
+            = config.footerEyebrow
+          h2#display-title= config.footerTitle
+          p.display-text= config.footerText
+          ul.promises
+            each p in [['cup', 'Made by hand', 'Small batches, honest materials.'], ['vase', 'Chosen slowly', 'A short shelf, never a warehouse.'], ['bag', 'Kept in your bag', 'Your bag is saved between visits.'], ['parcel', 'No checkout', 'A demo shop: nothing is charged or shipped.']]
+              li(data-key=p[0])
+                span.tile(aria-hidden='true' style=sprite(p[0]))
+                span
+                  strong= p[1]
+                  = ' ' + p[2]
+
+    //- ───────────── Product editor ─────────────
+    else if view === 'editor' && (!editing || record)
       section.editor-page
-        a.text-link(href=record ? '#/items/' + record.id : '#/') ← Back
-        p.eyebrow= config.name
-        h1= record ? 'Make it yours.' : config.newTitle
-        form.editor(data-submit='save' data-key='editor-' + (record ? record.id : 'new') + '-' + version)
-          fieldset(disabled=busy)
-            each field in fields
-              if field.name !== 'image_url'
-                label(data-key=field.name)
-                  span= field.label
+        a.back-link(href=record ? '#/items/' + record.id : '#/') ← Back
+        .editor-layout
+          .editor-intro
+            span.tile.tile-lg(aria-hidden='true' style=sprite('parcel'))
+            p.eyebrow.ruled= record ? 'Edit listing · ' + itemNo(record) : 'New listing'
+            h1= record ? 'Make it yours.' : config.newTitle
+            p.lede= record ? 'Update the label, the photo or the stock count. Changes show on the shelf straight away.' : 'Write the shelf label, set a price and stock count, and add a photo. It goes on the shelf as soon as you save.'
+            figure.shelf-preview(aria-hidden='true')
+              figcaption Shelf preview
+              - const lp = livePreview, lt = tag(lp.price), ls = stock(lp)
+              .preview-card(class=lp.stock === null ? '' : 'is-' + ls.key)
+                .product-photo
+                  if lp.image || record
+                    img(src=lp.image || image(record) alt='' width='1536' height='864')
+                  else
+                    span.photo-placeholder
+                      span.tile(style=sprite('parcel'))
+                  .price-tag
+                    span.tag-hole
+                    span.tag-cur= lt.cur
+                    span.tag-whole= lt.whole
+                    span.tag-frac= '.' + lt.frac
+                .product-body
+                  p.product-meta
+                    span= lp.category
+                  p.product-title= lp.name
+                  if lp.stock === null
+                    p.stock.stock-none
+                      span.stock-dot
+                      | Stock count to come
+                  else
+                    p.stock(class='stock-' + ls.key)
+                      span.stock-dot
+                      = ls.key === 'in' ? 'In stock · ' + ls.n : ls.label
+          form.editor(data-submit='save' data-input='typeDraft' data-key='editor-' + (record ? record.id : 'new') + '-' + version)
+            .label-band(aria-hidden='true')
+              span Product label
+              span= record ? itemNo(record) : 'Nº ———'
+            fieldset(disabled=busy)
+              legend.sr-only= record ? 'Edit ' + title(record) : 'New product'
+              each field in fields
+                label.field(data-key=field.name class='field-' + field.name)
+                  span.field-label= field.label
                   if field.type === 'textarea'
                     textarea(name=field.name required=field.required rows='5' maxlength=field.maxlength || '10000')= draft[field.name] || ''
-                  else if field.type === 'select'
-                    select(name=field.name)
-                      each choice in field.options
-                        option(value=choice selected=draft[field.name] === choice)= choice
-                  else if field.type === 'checkbox'
-                    input(type='checkbox' name=field.name checked=draft[field.name])
                   else
-                    input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength || '140' step=field.step || '1')
-            if config.mode === 'shop'
-              label
-                span Price (CHF)
-                input(type='number' name='price' required min='0' max='1000000' step='0.01' value=draft.price_cents !== undefined ? (draft.price_cents / 100).toFixed(2) : '')
-              label
-                span Product image · PNG, JPEG or WebP · up to 5 MB
-                input(type='file' name='image' accept='image/png,image/jpeg,image/webp' required=!record)
-              if record
-                img.edit-preview(src=image(record) alt='Current product image' width='1536' height='864')
-            button.button(type='submit')= busy ? 'Saving…' : 'Save ' + config.singular
+                    input(type=field.type || 'text' name=field.name value=draft[field.name] !== undefined ? draft[field.name] : '' required=field.required min=field.min max=field.max maxlength=field.maxlength || '140' step=field.step || '1' list=field.name === 'category' && categories.length ? 'category-options' : null)
+              if categories.length
+                datalist#category-options
+                  each c in categories
+                    option(value=c.name)
+              label.field.field-price(data-key='price')
+                span.field-label Price (CHF)
+                span.money-input
+                  span.affix(aria-hidden='true') CHF
+                  input(type='number' name='price' required min='0' max='1000000' step='0.01' inputmode='decimal' value=draft.price_cents !== undefined ? (draft.price_cents / 100).toFixed(2) : '')
+              .upload(data-key='image' class=preview ? 'has-file' : '')
+                span.field-label#upload-title Product photo
+                span.upload-hint#upload-hint PNG, JPEG or WebP · up to 5 MB
+                span.dropzone(class=preview && preview.tooLarge ? 'is-invalid' : '')
+                  if preview || record
+                    img.upload-preview(src=preview ? preview.url : image(record) alt=preview ? 'Preview of the chosen photo' : 'Current product photo' width='1536' height='864')
+                  else
+                    span.tile(aria-hidden='true' style=sprite('parcel'))
+                  span.drop-copy
+                    strong= preview ? preview.name : record ? 'Replace the current photo' : 'Choose a photo'
+                    span#upload-status(aria-live='polite')= preview ? sizeLabel(preview.size) + (preview.tooLarge ? ' · too large, choose one under 5 MB' : ' · ready to upload') : 'Click to browse, or drop an image here'
+                  span.drop-cta(aria-hidden='true')= preview || record ? 'Change' : 'Browse'
+                  input(type='file' name='image' accept='image/png,image/jpeg,image/webp' required=!record aria-labelledby='upload-title' aria-describedby='upload-hint upload-status' data-change='pickImage')
+              .form-actions
+                button.button(type='submit' aria-disabled=String(busy))= busy ? 'Saving…' : record ? 'Save changes' : 'Put it on the shelf'
+                a.text-button(href=record ? '#/items/' + record.id : '#/') Cancel
+
+    //- ───────────── Bag ─────────────
     else if view === 'cart'
-      section.detail-page
-        a.text-link(href='#/') ← Continue exploring
-        p.eyebrow SAVED FOR YOU
-        h1 Your bag.
-        if !cart.items.length
-          p.empty Your bag is empty. Find something you love in the collection.
-        each item in cart.items
-          article.cart-row(data-key=item.id data-product-id=item.product.id)
-            img(src=image(item.product) alt=item.product.name width='1536' height='864')
-            div
-              a(href='#/items/' + item.product.id)
-                h3= item.product.name
-              p= money(item.product.price_cents) + ' each'
-            form(data-submit='quantity')
-              input(type='hidden' name='id' value=item.id)
-              label
-                span Quantity
-                input(type='number' name='quantity' min='1' max=Math.min(999, item.product.stock) value=item.quantity required)
-              button(type='submit' disabled=busy) Update
-            strong= money(item.line_total_cents)
-            button.text-link(type='button' data-click='removeCart' data-id=item.id disabled=busy) Remove
-        .cart-total
-          span Subtotal
-          strong= money(cart.total_cents)
-        p.muted This is your saved collection. Checkout and payments are not part of this shop.
+      section.bag-page
+        a.back-link(href='#/') ← Continue shopping
+        .bag-head
+          span.tile.tile-lg(aria-hidden='true' style=sprite('bag'))
+          div
+            p.eyebrow.ruled Saved for you
+            h1(tabindex='-1') Your bag.
+          if !loading && cart.items.length
+            p.bag-sub= cart.quantity + (cart.quantity === 1 ? ' piece' : ' pieces') + ' · ' + cart.items.length + (cart.items.length === 1 ? ' product' : ' products')
+        if loading
+          .loading-panel(role='status')
+            span.tile.tile-lg.breathe(aria-hidden='true' style=sprite('bag'))
+            p Checking your bag…
+        else if !cart.items.length
+          if !error
+            .empty-state
+              span.tile.tile-xl(aria-hidden='true' style=sprite('bag'))
+              h2 Your bag is empty.
+              p Find something you love on the shelves. Your bag is kept between visits, and there is no checkout in this demo.
+              a.button(href='#/') Browse the collection
+        else
+          .bag-layout
+            ol.bag-lines(aria-label='Items in your bag')
+              each item in cart.items
+                - const st = stock(item.product)
+                li.bag-line(data-key=item.id data-product-id=item.product.id)
+                  a.line-photo(href='#/items/' + item.product.id tabindex='-1' aria-hidden='true')
+                    img(src=image(item.product) alt='' width='1536' height='864')
+                  .line-info
+                    p.product-meta
+                      span= item.product.category
+                      span.item-no= itemNo(item.product)
+                    h2.cart-name
+                      a(href='#/items/' + item.product.id)= item.product.name
+                    p.line-each= money(item.product.price_cents) + ' each'
+                    p.stock(class='stock-' + st.key)
+                      span.stock-dot(aria-hidden='true')
+                      = st.key === 'in' ? st.detail : st.label
+                  form.qty(data-submit='quantity')
+                    input(type='hidden' name='id' value=item.id)
+                    label
+                      span.qty-label Qty #[span.sr-only= 'of ' + item.product.name]
+                      input(type='number' name='quantity' min='1' max=Math.max(1, Math.min(999, item.product.stock)) value=item.quantity required)
+                    button.qty-update(type='submit' aria-disabled=String(busy)) Update #[span.sr-only= item.product.name]
+                  p.line-total
+                    span.sr-only Line total
+                    = money(item.line_total_cents)
+                  button.text-button.remove(type='button' data-click='removeCart' data-id=item.id data-name=item.product.name aria-label='Remove ' + item.product.name aria-disabled=String(busy)) Remove
+            aside.receipt(aria-labelledby='receipt-title')
+              .receipt-paper
+                p.receipt-head(aria-hidden='true')
+                  span= config.name.toUpperCase() + ' · GENERAL STORE'
+                  span= receiptDate
+                h2#receipt-title Bag summary
+                ul.receipt-lines
+                  each item in cart.items
+                    li(data-key='r-' + item.id)
+                      span.r-name= item.quantity + ' × ' + item.product.name
+                      span.r-leader(aria-hidden='true')
+                      span.r-amount= money(item.line_total_cents)
+                dl.receipt-totals
+                  div
+                    dt Pieces
+                    dd= cart.quantity
+                  div.r-total
+                    dt Subtotal
+                    dd= money(cart.total_cents)
+                .no-checkout
+                  span.stamp(aria-hidden='true') List only
+                  p
+                    strong No checkout in this demo.
+                    |  Your bag is a saved list: nothing is charged, reserved or shipped.
+              a.button.secondary.receipt-cta(href='#/') Keep browsing
+
+    //- ───────────── Product detail ─────────────
     else if view === 'detail' && record
-      section.detail-page
-        a.text-link(href='#/') ← Back to collection
-        if ['shop', 'cars', 'blog'].includes(config.mode)
-          img.detail-image(src=image(record) alt=title(record) width='1536' height='864')
-        p.eyebrow= config.mode === 'cars' ? 'FICTIONAL DEMO INVENTORY · ' + record.availability : config.name
-        h1= title(record)
-        p.detail-description= record.description
-        if config.mode === 'todo'
-          p.chip= record.completed ? 'Completed' : 'To do'
-        if config.mode === 'kanban'
-          p.chip= record.status
-        if config.mode === 'shop'
-          p.price= money(record.price_cents)
-          p.muted= record.stock + ' available · ' + record.category
-          button.button(type='button' data-click='addToCart' data-id=record.id disabled=busy || record.stock < 1) Add to bag +
-        if config.mode === 'cars'
-          p.price= money(record.price_cents)
-          .spec-grid
-            each pair in [['Year', record.year], ['Mileage', record.mileage_km + ' km'], ['Battery', record.battery_kwh + ' kWh'], ['Range', record.range_km + ' km'], ['DC charging peak', record.dc_charge_kw + ' kW'], ['AC charging', record.ac_charge_kw + ' kW'], ['10–80% charge', record.charge_minutes + ' min'], ['Condition', record.condition], ['Battery health', record.battery_health + '%']]
-              div(data-key=pair[0])
-                small= pair[0]
-                strong= pair[1]
-          if reservation
-            .confirmation(role='status')
-              h2 Your car is reserved.
-              p= 'Reservation reference: ' + reservation.reference
-              p Keep this reference. No payment has been taken and no email or SMS has been sent.
-          else if record.availability === 'available'
-            form.editor.reservation(data-submit='reserve' data-key='reserve-' + record.id + '-' + version)
-              h2 Reserve this car.
-              p Leave your details to hold this vehicle. No payment required.
-              fieldset(disabled=busy)
-                label
-                  span Full name
-                  input(name='name' autocomplete='name' required maxlength='120')
-                label
-                  span Email address
-                  input(name='email' type='email' autocomplete='email' required maxlength='254')
-                label
-                  span Phone number
-                  input(name='phone' type='tel' autocomplete='tel' required maxlength='40')
-                button.button(type='submit')= busy ? 'Reserving…' : 'Reserve this car ↗'
-          else
-            p.notice This vehicle is already reserved. Explore the available collection.
-        if config.mode === 'weather'
-          p.muted= 'Updated ' + date(record.fetched_at) + ' · valid until ' + date(record.cache_expires_at)
-          .forecast-grid
-            each period, index in record.forecast
-              article(data-key=period.time)
-                span.sprite(style='background-image:url(' + sprites + ');background-position:' + ((index % 4) * 100 / 3) + '% center' aria-hidden='true')
-                p= date(period.time)
-                strong.temperature= period.temperature + '°C'
-                p= period.weather.description
-                small= 'Feels like ' + period.feels_like + '° · humidity ' + period.humidity + '%'
-                small= 'Wind ' + period.wind.speed + ' m/s'
-        if canCreate
-          .detail-actions
-            a.button.secondary(href='#/items/' + record.id + '/edit') Edit
-            button.text-link(type='button' data-click='askDelete' disabled=busy) Delete
-          if confirmDelete
-            .alert(role='alert')
-              p= 'Permanently delete this ' + config.singular + (['blog', 'kanban'].includes(config.mode) ? ' and its comments?' : '?')
-              button(type='button' data-click='remove' disabled=busy) Delete permanently
-              button(type='button' data-click='cancelDelete') Cancel
-        if ['blog', 'kanban'].includes(config.mode)
-          section.comments
-            h2 Conversation
-            each comment in comments
-              article.comment(data-key=comment.id)
-                form(data-submit='editComment')
-                  input(type='hidden' name='id' value=comment.id)
-                  label
-                    span Author
-                    input(name='author' value=comment.author || '' maxlength='100')
-                  label
-                    span Comment
-                    textarea(name='content' required maxlength='10000')= comment.content
-                  button(type='submit' disabled=busy) Save changes
-                  button(type='button' data-click='deleteComment' data-id=comment.id disabled=busy) Delete comment
-            if commentMore
-              button(type='button' data-click='moreComments' disabled=busy) More comments
-            form.editor(data-submit='comment' data-key='comment-' + version)
-              h3 Add your voice
-              label
-                span Your name
-                input(name='author' maxlength='100')
-              label
-                span Comment
-                textarea(name='content' required maxlength='10000')
-              button.button(type='submit' disabled=busy) Add comment
+      - const st = stock(record), t = tag(record.price_cents), q = inBag(record)
+      section.product-page(class='is-' + st.key)
+        nav.crumbs(aria-label='Breadcrumb')
+          ol
+            li
+              a(href='#/') Shop
+            li= record.category
+            li(aria-current='page')= title(record)
+        .product-layout
+          figure.product-figure
+            .figure-frame
+              img(src=image(record) alt=title(record) width='1536' height='864')
+              if st.key !== 'in'
+                span.sticker(aria-hidden='true')
+                  if st.key === 'out'
+                    | Sold
+                    br
+                    | out
+                  else
+                    strong= st.n
+                    | left
+            figcaption
+              span= itemNo(record)
+              span= record.category
+          .buy-panel
+            p.eyebrow= record.category
+            h1= title(record)
+            .panel-price
+              .price-tag.tag-lg(aria-hidden='true')
+                span.tag-hole
+                span.tag-cur= t.cur
+                span.tag-whole= t.whole
+                span.tag-frac= '.' + t.frac
+              p.sr-only= 'Price ' + t.text
+              p.price-note Each · prices in Swiss francs
+            .stock-block
+              p.stock(class='stock-' + st.key)
+                span.stock-dot(aria-hidden='true')
+                strong= st.label
+                = ' · ' + st.detail
+              span.pips(aria-hidden='true' style='--n:' + Math.min(st.n, 10))
+              if q
+                p.bag-note
+                  span.bag-icon(aria-hidden='true' style=sprite('bag'))
+                  = q + (q === 1 ? ' piece' : ' pieces') + ' already in your bag · '
+                  a(href='#/cart') View bag
+            if st.n > 0
+              button.button.add-large(type='button' data-click='addToCart' data-id=record.id aria-disabled=String(busy))
+                span.bag-icon(aria-hidden='true' style=sprite('bag'))
+                = busy ? 'Adding…' : 'Add to bag'
+            else
+              button.button.add-large(type='button' disabled) Sold out
+            p.fine-print No checkout or payments in this demo. Your bag is a saved list.
+            dl.specs
+              div
+                dt Item no.
+                dd= itemNo(record)
+              div
+                dt Category
+                dd= record.category
+              div
+                dt Price
+                dd= t.text
+              div
+                dt On the shelf
+                dd= st.n ? st.n + (st.n === 1 ? ' piece' : ' pieces') : 'None right now'
+              div
+                dt In your bag
+                dd= q ? q + (q === 1 ? ' piece' : ' pieces') : 'Not yet'
+          .product-about
+            h2 About this piece
+            p.detail-description= record.description
+            .owner-tools
+              p.owner-label Shopkeeper’s tools
+              .detail-actions
+                a.button.secondary.small(href='#/items/' + record.id + '/edit') Edit listing
+                button.text-button.danger(type='button' data-click='askDelete' aria-expanded=String(confirmDelete) aria-disabled=String(busy)) Delete
+              if confirmDelete
+                .alert(role='alert')
+                  p Permanently delete this product?
+                  button(type='button' data-click='remove' disabled=busy) Delete permanently
+                  button(type='button' data-click='cancelDelete') Cancel
+
+    //- ───────────── Loading / error / 404 ─────────────
     else if loading
-      p.empty(role='status') Loading…
+      .loading-panel(role='status')
+        span.tile.tile-lg.breathe(aria-hidden='true' style=sprite('parcel'))
+        p Fetching from the stockroom…
+    else if error && view !== 'missing'
+      section.empty-state
+        a.button.secondary(href='#/') Return to the shop
     else
-      section.empty
-        h1 Page not found.
-        a.button(href='#/') Return home
+      section.empty-state.missing
+        span.tile.tile-xl.tilt(aria-hidden='true' style=sprite('vase'))
+        p.eyebrow Error 404
+        h1 This shelf is empty.
+        p We couldn’t find that page. It may have moved, or the product has been taken off the shelves.
+        a.button(href='#/') Back to the shop
   footer.site-footer
-    a.brand(href='#/')= config.name
-    p= config.footerNote
-    a(href='/samples.html') Explore the collection ↗
+    .footer-inner
+      a.brand.footer-brand(href='#/' aria-label=config.name + ' home')
+        span.brand-mark
+          img(src=brand alt='' width='1024' height='1024' loading='lazy')
+        span.brand-name= config.name
+      p.footer-note= config.footerNote
+      p.colophon Sample 08 · MkFrame · Prices in CHF
+      a.footer-link(href='/samples.html') All samples ↗

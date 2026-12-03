@@ -1,34 +1,52 @@
 a.back-link(href=card ? '#/cards/' + card.id : '#/') ← #{card ? 'Back to card' : 'Back to board'}
-.page-heading
-  div
-    p.eyebrow= card ? 'MAKE IT YOURS' : 'FROM IDEA TO ACTION'
-    h1= card ? 'Edit card' : 'What’s next?'
-    p.subtitle= card ? 'Keep the details up to date.' : 'Give your next step a name. The rest can come later.'
-form.editor.panel(data-submit='saveCard' data-key=card ? 'edit-' + card.id : 'new-' + newStatus)
-  fieldset(disabled=busy)
-    label.field
-      span Title
-      input(name='title' required maxlength='100' value=draft.title placeholder='What needs to happen?')
-    label.field
-      span Description
-      textarea(name='description' maxlength='10000' rows='6' placeholder='A little context, a checklist, or a definition of done…')= draft.description || ''
-    .field-grid
+.editor-layout
+  .editor-intro
+    +sprite((card ? 'calendar' : 'cards'), 'xl')
+    div
+      p.eyebrow= card ? 'Make it yours' : 'From idea to action'
+      h1= card ? 'Edit card' : 'What’s next?'
+      p.subtitle= card ? 'Keep the details up to date.' : 'Give your next step a name. The rest can come later.'
+    ol.editor-tips
+      li
+        strong Name the next visible step.
+        |  A verb first reads well on a crowded lane.
+      li
+        strong Pick how steep it is.
+        |  Priority shows as one to four stairs on the card.
+      li
+        strong Add a due date if it matters.
+        |  Late and due-soon cards are flagged on the board.
+  form.editor.panel(data-submit='saveCard' data-key=card ? 'edit-' + card.id : 'new-' + newStatus)
+    fieldset(disabled=busy)
+      label.field.title-field
+        span Title
+        input(name='title' required maxlength='100' value=draft.title placeholder='What needs to happen?')
       label.field
-        span Status
-        select(name='status')
+        span Description
+        textarea(name='description' maxlength='10000' rows='6' placeholder='A little context, a checklist, or a definition of done…')= draft.description || ''
+      fieldset.choice-group.lane-choice
+        legend Lane
+        .choice-row
           each status in statuses
-            option(value=status selected=draft.status === status)= status
-      label.field
-        span Priority
-        select(name='priority')
+            label.choice(class=laneClass(status))
+              input(type='radio' name='status' value=status checked=draft.status === status)
+              span.choice-index(aria-hidden='true')= laneIndex(status)
+              span.choice-name= status
+      fieldset.choice-group.priority-choice
+        legend Priority
+        .choice-row
           each priority in priorities
-            option(value=priority selected=draft.priority === priority)= priority.charAt(0).toUpperCase() + priority.slice(1)
-      label.field
-        span Assignee
-        input(name='assignee' maxlength='100' value=draft.assignee || '' placeholder='Who’s taking this on?')
-      label.field
-        span Due date
-        input(type='date' name='due_date' value=draft.due_date || '')
-    .form-footer
-      a.button.secondary(href=card ? '#/cards/' + card.id : '#/') Cancel
-      button.button.primary(type='submit')= busy ? 'Saving…' : card ? 'Save changes' : 'Create card'
+            label.choice(class=priority)
+              input(type='radio' name='priority' value=priority checked=draft.priority === priority)
+              +stairs(priority)
+              span.choice-name= label(priority)
+      .field-grid
+        label.field
+          span Assignee
+          input(name='assignee' maxlength='100' value=draft.assignee || '' placeholder='Who’s taking this on?')
+        label.field
+          span Due date
+          input(type='date' name='due_date' value=draft.due_date || '')
+      .form-footer
+        a.button.secondary(href=card ? '#/cards/' + card.id : '#/') Cancel
+        button.button.primary(type='submit')= busy ? 'Saving…' : card ? 'Save changes' : 'Create card'

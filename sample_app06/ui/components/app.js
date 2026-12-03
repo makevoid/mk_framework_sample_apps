@@ -5,122 +5,177 @@ import hero from '../assets/hero.webp';
 import footerArt from '../assets/footer.webp';
 import brand from '../assets/brand.webp';
 import sprites from '../assets/sprites.webp';
-const art = import.meta.glob('../assets/*.webp', { eager: true, query: '?url', import: 'default' });
-const images = Object.fromEntries(Object.entries(art).map(([path, url]) => [path.split('/').pop().replace('.webp', ''), url]));
-class Records extends MkFrame.API.Resource { static path = `/${config.resource}`; }
-class Requests extends MkFrame.API.Resource {}
-const data = form => Object.fromEntries(new FormData(form));
+
+// Elsewhere is weather-only (config.mode 'weather'). Since the pass-2 redesign this file is no
+// longer shared with apps 04 and 08; the blog/shop/cars/todo/kanban branches were removed.
+class Places extends MkFrame.API.Resource { static path = `/${config.resource}`; }
 const pageSize = 24;
+const minute = 60_000;
+const cacheMinutes = 60;
+const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Sprite sheet (1536×864): sun, cloud, drop, wind. Each cell is a 330px square crop centred on the
+// icon's measured bounding box; positions use (c/crop − .5) / (img/crop − 1).
+const spriteCells = [[3.44, 46.44], [35.32, 48.69], [66.09, 48.88], [97.26, 49.26]];
+// Map from the forecast condition, never the list position. Mist, haze, dust and squalls use the wind icon.
+const conditionSprite = { Clear: 0, Clouds: 1, Rain: 2, Drizzle: 2, Thunderstorm: 2, Snow: 2 };
+const skies = { Clear: 'clear', Clouds: 'clouds', Rain: 'wet', Drizzle: 'wet', Thunderstorm: 'storm', Snow: 'snow' };
+const compass = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+const legend = [['Clear', 'Clear'], ['Clouds', 'Clouds'], ['Rain', 'Rain, drizzle, snow'], ['Mist', 'Mist, haze, wind']];
+
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const round = value => Math.round(Number(value));
+const fixed = value => Number(value.toFixed(1));
+const spriteStyle = main => { const [x, y] = spriteCells[conditionSprite[main] ?? 3]; return `background-image:url(${sprites});background-position:${x}% ${y}%`; };
+const timeOf = value => new Date(value).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+const dayOf = value => new Date(value).toLocaleDateString(undefined, { weekday: 'short' });
+
+// Catmull-Rom → cubic Bézier, so the 3-hourly readings join as one smooth temperature line.
+const smoothPath = points => points.map((point, index) => {
+  if (!index) return `M${point[0]},${point[1]}`;
+  const p0 = points[index - 2] || points[index - 1], p1 = points[index - 1], p3 = points[index + 1] || point;
+  const c1 = [fixed(p1[0] + (point[0] - p0[0]) / 6), fixed(p1[1] + (point[1] - p0[1]) / 6)];
+  const c2 = [fixed(point[0] - (p3[0] - p1[0]) / 6), fixed(point[1] - (p3[1] - p1[1]) / 6)];
+  return `C${c1} ${c2} ${point}`;
+}).join(' ');
+
+// Plot geometry for an 8 × 3-hour forecast: an 800×200 viewBox, columns centred on each period.
+function forecastChart(forecast = []) {
+  const width = 800, height = 200, top = 46, bottom = 26;
+  const temps = forecast.map(period => Number(period.temperature));
+  const feels = forecast.map(period => Number(period.feels_like));
+  const all = [...temps, ...feels];
+  const low = Math.min(...all), high = Math.max(...all);
+  const span = Math.max(high - low, 6);
+  const floor = low - (span - (high - low)) / 2;
+  const x = index => fixed((index + .5) / forecast.length * width);
+  const y = value => fixed(top + (1 - (value - floor) / span) * (height - top - bottom));
+  const line = temps.map((value, index) => [x(index), y(value)]);
+  const feelsLine = feels.map((value, index) => [x(index), y(value)]);
+  const path = smoothPath(line);
+  const hiIndex = temps.indexOf(Math.max(...temps)), loIndex = temps.indexOf(Math.min(...temps));
+  const label = index => `${dayOf(forecast[index].time)} ${timeOf(forecast[index].time)}`;
+  return {
+    width, height, path, feelsPath: smoothPath(feelsLine),
+    area: `${path} L${line.at(-1)[0]},${height} L${line[0][0]},${height} Z`,
+    zero: floor < 0 && floor + span > 0 ? fixed(y(0) / height * 100) : null,
+    points: forecast.map((period, index) => ({ left: (index + .5) / forecast.length * 100, top: line[index][1] / height * 100, high: index === hiIndex, low: index === loIndex })),
+    summary: forecast.length ? `Temperature chart for the next 24 hours: ${round(temps[0])}°C at ${label(0)}, ${round(temps.at(-1))}°C at ${label(temps.length - 1)}. High ${round(temps[hiIndex])}°C at ${label(hiIndex)}, low ${round(temps[loIndex])}°C at ${label(loIndex)}. The dashed line shows the feels-like temperature.` : '',
+  };
+}
+
+// A compact summary kept per place, so index cards can show a reading once one is known.
+function summarise(record) {
+  const forecast = record.forecast || [];
+  if (!forecast.length) return null;
+  const temps = forecast.map(period => Number(period.temperature));
+  const now = forecast[0];
+  const low = Math.min(...temps), high = Math.max(...temps), span = Math.max(high - low, 4);
+  const spark = smoothPath(temps.map((value, index) => [fixed(index / (temps.length - 1) * 120), fixed(4 + (1 - (value - low) / span) * 28)]));
+  return { temperature: now.temperature, feels: now.feels_like, main: now.weather?.main, description: now.weather?.description, low, high, spark, fetched_at: record.fetched_at };
+}
+
 export default class App extends MkFrame.Component {
   constructor(options = {}) {
-    super({ ...options, template, state: { records: [], record: null, comments: [], cart: { items: [], quantity: 0, total_cents: 0 }, view: 'index', busy: false, loading: true, error: '', notice: '', more: false, query: '', filter: '', version: 0, confirmDelete: false, reservation: null } });
+    super({ ...options, template, state: { records: [], record: null, previews: {}, view: 'index', loading: true, error: '', errorStatus: 0, retry: false, more: false, query: '', lookup: '', tick: 0 } });
     this.baseURL = import.meta.env[`VITE_SAMPLE_APP${config.number}_API_BASE_URL`] || `/api/backend${config.number}`;
-    this.api = new Records({ baseURL: this.baseURL });
-    this.http = new Requests({ baseURL: this.baseURL });
+    this.api = new Places({ baseURL: this.baseURL });
     this.onError = error => this.fail(error);
     this.router = new MkFrame.Router({ notFound: () => this.setState({ view: 'missing', loading: false }) });
     this.router.onError = this.onError;
     this.router.route('/', context => this.load(context));
-    this.router.route('/new', () => this.setState({ view: 'editor', record: null, loading: false, error: '', notice: '', version: this.state.version + 1 }));
-    this.router.route('/cart', context => this.loadCart(context));
-    this.router.route('/items/:id/edit', context => this.show(context, 'editor'));
     this.router.route('/items/:id', context => this.show(context));
   }
-  onMount() { this.router.start(); }
-  onUnmount() { this.router.stop(); }
+  onMount() {
+    this.router.start();
+    // Freshness is time-based: re-render every 30 s so "minutes left" and the cache rings stay honest.
+    this.clock = setInterval(() => { if (!this.state.loading) this.setState({ tick: this.state.tick + 1 }); }, 30_000);
+  }
+  onUnmount() { this.router.stop(); clearInterval(this.clock); }
   locals() {
     const s = this.state;
-    const visible = s.records.filter(record => (!s.query || JSON.stringify(record).toLowerCase().includes(s.query.toLowerCase())) && (!s.filter || (config.mode === 'todo' ? String(record.completed) : config.mode === 'cars' ? record.body_style : record.category || record.status) === s.filter));
-    return { ...super.locals(), config, hero, footerArt, brand, sprites, visible, images, statuses: ['Todo', 'In Progress', 'Done'],
-      draft: s.record || {}, title: record => record.name || record.title || record.location || 'Untitled',
-      money: cents => new Intl.NumberFormat('en-CH', { style: 'currency', currency: 'CHF' }).format(Number(cents || 0) / 100),
-      image: record => record.image_url?.startsWith('/uploads/') ? `${this.baseURL}${record.image_url}` : images[record.image_url] || (config.mode === 'blog' ? images[record.id % 2 ? 'journal-studio' : 'journal-light'] : null) || hero,
-      date: value => value ? new Date(value).toLocaleString() : '',
-      fields: config.fields || [], canCreate: !['weather', 'cars'].includes(config.mode),
-      categories: [...new Set(s.records.map(record => record.category).filter(Boolean))],
+    const now = Date.now();
+    const query = s.query.trim().toLowerCase();
+    const visible = s.records.filter(record => !query || record.location.toLowerCase().includes(query));
+    const freshness = record => {
+      const left = Math.round((Date.parse(record.cache_expires_at) - now) / minute);
+      const age = Math.max(0, Math.round((now - Date.parse(record.fetched_at)) / minute));
+      const cached = record.is_cached !== false && left > -1;
+      const state = !cached ? 'expired' : left <= 0 ? 'due' : left <= 15 ? 'ageing' : 'fresh';
+      return {
+        state, left: Math.max(0, left), fraction: cached ? clamp(left / cacheMinutes, 0, 1) : 0,
+        label: { fresh: 'Fresh', ageing: 'Ageing', due: 'Due for refresh', expired: 'Expired' }[state],
+        detail: cached ? (left > 0 ? `${left} min left in the one-hour cache` : 'The one-hour cache is about to lapse') : 'Opening it requests a fresh forecast',
+        ago: age < 1 ? 'just now' : age < 60 ? `${age} min ago` : `${Math.floor(age / 60)} h ${age % 60} min ago`,
+      };
+    };
+    const counts = s.records.reduce((sum, record) => { sum[freshness(record).state === 'expired' ? 'expired' : 'fresh'] += 1; return sum; }, { fresh: 0, expired: 0 });
+    const forecast = s.record?.forecast || [];
+    const temps = forecast.map(period => Number(period.temperature));
+    const range = temps.length ? { low: Math.min(...temps), high: Math.max(...temps) } : null;
+    if (range) range.position = range.high === range.low ? 50 : (temps[0] - range.low) / (range.high - range.low) * 100;
+    return { ...super.locals(), config, hero, footerArt, brand, sprites, visible, counts, legend, range,
+      chart: forecast.length ? forecastChart(forecast) : null,
+      filtering: Boolean(query), freshness, spriteStyle,
+      sky: main => skies[main] || (main ? 'haze' : 'unknown'),
+      temp: value => `${round(value)}°`, round,
+      time: value => value ? timeOf(value) : '',
+      day: value => value ? dayOf(value) : '',
+      date: value => value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '',
+      longDate: value => value ? new Date(value).toLocaleString(undefined, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '',
+      bearing: degrees => compass[Math.round(((Number(degrees) % 360) + 360) % 360 / 22.5) % 16],
+      zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'your time zone',
     };
   }
-  fail(error) {
+  // Route loads can be retried; the status code picks the explanation (503 no key, 404 unknown, 502 upstream).
+  fail(error, retry = true) {
     if (error.name === 'AbortError') return;
     const details = Object.entries(error.data?.details || {}).map(([key, value]) => `${key}: ${[].concat(value).join(', ')}`).join(' · ');
-    this.setState({ error: [error.message, details].filter(Boolean).join(' — '), loading: false });
+    this.setState({ error: [error.message, details].filter(Boolean).join(' — '), errorStatus: error.status || 0, loading: false, retry });
+    this.root?.querySelector('.alert')?.scrollIntoView({ block: 'nearest' });
   }
   async load({ signal } = {}, append = false) {
-    this.setState({ view: 'index', loading: true, error: '', record: null, confirmDelete: false });
+    this.setState({ view: 'index', loading: true, error: '', errorStatus: 0, record: null, lookup: '' });
     const result = await this.api.index({ signal, query: { limit: pageSize, offset: append ? this.state.records.length : 0 } });
     if (signal?.aborted) return;
     const records = Array.isArray(result) ? result : result[config.resource];
     this.setState({ records: append ? [...this.state.records, ...records] : records, loading: false, more: records.length === pageSize });
-    if (config.mode === 'shop') await this.refreshCart(signal);
+    this.preview(records, signal);
   }
-  async show({ params, signal }, view = 'detail') {
-    this.setState({ view, record: null, loading: true, error: '', notice: '', comments: [], confirmDelete: false, reservation: null });
+  // Card readings: only places the index reports as cached, so a preview never triggers an upstream
+  // lookup. Failures are silent; the card keeps its freshness-only face.
+  preview(records, signal) {
+    const wanted = records.filter(record => record.is_cached && !this.state.previews[record.location]);
+    return Promise.allSettled(wanted.map(async record => {
+      const result = await this.api.show({ id: record.location, signal });
+      const summary = summarise(result);
+      if (!signal?.aborted && this.root && summary) this.setState({ previews: { ...this.state.previews, [record.location]: summary } });
+    }));
+  }
+  async show({ params, signal }) {
+    this.setState({ view: 'detail', lookup: params.id, record: null, loading: true, error: '', errorStatus: 0 });
     const result = await this.api.show({ id: params.id, signal });
     if (signal.aborted) return;
-    this.setState({ record: result[config.singular] || result, comments: result.comments || [], loading: false, version: this.state.version + 1, commentMore: (result.comments || []).length === 25 });
-  }
-  async mutate(callback) {
-    if (this.state.busy) return;
-    this.setState({ busy: true, error: '', notice: '' });
-    const signal = this.router.abort?.signal;
-    try { await callback(signal); } catch (error) { if (!signal?.aborted) this.fail(error); }
-    finally { if (this.root) this.setState({ busy: false }); }
-  }
-  async refreshCart(signal) {
-    const cart = await this.http.request('GET', '/cart', { signal });
-    if (!signal?.aborted) this.setState({ cart });
-  }
-  async loadCart({ signal }) { this.setState({ view: 'cart', loading: true, error: '' }); await this.refreshCart(signal); if (!signal.aborted) this.setState({ loading: false }); }
-  async comments(signal, append = false) {
-    const result = await this.http.request('GET', `/${config.resource}/${this.state.record.id}/comments`, { signal, query: { limit: 25, offset: append ? this.state.comments.length : 0 } });
-    if (!signal?.aborted) this.setState({ comments: append ? [...this.state.comments, ...result] : result, commentMore: result.length === 25 });
+    const record = result[config.singular] || result;
+    const summary = summarise(record);
+    this.setState({ record, loading: false, previews: summary ? { ...this.state.previews, [record.location]: summary } : this.state.previews });
   }
   actions = {
     skipToContent(event) { event.preventDefault(); this.root.querySelector('main')?.focus(); },
-    explore() { this.root.querySelector(config.mode === 'weather' ? '#location-search' : '#collection')?.scrollIntoView({ behavior: 'smooth' }); },
+    explore() {
+      const target = this.root.querySelector('#location-search input');
+      target?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+      target?.focus({ preventScroll: true });
+    },
     retry() { this.router.handleNavigation(); },
+    dismiss() { this.setState({ error: '' }); },
     more() { return this.load({ signal: this.router.abort.signal }, true); },
-    search(event, form) { const values = data(form); this.setState({ query: values.q, filter: values.filter || '' }); },
-    save(event, form) {
-      const values = data(form);
-      return this.mutate(async signal => {
-        const attributes = {};
-        for (const field of config.fields) {
-          if (field.name === 'image_url') continue;
-          attributes[field.name] = field.type === 'checkbox' ? values[field.name] === 'on' : field.type === 'number' ? Number(values[field.name]) : values[field.name];
-        }
-        if (config.mode === 'shop') {
-          attributes.price_cents = Math.round(Number(values.price) * 100);
-          const file = form.querySelector('[name="image"]').files[0];
-          attributes.image_url = this.state.record?.image_url || '';
-          if (file) {
-            if (file.size > 5_000_000) throw new Error('Choose an image smaller than 5 MB.');
-            const encoded = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('Could not read the image.')); reader.readAsDataURL(file); });
-            const uploaded = await this.http.request('POST', '/uploads', { data: { data: encoded }, signal });
-            attributes.image_url = uploaded.image_url;
-          }
-          if (!attributes.image_url) throw new Error('Choose a product image.');
-        }
-        const result = this.state.record ? await this.api.update({ id: this.state.record.id, data: attributes, signal }) : await this.api.create({ data: attributes, signal });
-        if (!signal?.aborted) { const record = result[config.singular] || result; this.router.navigate(`/items/${record.id}`); }
-      });
+    filter(event, input) { if (input.value.trim() !== this.state.query) this.setState({ query: input.value.trim() }); },
+    clearSearch() {
+      const input = this.root.querySelector('#location-search input');
+      if (input) { input.value = ''; input.focus(); }
+      this.setState({ query: '' });
     },
-    toggle(event, button) {
-      const record = this.state.records.find(item => String(item.id) === button.dataset.id);
-      return this.mutate(async signal => { await this.api.update({ id: record.id, data: { completed: !record.completed }, signal }); if (!signal?.aborted) this.setState({ records: this.state.records.map(item => item.id === record.id ? { ...item, completed: !item.completed } : item) }); });
-    },
-    move(event, form) { const values = data(form); return this.mutate(async signal => { await this.api.update({ id: values.id, data: { status: values.status }, signal }); await this.load({ signal }); }); },
-    askDelete() { this.setState({ confirmDelete: true }); },
-    cancelDelete() { this.setState({ confirmDelete: false }); },
-    remove() { return this.mutate(async signal => { await this.api.delete({ id: this.state.record.id, signal }); if (!signal?.aborted) this.router.navigate('/'); }); },
-    comment(event, form) { const values = data(form); return this.mutate(async signal => { await this.http.request('POST', `/${config.resource}/${this.state.record.id}/comments`, { data: values, signal }); await this.comments(signal); if (!signal?.aborted) this.setState({ version: this.state.version + 1 }); }); },
-    editComment(event, form) { const values = data(form); return this.mutate(async signal => { await this.http.request('PATCH', `/${config.resource}/${this.state.record.id}/comments/${values.id}`, { data: { content: values.content, author: values.author }, signal }); await this.comments(signal); }); },
-    deleteComment(event, button) { return this.mutate(async signal => { await this.http.request('DELETE', `/${config.resource}/${this.state.record.id}/comments/${button.dataset.id}`, { signal }); await this.comments(signal); }); },
-    moreComments() { return this.comments(this.router.abort.signal, true); },
-    weather(event, form) { const location = data(form).location.trim(); if (location) this.router.navigate(`/items/${encodeURIComponent(location)}`); },
-    addToCart(event, button) { return this.mutate(async signal => { await this.http.request('POST', '/cart_items', { data: { product_id: Number(button.dataset.id), quantity: 1 }, signal }); await this.refreshCart(signal); if (!signal?.aborted) this.setState({ notice: 'Added to your bag.' }); }); },
-    quantity(event, form) { const values = data(form); return this.mutate(async signal => { await this.http.request('PATCH', `/cart_items/${values.id}`, { data: { quantity: Number(values.quantity) }, signal }); await this.refreshCart(signal); }); },
-    removeCart(event, button) { return this.mutate(async signal => { await this.http.request('DELETE', `/cart_items/${button.dataset.id}`, { signal }); await this.refreshCart(signal); }); },
-    reserve(event, form) { const values = data(form); return this.mutate(async signal => { const result = await this.http.request('POST', '/reservations', { data: { ...values, vehicle_id: this.state.record.id }, signal }); if (!signal?.aborted) this.setState({ reservation: result.reservation, record: { ...this.state.record, availability: 'reserved' }, version: this.state.version + 1 }); }); },
+    weather(event, form) { const location = String(new FormData(form).get('location') || '').trim(); if (location) this.router.navigate(`/items/${encodeURIComponent(location)}`); },
   };
 }

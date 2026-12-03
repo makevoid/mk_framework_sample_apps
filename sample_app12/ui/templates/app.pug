@@ -6,24 +6,26 @@ header.header
     span reboot
       small MARKET
   nav(aria-label='Main navigation')
-    a(href='#/' class=view === 'browse' ? 'active' : '') Browse
-    a(href='#/saved') Saved
-    a(href='#/inbox') Inbox
+    a(href='#/' class=view === 'browse' ? 'active' : '' aria-current=view === 'browse' ? 'page' : false) Browse
+    a(href='#/saved' class=view === 'saved' ? 'active' : '' aria-current=view === 'saved' ? 'page' : false) Saved
+    a(href='#/inbox' class=view === 'inbox' ? 'active' : '' aria-current=view === 'inbox' ? 'page' : false) Inbox
     if user
-      a(href='#/manage') My listings
+      a(href='#/manage' class=view === 'manage' ? 'active' : '' aria-current=view === 'manage' ? 'page' : false) My listings
       if user.role === 'admin'
-        a(href='#/reports') Reports
+        a(href='#/reports' class=view === 'reports' ? 'active' : '' aria-current=view === 'reports' ? 'page' : false) Reports
       button.text-button(data-click='logout' disabled=busy) Sign out
     else
-      a(href='#/login') Sign in
+      a(href='#/login' class=view === 'login' ? 'active' : '' aria-current=view === 'login' ? 'page' : false) Sign in
   a.button.small(href='#/sell/new') Sell your tech ↗
 main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
   if error
     .alert(role='alert')
       span= error
-      button(data-click='retry') Retry
-  if notice
-    .notice(role='status')= notice
+      if loadFailed === 'error'
+        button(data-click='retry') Retry
+  div(role='status' data-key='notices')
+    if notice
+      .notice= notice
   if view === 'browse'
     section.hero
       .hero-copy
@@ -39,28 +41,42 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
       .hero-art
         img(src=art.hero alt='Carefully arranged laptop, phone, keyboard and handheld console on pale stone' width='1536' height='1024' fetchpriority='high')
         .image-caption A fresh start, without starting from scratch.
-    .category-strip(aria-label='Categories')
-      a(href='#/' class=!filters.category ? 'selected' : '') All tech
+    nav.category-strip(aria-label='Categories')
+      a(href='#/' class=!filters.category ? 'selected' : '' aria-current=!filters.category ? 'page' : false) All tech
       each category in categories
-        a(data-key=category href='#/?category=' + category class=filters.category === category ? 'selected' : '')= label(category)
+        a(data-key=category href='#/?category=' + category class=filters.category === category ? 'selected' : '' aria-current=filters.category === category ? 'page' : false)= label(category)
   if loading
     .loading(role='status') Finding the good stuff…
+  else if loadFailed
+    section.empty.load-failed
+      if loadFailed === 'missing'
+        h1(tabindex='-1') This page has moved on.
+        p The listing or page you were looking for is no longer here. It may have been sold or taken down.
+      else
+        h1(tabindex='-1') This didn’t load.
+        p Check your connection and choose Retry above, or head back to the market.
+      a.button(href='#/') Back to the market
   else if view === 'browse' || view === 'saved' || view === 'manage'
     section.market#market
       .section-heading
         div
           .eyebrow= view === 'saved' ? 'YOUR NEXT CHAPTER' : view === 'manage' ? 'YOUR SELLER DESK' : 'GOOD FINDS, CLOSE BY'
-          h2= view === 'saved' ? 'Worth coming back to.' : view === 'manage' ? 'Give it a second life.' : 'Fresh on the market.'
-        span.muted= total + ' listings'
+          if view === 'browse'
+            h2(tabindex='-1') Fresh on the market.
+          else
+            h1(tabindex='-1')= view === 'saved' ? 'Worth coming back to.' : 'Give it a second life.'
+        span.muted= total + (total === 1 ? ' listing' : ' listings')
       if view === 'saved'
         .saved-searches
-          h3 Your saved searches
+          h2.saved-title(tabindex='-1') Your saved searches
           if !searches.length
             p.muted Save a search from Browse to keep your favorite filters handy.
           each search in searches
             .search-row(data-key=search.id)
               a(href=searchUrl(search.filters))= search.name + ' ↗'
-              button.text-button(data-click='deleteSearch' data-id=search.id disabled=busy) Remove
+              button.text-button(data-click='deleteSearch' data-id=search.id aria-disabled=String(busy))
+                | Remove
+                span.sr-only= ' saved search ' + search.name
       .market-layout
         if view !== 'saved'
           aside.filters
@@ -109,18 +125,34 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
         .results
           if !listings.length
             .empty
-              h3 Nothing here just yet.
-              p Try a broader search, save something you like, or give your own tech a new home.
-              a.button(href='#/') Explore the market
-          .listing-grid
+              if hasFilters
+                h3 Nothing matches these filters.
+                p Try a broader search, another town or a wider price range.
+                a.button(href=view === 'manage' ? '#/manage' : '#/') Clear filters
+              else if view === 'saved'
+                h3 No favorites yet.
+                p Choose the heart on a listing to keep it here.
+                a.button(href='#/') Explore the market
+              else if view === 'manage'
+                h3 You haven’t listed anything yet.
+                p Give your own tech a new home. Submissions are reviewed before they appear on the market.
+                a.button(href='#/sell/new') Sell your tech
+              else
+                h3 Nothing here just yet.
+                p Check back soon, or give your own tech a new home.
+                a.button(href='#/sell/new') Sell your tech
+          .listing-grid(class=view === 'manage' ? 'manage-grid' : '')
             each item in listings
               article.listing-card(data-key=item.id)
                 .card-image
-                  a(href=view === 'manage' ? '#/sell/' + item.id : '#/listings/' + item.id)
-                    img(src=image(item.photos[0]) alt=item.title width='1536' height='1024' loading='lazy')
-                  span.badge= item.status === 'published' ? item.condition : label(item.status)
+                  a(href=view === 'manage' ? '#/sell/' + item.id : '#/listings/' + item.id tabindex='-1' aria-hidden='true')
+                    img(src=image(item.photos[0]) alt='' width='1536' height='1024' loading='lazy')
+                  if view === 'manage' || item.status !== 'published'
+                    span.badge.status(class='status-' + item.status)= label(item.status)
+                  else
+                    span.badge= item.condition
                   if view !== 'manage'
-                    button.favorite(data-click='favorite' data-id=item.id aria-label=item.favorite ? 'Remove favorite' : 'Save favorite' disabled=busy)= item.favorite ? '♥' : '♡'
+                    button.favorite(data-click='favorite' data-id=item.id aria-label='Favorite ' + item.title aria-pressed=String(!!item.favorite) aria-disabled=String(busy))= item.favorite ? '♥' : '♡'
                 .card-copy
                   .meta= item.brand + ' · ' + label(item.category)
                   h3
@@ -129,23 +161,36 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
                     strong.price= money(item.price_cents)
                     span.muted= item.town
                   if view !== 'manage'
-                    button.compare-button(data-click='compare' data-id=item.id)= compareIds.includes(item.id) ? '✓ Added to compare' : '+ Compare'
+                    button.compare-button(data-click='compare' data-id=item.id aria-label='Compare ' + item.title aria-pressed=String(compareIds.includes(item.id)))
+                      span(aria-hidden='true')= compareIds.includes(item.id) ? '✓ ' : '+ '
+                      | Compare
                   else
-                    a.edit-link(href='#/sell/' + item.id) Edit listing ↗
+                    a.edit-link(href='#/sell/' + item.id)
+                      | Edit listing
+                      span.sr-only= ' ' + item.title
+                      |  ↗
                     if item.review_note
-                      p.review-note= item.review_note
+                      p.review-note
+                        strong Review note:
+                        |  #{item.review_note}
                     form.transition(data-submit='transition')
                       input(type='hidden' name='id' value=item.id)
-                      label Listing status
+                      label
+                        span Listing status
+                          span.sr-only= ' for ' + item.title
                         select(name='status')
-                          each status in states
+                          each status in nextStates(item)
                             option(data-key=status value=status selected=item.status === status)= label(status)
                       if user.role === 'admin'
-                        label Review note
+                        label
+                          span Review note
+                            span.sr-only= ' for ' + item.title
                           input(name='review_note' value=item.review_note maxlength='2000')
-                      button.outline(type='submit' disabled=busy) Update status
+                      button.outline(type='submit' aria-disabled=String(busy))
+                        | Update status
+                        span.sr-only= ' for ' + item.title
           if total > 12
-            .pagination
+            nav.pagination(aria-label='Pages')
               button.outline(data-click='previous' disabled=offset === 0) Previous
               span= (offset + 1) + '–' + Math.min(offset + 12, total) + ' of ' + total
               button.outline(data-click='next' disabled=offset + 12 >= total) Next
@@ -154,11 +199,12 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
       a.back(href='#/') ← Back to the market
       .detail-grid
         .gallery
-          img.main-photo(src=image(listing.photos[photoIndex]) alt=listing.title width='1536' height='1024')
-          .thumbnails
-            each photo, index in listing.photos
-              button(data-key=photo data-click='photo' data-index=index aria-label='View photo ' + (index + 1) class=photoIndex === index ? 'selected' : '')
-                img(src=image(photo) alt='' width='1536' height='1024')
+          img.main-photo(src=image(listing.photos[photoIndex]) alt=listing.title + (listing.photos.length > 1 ? ', photo ' + (photoIndex + 1) + ' of ' + listing.photos.length : '') width='1536' height='1024')
+          if listing.photos.length > 1
+            .thumbnails(role='group' aria-label='Photos')
+              each photo, index in listing.photos
+                button(data-key=photo data-click='photo' data-index=index aria-label='Photo ' + (index + 1) + ' of ' + listing.photos.length aria-pressed=String(photoIndex === index) class=photoIndex === index ? 'selected' : '')
+                  img(src=image(photo) alt='' width='1536' height='1024')
           p.demo-note Fictional demo listing · illustrative product photography
         .detail-copy
           .eyebrow= listing.brand + ' / ' + label(listing.category)
@@ -166,7 +212,7 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
           .detail-price= money(listing.price_cents)
           .chips
             span.badge= listing.condition
-            span.badge= label(listing.status)
+            span.badge.status(class='status-' + listing.status)= label(listing.status)
             span.badge= listing.town
           p.description= listing.description
           dl.specs
@@ -178,8 +224,12 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
             strong= 'Listed by ' + listing.seller
             p= listing.neighborhood + ', ' + listing.town + ' · ' + listing.pickup + ' pickup'
           .button-row
-            button.outline(data-click='favorite' data-id=listing.id disabled=busy)= listing.favorite ? '♥ Saved' : '♡ Save listing'
-            button.outline(data-click='compare' data-id=listing.id)= compareIds.includes(listing.id) ? '✓ Comparing' : '+ Compare'
+            button.outline(data-click='favorite' data-id=listing.id aria-pressed=String(!!listing.favorite) aria-disabled=String(busy))
+              span(aria-hidden='true')= listing.favorite ? '♥ ' : '♡ '
+              | Save listing
+            button.outline(data-click='compare' data-id=listing.id aria-pressed=String(compareIds.includes(listing.id)))
+              span(aria-hidden='true')= compareIds.includes(listing.id) ? '✓ ' : '+ '
+              | Compare
             if listing.mine
               a.button(href='#/sell/' + listing.id) Edit listing
           if user && !listing.mine && listing.status !== 'sold'
@@ -190,9 +240,9 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
                 textarea(name='message' required minlength='5' maxlength='3000' placeholder='Hi! Is this available to collect this weekend?')
               button.button(type='submit' disabled=busy) Send inquiry ↗
           else if !user
-            a.button(href='#/login') Sign in to contact the seller
+            a.button(href='#/login' data-click='signIn') Sign in to contact the seller
           else if listing.status === 'sold'
-            p.notice This one has found its next owner.
+            p.sold-note This one has found its next owner.
           if user && !listing.mine
             details.report-box
               summary Report this listing
@@ -233,7 +283,10 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
           .form-row
             each field in catalog.categories[draft.category]
               label(data-key=field)= label(field)
-                input(name='spec_' + field value=draft.specs[field] required maxlength='100')
+                if field === 'battery_health'
+                  input(name='spec_' + field value=draft.specs[field] required type='number' min='1' max='100' step='1' inputmode='numeric')
+                else
+                  input(name='spec_' + field value=draft.specs[field] required maxlength='100')
           h2 Meet nearby
           .form-row
             label Town
@@ -248,24 +301,37 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
                 option(data-key=pickup selected=draft.pickup === pickup)= pickup
         aside.editor-side
           h2 A closer look
-          p One to six photos. PNG, JPEG or WebP, up to 5 MB each.
-          .upload-grid
-            each photo, index in draft.photos
-              .upload-photo(data-key=photo)
-                img(src=image(photo) alt='Listing photo ' + (index + 1) width='1536' height='1024')
-                button(data-click='removePhoto' data-index=index type='button' aria-label='Remove photo ' + (index + 1)) ×
+          if draft.id
+            p.current-status
+              | Current status:
+              span.badge.status(class='status-' + draft.status)= label(draft.status)
+          p#upload-help One to six photos. PNG, JPEG or WebP, up to 5 MB each.
+          if draft.photos.length
+            ul.upload-grid(aria-label=draft.photos.length + ' of 6 photos')
+              each photo, index in draft.photos
+                li.upload-photo(data-key=photo)
+                  img(src=image(photo) alt='Listing photo ' + (index + 1) width='1536' height='1024')
+                  button(data-click='removePhoto' data-index=index type='button' aria-label='Remove photo ' + (index + 1)) ×
           label.upload Add photographs
-            input(name='photo' type='file' accept='image/png,image/jpeg,image/webp' multiple data-change='upload' disabled=busy)
+            input(name='photo' type='file' accept='image/png,image/jpeg,image/webp' multiple data-change='upload' disabled=busy aria-describedby=uploadError ? 'upload-help upload-error' : 'upload-help' aria-invalid=uploadError ? 'true' : false)
+          p#upload-error.field-error(aria-live='polite')= uploadError
+          if busy
+            p.muted(role='status') Uploading…
           label Save as
             select(name='status')
+              if user && user.role === 'admin' && !['draft', 'pending'].includes(draft.status)
+                option(value=draft.status selected) Keep #{label(draft.status).toLowerCase()}
               option(value='draft' selected=draft.status === 'draft') Draft
-              option(value='pending' selected=draft.status !== 'draft') Submit for review
+              if user && user.role === 'admin' || draft.status !== 'hidden'
+                option(value='pending' selected=draft.status !== 'draft' && !(user && user.role === 'admin' && draft.status !== 'pending')) Submit for review
           if draft.review_note
-            p.review-note= draft.review_note
-          button.button(type='submit' disabled=busy)= busy ? 'Saving…' : 'Save listing ↗'
+            p.review-note
+              strong Review note:
+              |  #{draft.review_note}
+          button.button(type='submit' disabled=busy) Save listing ↗
   else if view === 'login'
     section.auth-page
-      img(src=art.footer alt='A tidy electronics repair workbench' width='1536' height='1024')
+      img(src=art.footer alt='' width='1536' height='1024')
       .auth-card
         .eyebrow GOOD THINGS GO AROUND
         h1= registering ? 'Join the next chapter.' : 'Good to see you.'
@@ -275,7 +341,7 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
             label Your name
               input(name='name' required maxlength='100' autocomplete='name')
           label Email
-            input(name='email' type='email' required autocomplete='email')
+            input(name='email' type='email' required maxlength='254' autocomplete='email')
           label Password
             input(name='password' type='password' required minlength=registering ? '10' : '1' maxlength='128' autocomplete=registering ? 'new-password' : 'current-password')
           button.button(type='submit' disabled=busy)= registering ? 'Create account ↗' : 'Sign in ↗'
@@ -308,30 +374,41 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
           if inquiry.can_reply
             form(data-submit='reply')
               input(type='hidden' name='id' value=inquiry.id)
-              label Reply to buyer
+              label Reply to #{inquiry.buyer}
                 textarea(name='reply' required maxlength='3000')= inquiry.reply
-              button.button(type='submit' disabled=busy) Save reply
+              button.button(type='submit' aria-disabled=String(busy))
+                | Save reply
+                span.sr-only= ' to ' + inquiry.buyer
       if total > 12
-        .pagination
+        nav.pagination(aria-label='Pages')
           button.outline(data-click='previous' disabled=offset === 0) Previous
+          span= (offset + 1) + '–' + Math.min(offset + 12, total) + ' of ' + total
           button.outline(data-click='next' disabled=offset + 12 >= total) Next
   else if view === 'reports'
     section.private-page
       .eyebrow MODERATION DESK
-      h1 A market worth trusting.
+      h1(tabindex='-1') A market worth trusting.
       if !reports.length
         .empty All caught up. No open reports.
       each report in reports
         article.inquiry-card(data-key=report.id)
           h2= report.title
           p= report.reason
-          a.edit-link(href='#/sell/' + report.listing_id) Inspect listing ↗
+          a.edit-link(href='#/sell/' + report.listing_id)
+            | Inspect listing
+            span.sr-only= ' ' + report.title
+            |  ↗
           .button-row
-            button.outline(data-click='resolve' data-id=report.id data-status='resolved' disabled=busy) Mark resolved
-            button.text-button(data-click='resolve' data-id=report.id data-status='dismissed' disabled=busy) Dismiss report
+            button.outline(data-click='resolve' data-id=report.id data-status='resolved' aria-disabled=String(busy))
+              | Mark resolved
+              span.sr-only= ': ' + report.title
+            button.text-button(data-click='resolve' data-id=report.id data-status='dismissed' aria-disabled=String(busy))
+              | Dismiss report
+              span.sr-only= ': ' + report.title
       if total > 12
-        .pagination
+        nav.pagination(aria-label='Pages')
           button.outline(data-click='previous' disabled=offset === 0) Previous
+          span= (offset + 1) + '–' + Math.min(offset + 12, total) + ' of ' + total
           button.outline(data-click='next' disabled=offset + 12 >= total) Next
   else if view === 'compare'
     section.private-page
@@ -353,13 +430,16 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
                 div(data-key=key)
                   dt= label(key)
                   dd= value
-            button.outline(data-click='compare' data-id=item.id) Remove
+            button.outline(data-click='compare' data-id=item.id)
+              | Remove
+              span.sr-only= ' ' + item.title
   else
     section.empty
       h1= view === 'denied' ? 'This is an admin workspace.' : 'This page has moved on.'
+      p= view === 'denied' ? 'Reports are reviewed by market administrators.' : 'The listing or page you were looking for is no longer here.'
       a.button(href='#/') Back to the market
 if compared.length && view !== 'compare'
-  .compare-tray
+  .compare-tray(role='region' aria-label='Compare')
     span= compared.length + ' of 3 selected'
     a.button.small(href='#/compare') Compare side by side →
 footer.footer

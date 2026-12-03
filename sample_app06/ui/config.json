@@ -8,6 +8,8 @@
   "accent": "#3f6875",
   "paper": "#f1f5f4",
   "headline": "A feeling for the day ahead.",
+  "headlineLead": "A feeling for",
+  "headlineAccent": "the day ahead.",
   "intro": "The sky sets the scene. Explore the next 24 hours, with a closer look at the places you care about.",
   "nav": "Forecasts",
   "eyebrow": "A DIFFERENT PERSPECTIVE",
@@ -25,5 +27,6 @@
   "footerText": "The sky sets the scene. Explore the next 24 hours, with a closer look at the places you care about.",
   "footerNote": "Built with MK Framework and MkFrame. Designed for the everyday.",
   "direction": "cinematic alpine landscape with lake, morning mist and soft billowing clouds, pale blue green atmospheric mountain layers",
+  "searchPlaceholder": "Try Zurich, Lisbon or Kyoto",
   "dataNote": "Seeded forecasts are illustrative demo data, cached for one hour. New lookups require OpenWeatherMap configuration."
 }
