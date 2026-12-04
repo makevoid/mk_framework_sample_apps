@@ -14,9 +14,9 @@ const minute = 60_000;
 const cacheMinutes = 60;
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Sprite sheet (1536×864): sun, cloud, drop, wind. Each cell is a 330px square crop centred on the
-// icon's measured bounding box; positions use (c/crop − .5) / (img/crop − 1).
-const spriteCells = [[3.44, 46.44], [35.32, 48.69], [66.09, 48.88], [97.26, 49.26]];
+// Sprite sheet (1536×864): sun, cloud, drop, wind. Centres of each icon's measured bounding box, in
+// source pixels; style.css turns them into a square crop of --crop px (size and position via calc).
+const spriteCells = [[206.5, 413], [591, 425], [962, 426], [1338, 428]];
 // Map from the forecast condition, never the list position. Mist, haze, dust and squalls use the wind icon.
 const conditionSprite = { Clear: 0, Clouds: 1, Rain: 2, Drizzle: 2, Thunderstorm: 2, Snow: 2 };
 const skies = { Clear: 'clear', Clouds: 'clouds', Rain: 'wet', Drizzle: 'wet', Thunderstorm: 'storm', Snow: 'snow' };
@@ -26,7 +26,7 @@ const legend = [['Clear', 'Clear'], ['Clouds', 'Clouds'], ['Rain', 'Rain, drizzl
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const round = value => Math.round(Number(value));
 const fixed = value => Number(value.toFixed(1));
-const spriteStyle = main => { const [x, y] = spriteCells[conditionSprite[main] ?? 3]; return `background-image:url(${sprites});background-position:${x}% ${y}%`; };
+const spriteStyle = main => { const [x, y] = spriteCells[conditionSprite[main] ?? 3]; return `background-image:url(${sprites});--cx:${x};--cy:${y}`; };
 const timeOf = value => new Date(value).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 const dayOf = value => new Date(value).toLocaleDateString(undefined, { weekday: 'short' });
 

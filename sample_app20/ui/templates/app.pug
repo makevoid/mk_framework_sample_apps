@@ -1,42 +1,80 @@
-.shell(style='--sprites: url(' + art.sprites + ')')
+mixin dueTag(plant, kind, word)
+  - const d = due(plant, kind)
+  span.due(class='due-' + d.key)
+    span.due-glyph(aria-hidden='true')
+    span.due-text
+      strong= word
+      = ' ' + d.text
+
+mixin sprite(n)
+  span.sprite(class='s' + n aria-hidden='true')
+
+.shell(style='--sprites: url(' + art.sprites + '); --board-art: url(' + art.footer + ')')
   a.skip(href='#main' data-click='skip') Skip to content
   header.topbar
-    a.brand(href='#/')
-      img(src=art.brand alt='' width='42' height='42')
-      span fieldwork
-      sup ®
-    nav(aria-label='Main navigation')
-      a(href='#/' aria-current=view === 'home' && !filters.status ? 'page' : undefined) The greenhouse
-      a(href='#/?status=due' aria-current=filters.status === 'due' ? 'page' : undefined) Care today
-      a(href='#/?status=archived' aria-current=filters.status === 'archived' ? 'page' : undefined) Plant archive
-    .actions
+    a.brand(href='#/' aria-label='Fieldwork herbarium, home')
+      span.brand-mount
+        img(src=art.brand alt='' width='1536' height='1024')
+      span.brand-words
+        span.brand-name Fieldwork
+        span.brand-sub Herbarium of a growing home
+    nav.drawers(aria-label='Main navigation')
+      a(href='#/' aria-current=view === 'home' && !filters.status ? 'page' : undefined)
+        span.drawer-no(aria-hidden='true') A
+        | Collection
+      a(href='#/?status=due' aria-current=view === 'home' && filters.status === 'due' ? 'page' : undefined)
+        span.drawer-no(aria-hidden='true') B
+        | Care due
+      a(href='#/?status=archived' aria-current=view === 'home' && filters.status === 'archived' ? 'page' : undefined)
+        span.drawer-no(aria-hidden='true') C
+        | Archive
+    .topbar-actions
       if user
-        span.small= user.name
-        button.text-button(type='button' data-click='logout' disabled=busy) Sign out
+        span.keeper
+          span.keeper-label Keeper
+          = user.name
+        button.link-button(type='button' data-click='logout' aria-disabled=busy ? 'true' : 'false') Sign out
       else
-        a.button(href='#/login') Come on in ↗
+        a.button.button-ghost(href='#/login') Sign in
   main(id='main' tabindex='-1' aria-busy=loading ? 'true' : 'false')
-    if error
-      .error(role='alert')
+    .status-line(role='status' data-key='notices')
+      if notice
+        p.notice
+          span.notice-mark(aria-hidden='true') ✓
+          = notice
+    if error && !loadFailed
+      .alert(role='alert' data-key='alert')
         p= error
-        button(type='button' data-click='retry') Reload page
+        button.link-button(type='button' data-click='dismiss') Dismiss
     if pendingDelete
-      .confirm(role='alertdialog' aria-label='Confirm deletion')
-        h3 Delete this record?
-        p This removes the record and its associated entries. This cannot be undone.
+      .confirm(role='alertdialog' aria-labelledby='confirm-title' aria-describedby='confirm-text' data-key='confirm')
+        h2#confirm-title= 'Delete ' + pendingDelete.what + '?'
+        p#confirm-text This removes the record permanently, together with anything filed under it. It cannot be undone.
         .actions
-          button.danger(type='button' data-click='confirmDelete' disabled=busy) Delete permanently
+          button.danger(type='button' data-click='confirmDelete' aria-disabled=busy ? 'true' : 'false') Delete permanently
           button(type='button' data-click='cancelDelete') Keep it
     if loading
-      .loading(role='status') Bringing everything into view…
+      .state-sheet.is-loading(data-key='loading')
+        +sprite(2)
+        p Fetching specimens from the cabinet…
+    else if loadFailed
+      .state-sheet(data-key='failed')
+        +sprite(1)
+        p.eyebrow Cabinet locked
+        h1 The collection couldn’t be opened.
+        p.state-detail= error
+        button.primary(type='button' data-click='retry') Try again
     else if view === 'login'
-      section.auth
+      section.auth(data-key='auth')
         .auth-art
           img(src=art.hero alt='' width='1536' height='1024')
-        form.login-form(data-submit='login' data-key=registering)
-          p.eyebrow YOUR OWN LITTLE CORNER
-          h1= registering ? 'Make yourself at home.' : 'Welcome back.'
-          p Sign in to keep your work with you.
+          .auth-label(aria-hidden='true')
+            span FIELDWORK HERBARIUM
+            span Reading room · Members only
+        form.login-form.sheet-paper(data-submit='login' data-key=registering ? 'register' : 'signin')
+          p.eyebrow Reading room
+          h1= registering ? 'Open a collection.' : 'Welcome back, keeper.'
+          p.lede= registering ? 'Start a private herbarium for the plants you live with.' : 'Sign in to open your specimen cabinet.'
           if registering
             label
               span Your name
@@ -47,289 +85,383 @@
           label
             span Password
             input(name='password' type='password' required minlength='10' maxlength='128' autocomplete=registering ? 'new-password' : 'current-password')
-          button.primary(type='submit' disabled=busy)= registering ? 'Create account' : 'Sign in'
-          button.text-button(type='button' data-click='register')= registering ? 'Already have an account? Sign in' : 'New here? Create an account'
+            if registering
+              span.hint At least 10 characters.
+          button.primary(type='submit' aria-disabled=busy ? 'true' : 'false')= registering ? 'Create account' : 'Sign in'
+          button.link-button(type='button' data-click='register')= registering ? 'Already have an account? Sign in' : 'New here? Create an account'
     else if view === 'missing'
-      .empty
-        h1 A little off the path.
-        p This page could not be found.
-        a.button(href='#/') Back home
-    if !loading && view === 'home'
-      section.hero
+      .state-sheet(data-key='missing')
+        +sprite(2)
+        p.eyebrow Specimen not on file
+        h1 This sheet isn’t in the cabinet.
+        p.state-detail The page you followed may have moved, or the specimen was removed from the collection.
+        a.button.primary(href='#/') Back to the collection
+    else if view === 'home'
+      section.hero(data-key='hero')
         .hero-copy
-          p.eyebrow NOTES FROM A GROWING HOME
+          p.eyebrow Herbarium of a growing home
           h1 A little care.
-            br
             em A lot of life.
-          p Meet your plants where they are. Keep their rhythms, notice the small changes, and make a little room for growing things.
-          a.button.primary(href=user ? '#/edit/new' : '#/login') + Add to your greenhouse
-          .hero-footnote A plant collection & care journal
-        .hero-image
-          img(src=art.hero alt='Sunlit botanical studio with a monstera, terracotta pot and open notebook' width='1536' height='1024' fetchpriority='high')
-          .specimen-stamp
-            span FIELD NOTES
-            strong No. 020
-            span GROW AT YOUR OWN PACE
-        .hero-rule
-          span EST. IN THE EVERYDAY
-          span A GOOD PLACE TO PUT DOWN ROOTS
+          p.lede Mount every plant on a sheet of its own. Keep its watering and feeding rhythm, a field log of care, and a dated journal of how it grows.
+          .actions
+            a.button.primary(href=user ? '#/edit/new' : '#/login')= user ? 'Accession a new plant' : 'Sign in to begin'
+            if !user
+              a.link-button(href='#/login') Create an account
+        figure.hero-sheet
+          .mount
+            img(src=art.hero alt='Sunlit potting bench with a monstera, an open notebook and a framed pressed fern' width='1536' height='1024' fetchpriority='high')
+            span.tape.tape-a(aria-hidden='true')
+            span.tape.tape-b(aria-hidden='true')
+          figcaption.archival-label
+            span.label-head FIELDWORK HERBARIUM
+            span.label-row
+              span Coll. no.
+              strong 020
+            span.label-row
+              span Locality
+              strong The everyday, indoors
+            span.label-row
+              span Det.
+              strong You, the keeper
+          .scale-bar(aria-hidden='true')
+            span.scale-ticks
+            span.scale-text 0 — 10 cm
       if user
-        section.care-summary(aria-label='Greenhouse summary')
-          a.summary-cell(href='#/')
-            span.sprite.s2
+        section.ledger(aria-label='Collection summary' data-key='ledger')
+          a.ledger-cell(href='#/')
+            +sprite(2)
+            span.ledger-label Specimens
+            strong= stats.total
+          a.ledger-cell(href='#/?status=due')
+            +sprite(0)
+            span.ledger-label Need water
+            strong= stats.water
+          a.ledger-cell(href='#/?status=due')
+            +sprite(3)
+            span.ledger-label Need feeding
+            strong= stats.feed
+          .ledger-cell
+            +sprite(1)
+            span.ledger-label Care entries
+            strong= stats.logs
+        section.collection(aria-labelledby='collection-title' data-key='collection')
+          .section-head
             div
-              strong= String(stats.total).padStart(2, '0')
-              span Plants at home
-          a.summary-cell(href='#/?status=due')
-            span.sprite.s0
-            div
-              strong= String(stats.water).padStart(2, '0')
-              span Ready for a drink
-          a.summary-cell(href='#/?status=due')
-            span.sprite.s3
-            div
-              strong= String(stats.feed).padStart(2, '0')
-              span Feeding check-ins
-          .summary-cell
-            span.sprite.s1
-            div
-              strong= String(stats.logs).padStart(2, '0')
-              span Little acts of care
-        section.plant-section
-          .page-heading
-            div
-              p.eyebrow= filters.status === 'archived' ? 'KEPT IN THE NOTEBOOK' : 'YOUR GROWING COLLECTION'
-              h2= filters.status === 'due' ? 'A moment of attention.' : filters.status === 'archived' ? 'The plant archive.' : 'Good company, quietly growing.'
-            span.small.muted= total + ' plants in this view'
-          form.filters(data-submit='filter' data-key=JSON.stringify(filters))
+              p.eyebrow= filters.status === 'archived' ? 'Drawer C · Archive' : filters.status === 'due' ? 'Drawer B · Care due' : 'Drawer A · Collection'
+              h2#collection-title= filters.status === 'due' ? 'Specimens asking for attention.' : filters.status === 'archived' ? 'Withdrawn from active care.' : 'The living collection.'
+            p.count(aria-live='polite')= total === 1 ? '1 sheet in this drawer' : total + ' sheets in this drawer'
+          form.finder(data-submit='filter' data-key='finder')
             label.search
-              span.sr-only Search plants
-              input(name='q' value=filters.q type='search' placeholder='Find a familiar leaf…')
+              span Search
+              input(name='q' value=filters.q type='search' placeholder='Name or species…')
             label
-              span.sr-only Room
+              span Room
               select(name='location')
-                option(value='') Every room
+                option(value='' selected=!filters.location) Every room
                 each room in locations
                   option(value=room selected=room === filters.location)= room
             label
-              span.sr-only Care filter
+              span Drawer
               select(name='status')
-                option(value='' selected=filters.status === '') All growing plants
-                option(value='due' selected=filters.status === 'due') Needs a check-in
-                option(value='archived' selected=filters.status === 'archived') Archived plants
-            button(type='submit') Find plants
-          .plant-grid
-            each plant in plants
-              article.plant-card(data-key=plant.id)
-                a.plant-photo(href='#/plants/' + plant.id)
-                  img(src=image(plant.image_url) alt=plant.species width='900' height='1050' loading='lazy')
-                  span.specimen-number= 'SPECIMEN ' + String(plant.id).padStart(3, '0')
-                  span.room-tag= plant.location
-                .plant-caption
-                  .row
-                    a(href='#/plants/' + plant.id)
-                      h3= plant.name
-                    a.plant-open(href='#/plants/' + plant.id aria-label='Open ' + plant.name) ↗
-                  p.latin= plant.species
-                  .plant-care-row
-                    div
-                      span.care-dot(class=plant.needs_water ? 'due' : '')
-                      span= plant.archived ? 'In the archive' : plant.needs_water ? 'Water check-in due' : 'Next drink · ' + date(plant.water_due).slice(0, 6)
-                    if !plant.archived
-                      button(type='button' data-click='quickCare' data-id=plant.id data-kind='water' disabled=busy || plant.last_water === today)= plant.last_water === today ? '✓ Watered' : '+ Water'
-            if !plants.length
-              .empty
-                h2= filters.status === 'due' ? 'All caught up.' : 'Room for a little green.'
-                p= filters.status === 'due' ? 'No care check-ins match this view. Enjoy the growing.' : 'Try a different filter, or bring a new plant into your collection.'
-                a.button(href='#/edit/new') Add a plant
+                option(value='' selected=!filters.status) Living collection
+                option(value='due' selected=filters.status === 'due') Care due
+                option(value='archived' selected=filters.status === 'archived') Archive
+            button(type='submit') Search drawer
+          if plants.length
+            ol.sheets
+              each plant, i in plants
+                li.sheet(data-key=plant.id class=plant.archived ? 'is-archived' : '' style='--i:' + Math.min(i, 8))
+                  .mount
+                    img(src=image(plant.image_url) alt='' width='900' height='1050' loading='lazy')
+                    span.tape.tape-a(aria-hidden='true')
+                    span.tape.tape-b(aria-hidden='true')
+                  .archival-label
+                    span.label-head
+                      span FIELDWORK HERBARIUM
+                      span= accession(plant.id)
+                    h3.label-name
+                      a(href='#/plants/' + plant.id)= plant.name
+                    p.label-species= plant.species
+                    p.label-meta
+                      span= plant.location
+                      span= label(plant.light)
+                  .sheet-care
+                    if plant.archived
+                      span.due.due-paused
+                        span.due-glyph(aria-hidden='true')
+                        span.due-text
+                          strong Archived
+                          |  · care paused
+                    else
+                      +dueTag(plant, 'water', 'Water')
+                      +dueTag(plant, 'feed', 'Feed')
+                      button.care-button(type='button' data-click='quickCare' data-id=plant.id data-name=plant.name data-kind='water' aria-label=plant.last_water === today ? plant.name + ' was watered today' : 'Log watering for ' + plant.name + ' today' aria-disabled=busy ? 'true' : 'false' disabled=plant.last_water === today)= plant.last_water === today ? '✓ Watered today' : 'Watered today'
+          else
+            .state-sheet.is-empty
+              +sprite(filters.status === 'due' ? 0 : 2)
+              if filters.q || filters.location
+                h3= 'No sheets match' + (filters.q ? ' “' + filters.q + '”' : '') + (filters.location ? ' in ' + filters.location : '') + '.'
+                p.state-detail Try another name or room, or clear the search.
+                a.button(href=filters.status ? '#/?status=' + filters.status : '#/') Clear search
+              else if filters.status === 'due'
+                h3 Every specimen is cared for.
+                p.state-detail Nothing is due for water or feeding today. Check the soil anyway — reminders are only a guide.
+                a.button(href='#/') Back to the collection
+              else if filters.status === 'archived'
+                h3 The archive drawer is empty.
+                p.state-detail Archived plants keep their full journal but leave the care reminders.
+                a.button(href='#/') Back to the collection
+              else
+                h3 No specimens mounted yet.
+                p.state-detail Give your first plant a sheet: its name, where it lives, and how often it likes water and food.
+                a.button.primary(href='#/edit/new') Accession your first plant
           if total > 12
-            .pagination
-              button(type='button' data-click='page' data-delta='-12' disabled=filters.offset === 0) Previous
-              button(type='button' data-click='page' data-delta='12' disabled=filters.offset + 12 >= total) Next
+            nav.pagination(aria-label='Pages')
+              button(type='button' data-click='page' data-delta='-12' disabled=filters.offset === 0) ← Previous
+              span.page-info= 'Sheets ' + (filters.offset + 1) + '–' + Math.min(filters.offset + 12, total) + ' of ' + total
+              button(type='button' data-click='page' data-delta='12' disabled=filters.offset + 12 >= total) Next →
       else
-        .welcome-plants
+        section.welcome(aria-labelledby='welcome-title' data-key='welcome')
           .welcome-copy
-            p.eyebrow A PLACE FOR EVERY LEAF
-            h2 A greenhouse in your pocket.
-            p Give every plant a page of its own. Keep watering and feeding rhythms, a history of care, and photographs of new growth.
-            a.button(href='#/login') Start your collection ↗
+            p.eyebrow From the cabinet
+            h2#welcome-title A sheet for every plant.
+            p Each plant gets an accession number, an archival label, a care rhythm and a growth journal — the way a herbarium keeps its specimens, only these ones are still alive.
           each name in ['monstera', 'fern', 'rubber']
-            figure(data-key=name)
-              img(src=art[name] alt=label(name) + ' plant portrait' width='900' height='1100' loading='lazy')
-              figcaption= label(name) + ' / botanical study'
-      section.field-note(style='background-image: url(' + art.footer + ')')
-        p.eyebrow A NOTE FROM THE GREENHOUSE
+            figure.sheet.sample-sheet(data-key=name)
+              .mount
+                img(src=art[name] alt=label(name) + ' in a terracotta pot' width='900' height='1100' loading='lazy')
+                span.tape.tape-a(aria-hidden='true')
+              figcaption.archival-label
+                span.label-head
+                  span FIELDWORK HERBARIUM
+                  span specimen
+                span.label-name= label(name)
+      section.field-note(data-key='field-note')
+        p.eyebrow Collector’s note
         h2 Growth is rarely in a hurry.
-        p Your schedule is a reminder to check the plant, not an instruction to water. Feel the soil, notice the light, and adjust the rhythm as the seasons change.
-    if !loading && view === 'detail' && plant
-      a.back(href='#/') ← The greenhouse
-      section.plant-detail
-        .detail-photo
-          img(src=image(plant.image_url) alt=plant.species width='900' height='1100')
-          span.specimen-number= 'SPECIMEN ' + String(plant.id).padStart(3, '0')
-        .plant-dossier
-          p.eyebrow= plant.archived ? 'FROM THE ARCHIVE' : 'A GROWING COMPANION'
-          h1= plant.name
-          p.latin= plant.species
-          .dossier-facts
-            div
-              span ROOM
+        p A care date is a reminder to look, not an instruction to water. Feel the soil, notice the light, and adjust the rhythm as the seasons turn.
+    else if view === 'detail' && plant
+      nav.crumbs(aria-label='Breadcrumb' data-key='crumbs')
+        a(href=plant.archived ? '#/?status=archived' : '#/')= plant.archived ? '← Archive' : '← Collection'
+        span(aria-hidden='true') /
+        span(aria-current='page')= accession(plant.id)
+      section.specimen(data-key='specimen' class=plant.archived ? 'is-archived' : '')
+        figure.sheet.specimen-sheet
+          .mount
+            img(src=image(plant.image_url) alt=plant.species + ', ' + plant.name width='900' height='1100')
+            span.tape.tape-a(aria-hidden='true')
+            span.tape.tape-b(aria-hidden='true')
+            span.tape.tape-c(aria-hidden='true')
+          .scale-bar(aria-hidden='true')
+            span.scale-ticks
+            span.scale-text 0 — 10 cm
+          figcaption.archival-label
+            span.label-head
+              span FIELDWORK HERBARIUM
+              span= accession(plant.id)
+            span.label-row
+              span Locality
               strong= plant.location
-            div
-              span LIGHT
-              strong= label(plant.light)
-            div
-              span HOME SINCE
+            span.label-row
+              span Acquired
               strong= date(plant.acquired_on)
-          p.prose= plant.notes
+            span.label-row
+              span Light
+              strong= label(plant.light)
+        .dossier
+          p.eyebrow= plant.archived ? 'Archived specimen · care paused' : 'Living specimen'
+          h1= plant.name
+          p.species= plant.species
+          if plant.notes
+            p.prose= plant.notes
+          else
+            p.prose.placeholder No collector’s notes yet.
           .actions
-            a.button(href='#/edit/' + plant.id) Edit plant
-            button.text-button(type='button' data-click='archive' disabled=busy)= plant.archived ? 'Restore to greenhouse' : 'Archive plant'
-            button.text-button(type='button' data-click='askDelete' data-type='plants' data-id=plant.id data-after='/') Delete
-          if !plant.archived
-            .care-schedule
-              .care-task
-                span.sprite.s0
-                div
-                  h3 A little water
-                  p= 'Every ' + plant.water_every + ' days · due ' + date(plant.water_due)
-                button.primary(type='button' data-click='quickCare' data-id=plant.id data-kind='water' disabled=busy || plant.last_water === today)= plant.last_water === today ? '✓ Today' : 'Watered today'
-              .care-task
-                span.sprite.s3
-                div
-                  h3 A little nourishment
-                  p= 'Every ' + plant.feed_every + ' days · due ' + date(plant.feed_due)
-                button(type='button' data-click='quickCare' data-id=plant.id data-kind='feed' disabled=busy || plant.last_feed === today)= plant.last_feed === today ? '✓ Today' : 'Fed today'
-              p.small.muted Check soil and plant condition before following a reminder.
-      section.plant-notebook
-        .growth-column
-          .row
+            a.button(href='#/edit/' + plant.id) Edit record
+            button(type='button' data-click='archive' aria-disabled=busy ? 'true' : 'false')= plant.archived ? 'Restore to collection' : 'Move to archive'
+            button.link-button.danger-link(type='button' data-click='askDelete' data-type='plants' data-id=plant.id data-after='/' data-what=plant.name) Delete
+          section.schedule(aria-labelledby='schedule-title')
+            h2#schedule-title Care schedule
+            if plant.archived
+              p.state-detail Reminders are paused while this specimen is archived. Restore it to log care again.
+            else
+              each kind in ['water', 'feed']
+                - const d = due(plant, kind)
+                .slip(data-key=kind class='due-' + d.key)
+                  +sprite(kind === 'water' ? 0 : 3)
+                  .slip-body
+                    h3= kind === 'water' ? 'Watering' : 'Feeding'
+                    p.slip-due
+                      span.due-glyph(aria-hidden='true')
+                      strong= d.text.charAt(0).toUpperCase() + d.text.slice(1)
+                      span.slip-date= ' · ' + date(plant[kind + '_due'])
+                    span.meter(style='--v:' + d.progress aria-hidden='true')
+                    p.slip-meta= 'Every ' + plant[kind + '_every'] + ' days · last ' + (plant['last_' + kind] ? date(plant['last_' + kind]) : 'not yet logged')
+                  button(class=d.key === 'overdue' || d.key === 'today' ? 'primary' : '' type='button' data-click='quickCare' data-id=plant.id data-name=plant.name data-kind=kind aria-disabled=busy ? 'true' : 'false' disabled=plant['last_' + kind] === today)= plant['last_' + kind] === today ? '✓ Logged today' : (kind === 'water' ? 'Watered today' : 'Fed today')
+              p.hint Check the soil and the leaves before following a reminder.
+      section.notebook(data-key='notebook')
+        section.journal(aria-labelledby='journal-title')
+          .section-head
             div
-              p.eyebrow THE SLOW, GOOD STUFF
-              h2 A record of growing.
+              p.eyebrow Annotations
+              h2#journal-title Growth journal
             if !plant.archived
-              button(type='button' data-click='newGrowth') + Milestone
-          each growth in growth_entries
-            article.growth-entry(data-key=growth.id)
-              p.eyebrow= date(growth.date) + (growth.height_cm ? ' / ' + growth.height_cm + ' CM' : '')
-              h3= growth.title
-              p.prose= growth.notes
-              if growth.image_url
-                img.growth-photo(src=image(growth.image_url) alt='Growth photo: ' + growth.title width='900' height='600' loading='lazy')
+              button(type='button' data-click='newGrowth') + Add entry
+          if draft && draft.type === 'growth'
+            form.editor.growth-form(data-submit='saveGrowth' data-key='growth-' + formKey aria-labelledby='growth-form-title')
+              h3#growth-form-title= draft.id ? 'Edit journal entry' : 'New journal entry'
+              .form-grid
+                label.full
+                  span Milestone
+                  input(name='title' value=draft.title required maxlength='140' placeholder='A new leaf unfurls')
+                label
+                  span Date
+                  input(name='date' type='date' value=draft.date min=plant.acquired_on max=today required)
+                label
+                  span Height in cm (optional)
+                  input(name='height_cm' type='number' value=draft.height_cm min='1' max='10000')
+                label.full
+                  span Notes
+                  textarea(name='notes' maxlength='5000')= draft.notes
+                label
+                  span Photograph (optional)
+                  input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' aria-disabled=busy ? 'true' : 'false')
+                if draft.image_url
+                  img.upload-preview(src=image(draft.image_url) alt='Selected growth photograph')
               .actions
-                if !plant.archived
-                  button.text-button(type='button' data-click='editGrowth' data-id=growth.id) Edit
-                button.text-button(type='button' data-click='askDelete' data-type='growth_entries' data-id=growth.id) Delete
-          if !growth_entries.length
-            .empty
-              h3 The first page is waiting.
-              p New leaves, fresh soil, a sunnier spot—notice the little things.
-        .care-column
-          .row
-            h2 Care history
+                button.primary(type='submit' aria-disabled=busy ? 'true' : 'false') Save entry
+                button(type='button' data-click='closeDraft') Cancel
+          if growth_entries.length
+            ol.timeline
+              each growth in growth_entries
+                li.entry(data-key=growth.id)
+                  p.entry-date
+                    time(datetime=growth.date)= date(growth.date)
+                    if growth.height_cm
+                      span.height= growth.height_cm + ' cm'
+                  .entry-slip
+                    h3= growth.title
+                    if growth.notes
+                      p.prose= growth.notes
+                    if growth.image_url
+                      img.growth-photo(src=image(growth.image_url) alt='Photograph: ' + growth.title width='900' height='600' loading='lazy')
+                    .actions
+                      if !plant.archived
+                        button.link-button(type='button' data-click='editGrowth' data-id=growth.id aria-label='Edit entry: ' + growth.title) Edit
+                      button.link-button.danger-link(type='button' data-click='askDelete' data-type='growth_entries' data-id=growth.id data-what='the entry “' + growth.title + '”' aria-label='Delete entry: ' + growth.title) Delete
+          else if !(draft && draft.type === 'growth')
+            .state-sheet.is-empty.compact
+              h3 The first annotation is waiting.
+              p.state-detail New leaves, fresh soil, a sunnier spot — write down the small changes.
+        section.field-log(aria-labelledby='log-title')
+          .section-head
+            div
+              p.eyebrow Field log
+              h2#log-title Care history
             if !plant.archived
-              button.text-button(type='button' data-click='newCare') + Log care
-          each log in care_logs
-            .care-history(data-key=log.id)
-              .row
-                strong= label(log.kind)
-                span.small.muted= date(log.date)
-              if log.notes
-                p.small= log.notes
-              button.text-button.small(type='button' data-click='askDelete' data-type='care_logs' data-id=log.id) Undo record
-          if !care_logs.length
-            p.small.muted No care recorded yet.
-    if !loading && view === 'editor' && draft
-      form.editor.plant-form(data-submit='savePlant' data-key=formKey)
-        p.eyebrow A PAGE OF THEIR OWN
-        h1= draft.id ? 'A few growing details.' : 'Who’s joining the greenhouse?'
-        .form-grid
-          label
-            span Plant name
-            input(name='name' value=draft.name required maxlength='100' placeholder='Milo')
-          label
-            span Species
-            input(name='species' value=draft.species required maxlength='100' placeholder='Monstera deliciosa')
-          label
-            span Room or spot
-            input(name='location' value=draft.location required maxlength='100' placeholder='Living room')
-          label
-            span Light
-            select(name='light')
-              each light in catalog.light
-                option(value=light selected=draft.light === light)= label(light)
-          label
-            span Home since
-            input(name='acquired_on' type='date' value=draft.acquired_on max=today required)
-          label
-            span Water check-in (days)
-            input(name='water_every' type='number' value=draft.water_every min='1' max='365' required)
-          label
-            span Feeding check-in (days)
-            input(name='feed_every' type='number' value=draft.feed_every min='1' max='365' required)
-          label
-            span Your plant photograph (optional)
-            input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' disabled=busy)
-          .full
-            p.small Choose a botanical portrait, or upload your own.
-            .portrait-options
-              each name in catalog.images
-                button(type='button' data-click='chooseImage' data-image=name aria-pressed=draft.image_url === name ? 'true' : 'false' data-key=name)
-                  img(src=art[name] alt=label(name) width='200' height='220')
-              if draft.image_url.startsWith('/uploads/')
-                img.upload-preview(src=image(draft.image_url) alt='Your plant photo preview')
-          label.full
-            span Notes for its keeper
-            textarea(name='notes' maxlength='5000')= draft.notes
-        .actions
-          button.primary(type='submit' disabled=busy)= draft.id ? 'Save plant' : 'Welcome to the greenhouse +'
-          a.button(href='#/') Cancel
-    if !loading && draft && draft.type === 'care'
-      form.editor.care-form(data-submit='saveCare' data-key=formKey)
-        h2 A little act of care.
-        .form-grid
-          label
-            span What did you do?
-            select(name='kind')
-              each kind in catalog.kinds
-                option(value=kind selected=draft.kind === kind)= label(kind)
-          label
-            span Date
-            input(name='date' type='date' value=draft.date min=plant.acquired_on max=today required)
-          label.full
-            span Notes (optional)
-            textarea(name='notes' maxlength='2000')= draft.notes
-        .actions
-          button.primary(type='submit' disabled=busy) Record care
-          button(type='button' data-click='closeDraft') Cancel
-    if !loading && draft && draft.type === 'growth'
-      form.editor.growth-form(data-submit='saveGrowth' data-key=formKey)
-        h2 Something worth noticing.
-        .form-grid
-          label.full
-            span Milestone
-            input(name='title' value=draft.title required maxlength='140' placeholder='A new leaf unfurls')
-          label
-            span Date
-            input(name='date' type='date' value=draft.date min=plant.acquired_on max=today required)
-          label
-            span Height in cm (optional)
-            input(name='height_cm' type='number' value=draft.height_cm min='1' max='10000')
-          label.full
-            span Notes
-            textarea(name='notes' maxlength='5000')= draft.notes
-          label
-            span Growth photograph (optional)
-            input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' disabled=busy)
-          if draft.image_url
-            img.upload-preview(src=image(draft.image_url) alt='Growth photo preview')
-        .actions
-          button.primary(type='submit' disabled=busy) Save milestone
-          button(type='button' data-click='closeDraft') Cancel
+              button(type='button' data-click='newCare') + Log care
+          if draft && draft.type === 'care'
+            form.editor.care-form(data-submit='saveCare' data-key='care-' + formKey aria-labelledby='care-form-title')
+              h3#care-form-title Record care
+              .form-grid
+                label.full
+                  span What did you do?
+                  select(name='kind')
+                    each kind in catalog.kinds || []
+                      option(value=kind selected=draft.kind === kind)= kindWord(kind)
+                label.full
+                  span Date
+                  input(name='date' type='date' value=draft.date min=plant.acquired_on max=today required)
+                label.full
+                  span Notes (optional)
+                  textarea(name='notes' maxlength='2000')= draft.notes
+              .actions
+                button.primary(type='submit' aria-disabled=busy ? 'true' : 'false') Record care
+                button(type='button' data-click='closeDraft') Cancel
+          if care_logs.length
+            ol.log
+              each log in care_logs
+                li.log-row(data-key=log.id)
+                  span.log-kind= kindWord(log.kind)
+                  time.log-date(datetime=log.date)= date(log.date)
+                  if log.notes
+                    p.log-notes= log.notes
+                  button.link-button.danger-link(type='button' data-click='askDelete' data-type='care_logs' data-id=log.id data-what=kindWord(log.kind).toLowerCase() + ' on ' + date(log.date) aria-label='Undo ' + kindWord(log.kind).toLowerCase() + ' on ' + date(log.date)) Undo
+          else
+            p.state-detail No care recorded yet.
+    else if view === 'editor' && draft
+      section.accession(data-key='editor-' + formKey)
+        .accession-intro
+          p.eyebrow= draft.id ? 'Amend record · ' + accession(draft.id) : 'New accession'
+          h1= draft.id ? 'Amend the specimen record.' : 'Accession a new plant.'
+          p.lede Fill in the label the way a collector would: what it is, where it lives, and how often it likes to be looked after.
+          ol.steps
+            li Name and species go on the label.
+            li Rhythms set the next due dates.
+            li Choose a portrait, or upload your own photograph.
+        form.editor.plant-form(data-submit='savePlant' data-key=formKey aria-label=draft.id ? 'Edit ' + draft.name : 'New plant')
+          .form-grid
+            label
+              span Plant name
+              input.display-input(name='name' value=draft.name required maxlength='100' placeholder='Milo')
+            label
+              span Species
+              input.species-input(name='species' value=draft.species required maxlength='100' placeholder='Monstera deliciosa')
+            label
+              span Room or spot
+              input(name='location' value=draft.location required maxlength='100' placeholder='Living room')
+            label
+              span Light
+              select(name='light')
+                each light in catalog.light || []
+                  option(value=light selected=draft.light === light)= label(light)
+            label
+              span Acquired on
+              input(name='acquired_on' type='date' value=draft.acquired_on max=today required)
+            .rhythms.full
+              label
+                span Water every (days)
+                input(name='water_every' type='number' value=draft.water_every min='1' max='365' required)
+              label
+                span Feed every (days)
+                input(name='feed_every' type='number' value=draft.feed_every min='1' max='365' required)
+            fieldset.full.portraits
+              legend Portrait
+              .portrait-options
+                each name in catalog.images || []
+                  button(type='button' data-click='chooseImage' data-image=name aria-pressed=draft.image_url === name ? 'true' : 'false' data-key=name)
+                    img(src=art[name] alt='' width='200' height='220')
+                    span= label(name)
+                if String(draft.image_url).startsWith('/uploads/')
+                  figure.upload-choice
+                    img.upload-preview(src=image(draft.image_url) alt='Your uploaded photograph')
+                    figcaption Your photograph
+              label.upload
+                span Or upload a photograph (PNG, JPEG or WebP, under 5 MB)
+                input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' aria-disabled=busy ? 'true' : 'false')
+            label.full
+              span Collector’s notes
+              textarea(name='notes' maxlength='5000')= draft.notes
+          .actions
+            button.primary(type='submit' aria-disabled=busy ? 'true' : 'false')= draft.id ? 'Save record' : 'Add to the collection'
+            a.button(href=draft.id ? '#/plants/' + draft.id : '#/') Cancel
   footer.footer
-    a.brand(href='#/') fieldwork
-    p A little attention goes a long way.
-      br
-      | MK Framework · Sample 20
-    img(src=art.footer alt='' width='1536' height='1024' loading='lazy')
-    a(href='/samples.html') The sample collection ↗
+    .footer-inner
+      a.footer-brand(href='#/') Fieldwork
+      p.footer-tag A little care. A lot of life.
+      .footer-legend(aria-label='Icon key' role='group')
+        span
+          +sprite(0)
+          | Water
+        span
+          +sprite(3)
+          | Feed
+        span
+          +sprite(2)
+          | Specimen
+        span
+          +sprite(1)
+          | Care entry
+      p.colophon
+        | MK Framework · Sample 20 ·
+        a(href='/samples.html') The sample collection ↗

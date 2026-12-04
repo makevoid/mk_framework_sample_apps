@@ -81,13 +81,15 @@ h2{font-size:clamp(30px,3.4vw,46px);line-height:1.08;letter-spacing:-.025em;text
 .text-link:hover{background-size:100% 1px}
 
 /* ---------- Condition tiles (precise sprite crops) ---------- */
-.cond{display:inline-block;flex-shrink:0;width:var(--s,48px);height:var(--s,48px);background-color:var(--tile);background-repeat:no-repeat;background-size:465.45% 261.82%;border-radius:50%}
+.cond{--crop:330;display:inline-block;flex-shrink:0;width:var(--s,48px);height:var(--s,48px);background-color:var(--tile);background-repeat:no-repeat;border-radius:50%;
+  background-size:calc(1536/var(--crop)*100%) calc(864/var(--crop)*100%);
+  background-position:calc((var(--cx)/var(--crop) - .5)/(1536/var(--crop) - 1)*100%) calc((var(--cy)/var(--crop) - .5)/(864/var(--crop) - 1)*100%)}
 .cond.sm{--s:44px}
 /* On tinted skies the tile's paper ground is pushed to pure white, then multiplied away. */
 .cond.lg,.cond.hero,.period .cond{background-color:transparent;border-radius:0;mix-blend-mode:multiply;filter:contrast(1.08) brightness(1.06)}
 .cond.lg{--s:86px}
 .cond.hero{--s:clamp(84px,9vw,132px)}
-.cond.xl{--s:116px;box-shadow:inset 0 0 0 10px var(--tile),0 0 0 1px var(--line),0 18px 34px -20px #14303a88;rotate:-6deg}
+.cond.xl{--s:116px;--crop:400;box-shadow:inset 0 0 0 10px var(--tile),0 0 0 1px var(--line),0 18px 34px -20px #14303a88;rotate:-6deg}
 
 /* ---------- Alert ---------- */
 .alert{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin:24px 0 0;padding:16px 20px;border-radius:16px;background:#fbeee8;border:1px solid #e0b9a9;color:#5e2716;overflow-wrap:anywhere}

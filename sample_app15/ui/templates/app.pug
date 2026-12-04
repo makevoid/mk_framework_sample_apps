@@ -1,396 +1,526 @@
+mixin tags(list)
+  if list && list.length
+    ul.stamps(aria-label='Tags')
+      each tag in list
+        li(data-key=tag)= label(tag)
+
+mixin weekNav(target)
+  .week-nav(role='group' aria-label='Choose a week')
+    button.round(data-click='week' data-delta='-7' aria-label='Previous week') ←
+    label.week-pick
+      span.label-text Week of
+      input(type='date' value=week data-change='weekDate')
+    button.round(data-click='week' data-delta='7' aria-label='Next week') →
+    p.week-label(aria-live='polite')= week ? 'Monday ' + shortDate(week) + ' – Sunday ' + shortDate(days[6] ? days[6].id : week) : ''
+    if block
+      block
+
 .shell
   a.skip(href='#main' data-click='skip') Skip to content
   header.header
-    a.wordmark(href='#/' aria-label='Pantry Table home') pantry
-      span table ✳
-    nav(aria-label='Main navigation')
-      a(href='#/') The recipes
-      a(href='#/planner') Meal planner
-      a(href='#/pantry') My pantry
-      a(href='#/shopping') Shopping list
-    if user
-      button.account(data-click='logout' disabled=busy) Sign out
-    else
-      a.account(href='#/login') Come on in ↗
+    .header-inner
+      a.wordmark(href='#/' aria-label='Pantry Table, all recipes')
+        img.brand-mark(src=art.brand alt='' width='1536' height='1024')
+        span.wordmark-text
+          span.wordmark-top Pantry
+          span.wordmark-bottom Table
+      if user
+        .account-box
+          span.account-name= 'Cooking as ' + (user.name || user.email)
+          button.account(data-click='logout' disabled=busy) Sign out
+      else
+        a.account(href='#/login') Sign in
+    nav.dividers(aria-label='Main navigation')
+      a(href='#/' aria-current=section === 'recipes' ? 'page' : null)
+        span.tab-no(aria-hidden='true') A
+        | Recipes
+      a(href='#/planner' aria-current=section === 'planner' ? 'page' : null)
+        span.tab-no(aria-hidden='true') B
+        | Meal plan
+      a(href='#/pantry' aria-current=section === 'pantry' ? 'page' : null)
+        span.tab-no(aria-hidden='true') C
+        | Pantry
+      a(href='#/shopping' aria-current=section === 'shopping' ? 'page' : null)
+        span.tab-no(aria-hidden='true') D
+        | Shopping
   main#main(tabindex='-1' aria-busy=(loading || busy) ? 'true' : 'false')
-    if error
-      .alert(role='alert')
-        strong= error
-        button(data-click='retry') Reload
-    if notice
-      .notice(role='status')= notice
+    .status-line(role='status' data-key='notices')
+      if notice
+        p.notice
+          span(aria-hidden='true') ✓
+          = ' ' + notice
+    if error && !loadFailed
+      .alert(role='alert' data-key='alert')
+        p
+          strong Something went wrong.
+          = ' ' + error
+        button.ghost(data-click='dismiss') Dismiss
     if loading
-      .loading Putting things on the table…
+      .state-card.is-loading(data-key='loading')
+        .card-rule(aria-hidden='true')
+        p.typed Pulling cards from the box…
+    else if loadFailed
+      .state-card(role='alert' data-key='failed')
+        .card-rule(aria-hidden='true')
+        p.folio(aria-hidden='true') Card missing
+        h1 The recipe box wouldn’t open.
+        p= error || 'This page could not be loaded.'
+        if canRetry
+          button.btn(data-click='retry') Try again
+        a.link(href='#/') Back to all recipes
     else if view === 'browse'
-      section.hero
-        .hero-copy
-          .eyebrow A GOOD WEEK STARTS IN THE KITCHEN
-          h1 Less “what’s
-            br
-            | for dinner?”
-            span More yum.
-          p A few favorite recipes. A little pantry magic. One delicious plan for the week ahead.
-          button.pill(data-click='explore') Find your next favorite ↗
-          .handwritten Pull up a chair. There’s plenty to go around.
-        .hero-photo
-          img(src=art.hero alt='A generous table of lemon chickpea orzo, ripe tomatoes and fresh herbs' width='1536' height='1024' fetchpriority='high')
-          .sticker GOOD FOOD
-            br
-            | GOOD MOOD
-            span ✳
-          .photo-caption MADE FOR REAL LIFE. AND SECOND HELPINGS.
-      .ribbon
-        span COOK SOMETHING GOOD ✳
-        span USE WHAT YOU HAVE ✳
-        span MAKE A LITTLE EXTRA ✳
-      section#recipes.section
-        .section-heading
-          .heading-copy
-            .eyebrow FROM OUR RECIPE BOX
-            h2 Keepers, every one.
-          a.pill.light(href='#/edit/new') + Add your recipe
-        form.filters(data-submit='filter' data-key=JSON.stringify(filters))
+      section.hero(aria-labelledby='hero-title')
+        .hero-card
+          .card-rule(aria-hidden='true')
+          p.card-field
+            span.field-label Recipe for
+            span.field-value A good week
+          h1#hero-title Less “what’s for dinner?”
+            em More good food.
+          p.lede Keep your favourite recipes, plan the week, and get a shopping list that subtracts what’s already in the pantry.
+          dl.card-facts
+            div
+              dt Recipes in the box
+              dd= total
+            div
+              dt Meals a day
+              dd= catalog.meals.length || 3
+            div
+              dt Units, no guessing
+              dd= catalog.units.length || 7
+          .hero-actions
+            button.btn(data-click='explore') Browse the recipes
+            a.link(href='#/planner') Plan this week
+        figure.hero-photo
+          img(src=art.hero alt='' width='1536' height='1024' fetchpriority='high')
+          span.tape(aria-hidden='true')
+          figcaption Lemon chickpea orzo, the house favourite
+      section#recipes.section(aria-labelledby='recipes-title')
+        .section-head
+          div
+            p.eyebrow From the recipe box
+            h2#recipes-title Keepers, every one.
+          a.btn.secondary(href='#/edit/new') + Add a recipe
+        form.filters(data-submit='filter' data-key='filters' role='search')
           label
-            span Search the recipe box
-            input(name='q' placeholder='Something with lemon?' value=filters.q)
+            span.label-text Search titles
+            input(name='q' type='search' placeholder='Something with lemon?' value=filters.q maxlength='100')
           label
-            span In the mood for
+            span.label-text Tag
             select(name='tag')
-              option(value='') A little of everything
+              option(value='') Any tag
               each tag in catalog.tags
                 option(data-key=tag value=tag selected=filters.tag === tag)= label(tag)
           label
-            span Time on your hands
+            span.label-text Time
             select(name='max_minutes')
-              option(value='') Any preparation time
+              option(value='') Any time
               option(value='30' selected=filters.max_minutes === '30') 30 minutes or less
               option(value='45' selected=filters.max_minutes === '45') 45 minutes or less
-          button(type='submit') Let’s eat ↗
+          button.btn(type='submit') Search
+        p.result-count= total === 1 ? '1 recipe card' : total + ' recipe cards'
         if recipes.length
-          .recipe-grid
-            each item in recipes
-              article.recipe-card(data-id=item.id)
-                a.recipe-photo(href='#/recipes/' + item.id)
-                  img(src=image(item.image_url) alt=item.title width='1536' height='1024' loading='lazy')
-                  span.time-badge= item.prep_minutes + ' MIN'
-                .recipe-card-body
-                  .tags
-                    each tag in item.tags
-                      span(data-key=tag)= label(tag)
+          ol.recipe-grid
+            each item, i in recipes
+              li.recipe-card(data-id=item.id style='--i:' + Math.min(i, 8))
+                .card-photo
+                  img(src=image(item.image_url) alt='' width='1536' height='1024' loading='lazy')
+                .card-body
+                  p.folio(aria-hidden='true')= folio(item.id)
                   h3
-                    a(href='#/recipes/' + item.id)= item.title
-                  .recipe-bottom
-                    span= 'Feeds ' + item.servings + ' happy people'
-                    a(href='#/recipes/' + item.id aria-label='Open ' + item.title) ↗
+                    a(href='#/recipes/' + item.id aria-label=item.title + ', ' + item.prep_minutes + ' minutes, serves ' + item.servings)= item.title
+                  dl.card-lines
+                    div
+                      dt Time
+                      dd= item.prep_minutes + ' min'
+                    div
+                      dt Serves
+                      dd= item.servings
+                  +tags(item.tags)
+          p.ornament(aria-hidden='true') ✳
         else
-          .empty Nothing in the recipe box matches just yet. Try another ingredient or tag.
-        .how-it-works
-          .step-blurb
-            span 01
+          .state-card.compact
+            .card-rule(aria-hidden='true')
+            h3 No card matches that search.
+            p Try another word, tag or time.
+            a.btn.secondary(href='#/') Clear the search
+        if total > 12
+          nav.pagination(aria-label='Recipe pages')
+            button.ghost(data-click='previous' disabled=offset === 0) ← Previous
+            span= (offset + 1) + '–' + Math.min(offset + 12, total) + ' of ' + total
+            button.ghost(data-click='next' disabled=offset + 12 >= total) Next →
+      section.method-strip(aria-label='How it works')
+        ol
+          li
+            span.step-no(aria-hidden='true') 1
             h3 Pick your keepers.
-            p The week starts with something you’re excited to cook.
-          .step-blurb
-            span 02
+            p Start the week with something you’re excited to cook.
+          li
+            span.step-no(aria-hidden='true') 2
             h3 Give them a day.
-            p A loose plan for the week. Room for a little spontaneity.
-          .step-blurb
-            span 03
+            p Breakfast, lunch and dinner on a loose weekly plan.
+          li
+            span.step-no(aria-hidden='true') 3
             h3 Shop a little smarter.
-            p Your pantry gets first dibs. The rest goes on your list.
+            p The pantry gets first dibs. The rest goes on your list.
     else if view === 'detail' && recipe
-      section.recipe-detail.section
-        a.back(href='#/') ← Back to the recipe box
-        .detail-top
+      article.recipe-detail.section
+        a.back(href='#/') ← All recipes
+        .detail-card
+          .card-rule(aria-hidden='true')
           .detail-copy
-            .eyebrow SOMETHING GOOD IS COOKING
+            p.folio= folio(recipe.id)
             h1= recipe.title
-            p= recipe.description
-            .tags
-              each tag in recipe.tags
-                span(data-key=tag)= label(tag)
-            .detail-stats
-              strong= recipe.prep_minutes + ' minutes'
-              span= recipe.servings + ' original servings'
+            p.lede= recipe.description
+            +tags(recipe.tags)
+            dl.fact-row
+              div
+                dt Prep time
+                dd= recipe.prep_minutes + ' min'
+              div
+                dt Written for
+                dd= recipe.servings + ' servings'
+              div
+                dt Showing
+                dd= recipe.scaled_servings + ' servings'
             .detail-actions
-              a.pill(href='#/planner') Put it on the plan ↗
+              a.btn(href='#/planner') Put it on the plan
               if editable(recipe)
-                a.text-link(href='#/edit/' + recipe.id) Edit recipe
-                button.text-link(data-click='deleteRecipe' disabled=busy) Delete recipe
-          .detail-image
+                a.btn.secondary(href='#/edit/' + recipe.id) Edit recipe
+                button.ghost.danger(data-click='deleteRecipe' aria-disabled=String(busy)) Delete
+          figure.detail-photo
             img(src=image(recipe.image_url) alt=recipe.title width='1536' height='1024')
+            span.tape(aria-hidden='true')
         .recipe-method
-          aside.ingredient-paper
-            .eyebrow A LITTLE OF THIS…
-            h2 The ingredients.
-            form.scale-form(data-submit='scale' data-key=recipe.scaled_servings)
-              label Cooking for
+          section.ingredient-card(aria-labelledby='ingredients-title')
+            h2#ingredients-title Ingredients
+            form.scale-form(data-submit='scale' data-key='scale')
+              label
+                span.label-text Cooking for
                 input(type='number' name='servings' value=recipe.scaled_servings min='1' max='100' required)
-              button(type='submit') Scale it ↗
-            each ingredient in recipe.ingredients
-              .ingredient-line
-                strong= qty(ingredient.scaled_quantity) + ' ' + ingredient.unit
-                span= ingredient.name
-            small Quantities scale with your portions. Preparation steps stay as written.
-          .method-steps
-            .eyebrow …AND A LITTLE LOVE
-            h2 Here’s how.
-            each step in recipe.steps
-              .method-step
-                span= String(step.position + 1).padStart(2, '0')
-                p= step.instruction
+              button.btn.small(type='submit') Scale
+            table.qty-table
+              caption.sr-only= 'Ingredients for ' + recipe.scaled_servings + ' servings'
+              thead.sr-only
+                tr
+                  th(scope='col') Quantity
+                  th(scope='col') Unit
+                  th(scope='col') Ingredient
+              tbody
+                each ingredient in recipe.ingredients
+                  tr
+                    td.qty= qty(ingredient.scaled_quantity)
+                    td.unit= ingredient.unit
+                    th.name(scope='row')= label(ingredient.name)
+            p.hint Quantities scale with servings. Steps stay as written.
+          section.method-card(aria-labelledby='method-title')
+            h2#method-title Method
+            ol.steps
+              each step in recipe.steps
+                li
+                  span.step-no(aria-hidden='true')= step.position + 1
+                  p= step.instruction
     else if view === 'login'
       section.login-layout
-        .login-art
-          img(src=art.footer alt='A kitchen counter with fresh tomatoes, basil and pantry staples' width='1536' height='1024')
-          .login-message There’s a place
-            br
-            | for you here.
-        .login-panel
-          .eyebrow YOUR OWN LITTLE KITCHEN
-          h1= registering ? 'Pull up a chair.' : 'Hello, hungry friend.'
-          p Save your pantry, put meals on the calendar and make a list that knows what you have.
-          form(data-submit='login' data-key=registering)
+        figure.login-art
+          img(src=art.footer alt='' width='1536' height='1024')
+        .login-card
+          .card-rule(aria-hidden='true')
+          p.folio Your kitchen
+          h1= registering ? 'Pull up a chair.' : 'Welcome back.'
+          p Your pantry, your meal plan and a shopping list that knows what you already have.
+          form(data-submit='login' data-key=registering ? 'register' : 'signin')
             if registering
-              label Your name
+              label
+                span.label-text Your name
                 input(name='name' autocomplete='name' maxlength='100' required)
-            label Email
+            label
+              span.label-text Email
               input(name='email' type='email' autocomplete='email' required)
-            label Password
+            label
+              span.label-text Password
               input(name='password' type='password' minlength='10' maxlength='128' autocomplete=registering ? 'new-password' : 'current-password' required)
-            button.pill(type='submit' disabled=busy)= registering ? 'Make yourself at home ↗' : 'Come on in ↗'
-          button.text-link(data-click='toggleRegister')= registering ? 'Already have an account? Sign in' : 'New to the table? Create an account'
-          .demo-note Demo cook: cook@pantry.test / cook155667
+            button.btn(type='submit' disabled=busy)= registering ? 'Create account' : 'Sign in'
+          button.link(data-click='toggleRegister')= registering ? 'Already have an account? Sign in' : 'New here? Create an account'
+          p.demo-note Demo cook: cook@pantry.test / cook155667
     else if view === 'planner'
-      section.section.planner-section
-        .section-heading
-          .heading-copy
-            .eyebrow A LITTLE PLAN. A LOVELY WEEK.
-            h1 What’s on the table?
-          a.pill(href='#/shopping?week=' + week) Make my shopping list ↗
-        .week-nav
-          button(data-click='week' data-delta='-7' aria-label='Previous week') ←
-          label Week of
-            input(type='date' value=week data-change='weekDate')
-          button(data-click='week' data-delta='7' aria-label='Next week') →
-          p Your private plan · breakfast, lunch & dinner
-        .weekly-grid
+      section.section.planner(aria-labelledby='planner-title')
+        .section-head
+          div
+            p.eyebrow Your private plan
+            h1#planner-title The week’s menu
+          a.btn(href='#/shopping?week=' + week) Make the shopping list
+        +weekNav('planner')
+        .menu-board
+          .board-head(aria-hidden='true')
+            span
+            each meal in catalog.meals
+              span(data-key='h-' + meal)= label(meal)
           each day in days
-            section.day-column(data-key=day.id)
-              .day-title
-                span= day.label
-                strong= day.day
+            section.day(data-key=day.id class=day.today ? 'is-today' : '' aria-label=day.long aria-current=day.today ? 'date' : null)
+              h2.day-title
+                span.day-name= day.label
+                span.day-num= day.day
+                if day.today
+                  span.today-chip Today
               each meal in catalog.meals
-                .meal-cell(data-key=meal)
-                  .meal-label= label(meal)
-                  if mealFor(day.id, meal)
-                    .planned-card(data-id=mealFor(day.id, meal).id)
-                      a(href='#/recipes/' + mealFor(day.id, meal).recipe_id)
-                        img(src=image(mealFor(day.id, meal).recipe.image_url) alt='' width='1536' height='1024')
-                        h3= mealFor(day.id, meal).recipe.title
-                      span= mealFor(day.id, meal).servings + ' servings'
-                      .meal-actions
-                        button(data-click='planSlot' data-id=mealFor(day.id, meal).id) Edit
-                        button(data-click='unplan' data-id=mealFor(day.id, meal).id disabled=busy aria-label='Remove ' + mealFor(day.id, meal).recipe.title) ×
+                .slot(data-key=day.id + '-' + meal)
+                  p.slot-label= label(meal)
+                  - const planned = mealFor(day.id, meal)
+                  if planned
+                    .planned
+                      img(src=image(planned.recipe.image_url) alt='' width='1536' height='1024' loading='lazy')
+                      h3
+                        a(href='#/recipes/' + planned.recipe_id)= planned.recipe.title
+                      p.serves= planned.servings + ' servings'
+                      .slot-actions
+                        button.ghost.small(data-click='planSlot' data-id=planned.id aria-label='Change ' + meal + ' on ' + day.long) Change
+                        button.ghost.small.icon(data-click='unplan' data-id=planned.id aria-disabled=String(busy) aria-label='Remove ' + planned.recipe.title + ' from ' + meal + ' on ' + day.long) ×
                   else
-                    button.add-meal(data-click='planSlot' data-date=day.id data-meal=meal aria-label='Plan ' + meal + ' on ' + day.id) +
+                    button.add-meal(data-click='planSlot' data-date=day.id data-meal=meal aria-label='Plan ' + meal + ' on ' + day.long)
+                      span(aria-hidden='true') +
+                      span.add-text(aria-hidden='true')= 'Add ' + meal
         if !planned_meals.length
-          .empty A fresh week, a blank page. Tap a + to plan something delicious.
+          p.board-empty A blank menu. Choose a + to plan a meal.
         if planDraft
-          .plan-editor
-            .section-heading
-              h2= planDraft.id ? 'A change of plans.' : 'That sounds delicious.'
-              button.text-link(data-click='closePlan') Close ×
+          section.plan-editor(aria-labelledby='plan-title' data-key='plan-editor')
+            .section-head
+              h2#plan-title= planDraft.id ? 'Change this meal' : 'Plan a meal'
+              button.ghost(data-click='closePlan') Close
             if recipes.length
               form.plan-form(data-submit='savePlan' data-key=version)
-                label Recipe
+                label.wide
+                  span.label-text Recipe
                   select(name='recipe_id' required)
                     each item in recipes
                       option(value=item.id selected=item.id === Number(planDraft.recipe_id))= item.title
-                .form-row
-                  label Date
-                    input(type='date' name='date' value=planDraft.date required)
-                  label Meal
-                    select(name='meal')
-                      each meal in catalog.meals
-                        option(data-key=meal value=meal selected=meal === planDraft.meal)= label(meal)
-                  label Servings
-                    input(type='number' name='servings' min='1' max='100' value=planDraft.servings required)
-                button.pill(type='submit' disabled=busy) Save to the plan ↗
+                label
+                  span.label-text Date
+                  input(type='date' name='date' value=planDraft.date required)
+                label
+                  span.label-text Meal
+                  select(name='meal')
+                    each meal in catalog.meals
+                      option(data-key=meal value=meal selected=meal === planDraft.meal)= label(meal)
+                label
+                  span.label-text Servings
+                  input(type='number' name='servings' min='1' max='100' value=planDraft.servings required)
+                button.btn(type='submit' disabled=busy) Save to the plan
             else
-              .empty Add a recipe to the collection before planning a meal.
+              p Add a recipe to the box before planning a meal.
     else if view === 'pantry'
-      section.section
-        .section-heading
-          .heading-copy
-            .eyebrow GOOD THINGS ALREADY IN YOUR CUPBOARD
-            h1 Pantry, meet possibility.
-          a.pill(href='#/shopping') What do I still need? ↗
+      section.section(aria-labelledby='pantry-title')
+        .section-head
+          div
+            p.eyebrow What’s on your shelf
+            h1#pantry-title The pantry
+          a.btn(href='#/shopping') What do I still need?
         .pantry-layout
-          .pantry-paper
-            .paper-label ON THE SHELF
-            if !pantry.length
-              .empty A fresh cupboard. Add what you have and we’ll put it to good use.
-            each entry in pantry
-              .stock-row(data-id=entry.id)
-                .stock-icon ✳
-                .stock-name
-                  h3= label(entry.name)
-                  span= qty(entry.quantity) + ' ' + entry.unit
-                button.text-link(data-click='editStock' data-id=entry.id) Edit
-                button.remove(data-click='removeStock' data-id=entry.id disabled=busy aria-label='Remove ' + entry.name) ×
+          section.shelf(aria-labelledby='shelf-title')
+            h2#shelf-title.shelf-title= pantry.length === 1 ? '1 item in stock' : pantry.length + ' items in stock'
+            if pantry.length
+              p.jar-legend A jar is full at 1 kg, 1 l or 12 pieces.
+              ul.jars
+                each entry in pantry
+                  - const v = level(entry)
+                  li.jar-row(data-id=entry.id)
+                    span.jar(aria-hidden='true' style='--v:' + v)
+                    .jar-copy
+                      h3= label(entry.name)
+                      p
+                        span.qty= qty(entry.quantity)
+                        = ' ' + entry.unit
+                        span.level= ' · ' + levelWord(v)
+                    .row-actions
+                      button.ghost.small(data-click='editStock' data-id=entry.id aria-label='Change amount of ' + entry.name) Change
+                      button.ghost.small.icon(data-click='removeStock' data-id=entry.id aria-disabled=String(busy) aria-label='Remove ' + entry.name + ' (' + entry.unit + ')') ×
+            else
+              .state-card.compact
+                h3 An empty cupboard.
+                p Add what you have and the shopping list will use it first.
           .pantry-forms
-            .form-card
-              h2 In the cupboard.
-              p Set the total amount you have for this ingredient and unit. Saving replaces the previous amount.
+            section.form-card(aria-labelledby='stock-title')
+              .card-rule(aria-hidden='true')
+              h2#stock-title Stock the shelf
+              p.hint Set the total you have for an ingredient and unit. Saving replaces the previous amount.
               form.stock-form(data-submit='stock' data-key=version)
-                label Ingredient
+                label
+                  span.label-text Ingredient
                   select(name='ingredient_id' required)
                     each ingredient in catalog.ingredients
-                      option(value=ingredient.id)= ingredient.name
+                      option(value=ingredient.id)= label(ingredient.name)
                 .form-row
-                  label Quantity
+                  label
+                    span.label-text Quantity
                     input(name='quantity' type='number' min='0.001' max='100000' step='any' required)
-                  label Unit
+                  label
+                    span.label-text Unit
                     select(name='unit')
                       each unit in catalog.units
                         option(data-key=unit value=unit)= unit
-                button.pill(type='submit' disabled=busy || !catalog.ingredients.length) Save to pantry ↗
-            .catalog-card
-              h3 Something missing?
-              p Add an ingredient to the shared local catalog.
+                button.btn(type='submit' disabled=busy || !catalog.ingredients.length) Save to pantry
+            section.form-card.catalog-card(aria-labelledby='catalog-title')
+              h3#catalog-title Missing an ingredient?
               form.catalog-form(data-submit='catalogIngredient')
-                label Ingredient name
+                label
+                  span.label-text Add to the shared catalog
                   input(name='name' placeholder='e.g. rolled oats' minlength='2' maxlength='80' required)
-                button(type='submit' disabled=busy) Add ingredient +
+                button.btn.secondary(type='submit' disabled=busy) Add ingredient
     else if view === 'shopping'
-      section.section.shopping-section
-        .section-heading
-          .heading-copy
-            .eyebrow THE GOOD-FOOD GETTING LIST
-            h1 A little of what you need.
-          button.pill(data-click='print') Print my list ↗
-        .week-nav
-          button(data-click='week' data-delta='-7' aria-label='Previous week') ←
-          label Week of
-            input(type='date' value=week data-change='weekDate')
-          button(data-click='week' data-delta='7' aria-label='Next week') →
-          a.text-link(href='#/planner?week=' + week) Back to the plan
+      section.section.shopping(aria-labelledby='shopping-title')
+        .section-head
+          div
+            p.eyebrow Pantry first, then the shop
+            h1#shopping-title Shopping list
+          button.btn.secondary(data-click='print') Print the list
+        +weekNav('shopping')
+          a.link(href='#/planner?week=' + week) Back to the plan
         .shopping-layout
-          .shopping-paper
-            .shopping-title
-              h2 The shopping list.
-              span= buyCount + ' TO PICK UP'
-            if !items.length
-              .empty Nothing on your list yet. Plan some meals to get started.
-            each item in items
-              .shopping-row(data-key=item.id class=item.to_buy === 0 ? 'covered' : checked[item.id] ? 'checked' : '')
-                if item.to_buy > 0
-                  label.shopping-check
-                    input(type='checkbox' data-change='check' data-key=item.id checked=checked[item.id])
-                    span= label(item.name)
-                else
-                  span.covered-label= '✓ ' + label(item.name)
-                .shopping-amount
-                  strong= item.to_buy > 0 ? qty(item.to_buy) + ' ' + item.unit : 'Already in the pantry'
-                  small= 'Need ' + qty(item.required) + ' ' + item.unit + ' · Have ' + qty(item.in_pantry) + ' ' + item.unit
-            p.paper-note Checkmarks are for this visit. Pantry quantities change only when you update them.
-          aside.shopping-note
-            .big-spark ✳
-            h2 Your pantry gets first dibs.
-            p We add up every planned portion, combine compatible measurements, then subtract what’s already on your shelf.
+          section.notepad(aria-labelledby='list-title')
+            .notepad-head
+              h2#list-title To buy
+              p.buy-count
+                span.qty= buyCount
+                = buyCount === 1 ? ' item' : ' items'
+            if items.length
+              ul.list
+                each item in items
+                  li.list-row(class=item.to_buy === 0 ? 'covered' : checked[item.id] ? 'checked' : '')
+                    if item.to_buy > 0
+                      label.list-check
+                        input(type='checkbox' data-change='check' data-key=item.id checked=checked[item.id])
+                        span.item-name= label(item.name)
+                    else
+                      p.list-check
+                        span.covered-mark(aria-hidden='true') ✓
+                        span.item-name= label(item.name)
+                    p.amount
+                      if item.to_buy > 0
+                        strong
+                          span.qty= qty(item.to_buy)
+                          = ' ' + item.unit
+                      else
+                        strong.in-pantry In the pantry
+                      small= 'need ' + qty(item.required) + ' ' + item.unit + ' · have ' + qty(item.in_pantry) + ' ' + item.unit
+            else
+              .state-card.compact
+                h3 Nothing to buy this week.
+                p Plan some meals and their ingredients will appear here.
+                a.btn.secondary(href='#/planner?week=' + week) Open the plan
+            p.hint Ticks last for this visit. Pantry amounts change only when you update them.
+          aside.conversion-card
+            h2 How the sums work
+            p Every planned portion is added up, compatible measures are combined, then what’s on your shelf is subtracted.
             p.conversions= conversions
-            a.pill.light(href='#/pantry') Check the pantry ↗
+            a.btn.secondary(href='#/pantry') Check the pantry
     else if view === 'editor'
-      section.section.editor-section
-        a.back(href='#/') ← Back to the recipe box
-        .eyebrow A RECIPE WORTH KEEPING
-        h1= draft.id ? 'Make it your best.' : 'Pass something good around.'
+      section.section.editor-section(aria-labelledby='editor-title')
+        a.back(href=draft.id ? '#/recipes/' + draft.id : '#/') ← Back
+        p.eyebrow= draft.id ? 'Edit card ' + folio(draft.id) : 'A new card for the box'
+        h1#editor-title= draft.id ? draft.title || 'Edit recipe' : 'Write a recipe card'
         form.editor(data-submit='saveRecipe' data-key=version)
           .editor-columns
-            .form-card
-              label Recipe title
-                input(name='title' value=draft.title minlength='2' maxlength='120' required)
-              label A little introduction
+            section.form-card(aria-labelledby='about-title')
+              .card-rule(aria-hidden='true')
+              h2#about-title The card
+              label
+                span.label-text Title
+                input.title-input(name='title' value=draft.title minlength='2' maxlength='120' required)
+              label
+                span.label-text Introduction
                 textarea(name='description' minlength='10' maxlength='5000' required)= draft.description
               .form-row
-                label Servings
+                label
+                  span.label-text Servings
                   input(name='servings' type='number' min='1' max='100' value=draft.servings required)
-                label Preparation time (minutes)
+                label
+                  span.label-text Prep time (minutes)
                   input(name='prep_minutes' type='number' min='1' max='1440' value=draft.prep_minutes required)
-              fieldset
-                legend Tags
+              fieldset.tag-set
+                legend.label-text Tags
                 .tag-options
                   each tag in catalog.tags
                     label.check(data-key=tag)
                       input(type='checkbox' name='tags' value=tag checked=draft.tags.includes(tag))
                       span= label(tag)
-              label Photograph
-                select(name='image_url')
-                  each key in ['orzo', 'soup', 'salad', 'hero']
-                    option(data-key=key value=key selected=draft.image_url === key)= label(key)
-                  if draft.image_url.startsWith('/uploads/')
-                    option(value=draft.image_url selected) Your uploaded photo
-              img.upload-preview(src=image(draft.image_url) alt='Recipe photograph' width='1536' height='1024')
-              label Upload your photograph (PNG, JPEG, WebP · up to 5 MB)
-                input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' disabled=busy)
-            .form-card.ingredients-editor
-              h2 What goes in.
-              p Choose catalog ingredients and explicit units. The order here is the order in your recipe.
-              each ingredient in draft.ingredients
-                .ingredient-row(data-key=ingredient.key)
-                  label Ingredient
-                    select(data-field='ingredient' required)
-                      option(value='') Choose an ingredient
-                      each item in catalog.ingredients
-                        option(value=item.id selected=item.id === Number(ingredient.ingredient_id))= item.name
-                  .form-row
-                    label Quantity
+              .photo-row
+                img.upload-preview(src=image(draft.image_url) alt='' width='1536' height='1024')
+                div
+                  label
+                    span.label-text Photograph
+                    select(name='image_url')
+                      each key in ['orzo', 'soup', 'salad', 'hero']
+                        option(data-key=key value=key selected=draft.image_url === key)= label(key)
+                      if draft.image_url.startsWith('/uploads/')
+                        option(value=draft.image_url selected) Your uploaded photo
+                  label
+                    span.label-text Or upload one (PNG, JPEG, WebP, up to 5 MB)
+                    input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' disabled=busy)
+            section.form-card.ingredients-editor(aria-labelledby='ing-title')
+              .card-rule(aria-hidden='true')
+              h2#ing-title Ingredients
+              p.hint Catalog ingredients with explicit units, in recipe order.
+              ol.edit-rows
+                each ingredient, i in draft.ingredients
+                  li.ingredient-row(data-key=ingredient.key)
+                    label.ing-name
+                      span.label-text= 'Ingredient ' + (i + 1)
+                      select(data-field='ingredient' required)
+                        option(value='') Choose an ingredient
+                        each item in catalog.ingredients
+                          option(value=item.id selected=item.id === Number(ingredient.ingredient_id))= label(item.name)
+                    label.ing-qty
+                      span.label-text Quantity
                       input(data-field='quantity' type='number' min='0.001' max='100000' step='any' value=ingredient.quantity required)
-                    label Unit
+                    label.ing-unit
+                      span.label-text Unit
                       select(data-field='unit')
                         each unit in catalog.units
                           option(data-key=unit value=unit selected=unit === ingredient.unit)= unit
                     .row-actions
-                      button(type='button' data-click='moveRow' data-kind='ingredients' data-key=ingredient.key aria-label='Move ingredient up') ↑
-                      button(type='button' data-click='removeRow' data-kind='ingredients' data-key=ingredient.key aria-label='Remove ingredient') ×
-              button(type='button' data-click='addIngredient' disabled=draft.ingredients.length >= 40) + Another ingredient
-          .form-card.steps-editor
-            h2 A little step by step.
-            each step in draft.steps
-              .step-row(data-key=step.key)
-                span= String(draft.steps.indexOf(step) + 1).padStart(2,'0')
-                label Preparation step
-                  textarea(minlength='2' maxlength='2000' required)= step.instruction
-                .row-actions
-                  button(type='button' data-click='moveRow' data-kind='steps' data-key=step.key aria-label='Move step up') ↑
-                  button(type='button' data-click='removeRow' data-kind='steps' data-key=step.key aria-label='Remove step') ×
-            button(type='button' data-click='addStep' disabled=draft.steps.length >= 30) + Another step
-          button.pill.save-recipe(type='submit' disabled=busy) Save to the recipe box ↗
-        .catalog-card
-          h3 Missing an ingredient?
+                      button.ghost.small.icon(type='button' data-click='moveRow' data-kind='ingredients' data-key=ingredient.key disabled=i === 0 aria-label='Move ingredient ' + (i + 1) + ' up') ↑
+                      button.ghost.small.icon(type='button' data-click='removeRow' data-kind='ingredients' data-key=ingredient.key disabled=draft.ingredients.length === 1 aria-label='Remove ingredient ' + (i + 1)) ×
+              button.btn.secondary(type='button' data-click='addIngredient' disabled=draft.ingredients.length >= 40) + Another ingredient
+          section.form-card.steps-editor(aria-labelledby='steps-title')
+            .card-rule(aria-hidden='true')
+            h2#steps-title Method
+            ol.edit-rows
+              each step, i in draft.steps
+                li.step-row(data-key=step.key)
+                  span.step-no(aria-hidden='true')= i + 1
+                  label
+                    span.label-text= 'Step ' + (i + 1)
+                    textarea(minlength='2' maxlength='2000' required)= step.instruction
+                  .row-actions
+                    button.ghost.small.icon(type='button' data-click='moveRow' data-kind='steps' data-key=step.key disabled=i === 0 aria-label='Move step ' + (i + 1) + ' up') ↑
+                    button.ghost.small.icon(type='button' data-click='removeRow' data-kind='steps' data-key=step.key disabled=draft.steps.length === 1 aria-label='Remove step ' + (i + 1)) ×
+            button.btn.secondary(type='button' data-click='addStep' disabled=draft.steps.length >= 30) + Another step
+          .save-bar
+            a.link(href=draft.id ? '#/recipes/' + draft.id : '#/') Cancel
+            button.btn(type='submit' disabled=busy) Save to the recipe box
+        section.form-card.catalog-card(aria-labelledby='editor-catalog-title')
+          h3#editor-catalog-title Missing an ingredient?
           form.catalog-form(data-submit='catalogIngredient')
-            label Add to the local ingredient catalog
+            label
+              span.label-text Add to the shared catalog
               input(name='name' minlength='2' maxlength='80' placeholder='e.g. rolled oats' required)
-            button(type='submit' disabled=busy) Add ingredient +
+            button.btn.secondary(type='submit' disabled=busy) Add ingredient
     else
-      .empty That page isn’t in the recipe box.
-    if view === 'browse' && !loading && total > 12
-      .pagination
-        button(data-click='previous' disabled=offset === 0) ← Previous
-        span= offset + 1 + '–' + Math.min(offset + 12, total) + ' of ' + total
-        button(data-click='next' disabled=offset + 12 >= total) Next →
-  footer
-    .footer-top
-      .footer-message
-        .eyebrow GOOD FOOD IS BETTER TOGETHER
-        h2 Full plates.
-          br
-          | Happy people.
-        a.pill(href='#/planner') Let’s make a plan ↗
-      .footer-photo
+      .state-card(data-key='missing')
+        .card-rule(aria-hidden='true')
+        p.folio No. 404
+        h1 That card isn’t in the box.
+        p It may have been moved or deleted.
+        a.btn(href='#/') Back to all recipes
+  footer.footer
+    .footer-inner
+      .footer-copy
+        p.eyebrow Good food is better together
+        p.footer-line Full plates. Happy people.
+        a.btn.on-dark(href='#/planner') Plan the week
+      figure.footer-photo
         img(src=art.footer alt='' width='1536' height='1024' loading='lazy')
-        span See you at the table!
     .footer-bottom
-      a.wordmark(href='#/') pantry table ✳
-      span A LITTLE PLANNING. A LOT OF GOOD FOOD.
-      a(href='/samples.html') The sample collection ↗
+      span Pantry Table · Sample 15
+      span Recipes are shared; pantry and plans are private.
+      a(href='/samples.html') All sample apps ↗

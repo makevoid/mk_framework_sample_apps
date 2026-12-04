@@ -1,40 +1,134 @@
-.shell(style='--sprites: url(' + art.sprites + ')')
+mixin glyph(n)
+  span.glyph(class='g' + n aria-hidden='true')
+
+mixin empty(n, title)
+  .empty-plate&attributes(attributes)
+    +glyph(n)
+    h2= title
+    block
+
+mixin editors
+  if draft && draft.type === 'collection'
+    form.editor.collection-form(data-submit='saveCollection' data-key='editor-' + formKey aria-labelledby='editor-title')
+      .editor-head
+        +glyph(2)
+        div
+          p.eyebrow= draft.id ? 'Catalogue card · revise' : 'Catalogue card · new box'
+          h2#editor-title= draft.id ? 'Edit collection' : 'Name your constellation.'
+      .form-grid
+        label.full
+          span Collection name
+          input.title-input(name='name' value=draft.name required maxlength='100')
+        label.full
+          span A little description
+          textarea(name='description' maxlength='2000')= draft.description
+      .actions
+        button.primary(type='submit' disabled=busy) Save collection
+        button(type='button' data-click='closeDraft') Cancel
+  if draft && draft.type === 'notes'
+    form.editor.notes-form(data-submit='saveNotes' data-key='editor-' + formKey aria-labelledby='editor-title')
+      .editor-head
+        +glyph(3)
+        div
+          p.eyebrow= 'Margin notes · ' + (draft.entry ? draft.entry.title : 'saved plate')
+          h2#editor-title Your notes
+      label
+        span What caught your eye?
+        textarea.ruled(name='notes' maxlength='5000')= draft.notes
+      .actions
+        button.primary(type='submit' disabled=busy) Save notes
+        button(type='button' data-click='closeDraft') Cancel
+  if draft && draft.type === 'observation'
+    form.editor.observation-form(data-submit='saveObservation' data-key='editor-' + formKey aria-labelledby='editor-title')
+      .editor-head
+        +glyph(0)
+        div
+          p.eyebrow Field notes · after dark
+          h2#editor-title= draft.id ? 'Revisit this night.' : 'How was the sky?'
+      .form-grid
+        label.full
+          span Give this night a title
+          input.title-input(name='title' value=draft.title required maxlength='140')
+        label
+          span Observation date
+          input(name='date' type='date' value=draft.date max=today required)
+        label
+          span Equipment (naked eye counts)
+          input(name='equipment' value=draft.equipment required maxlength='200' placeholder='8 × 42 binoculars')
+        label.full
+          span Sky conditions
+          input(name='conditions' value=draft.conditions required maxlength='200' placeholder='Clear, little moonlight, light haze to the west')
+        label.full
+          span What did you notice?
+          textarea.ruled(name='notes' maxlength='5000')= draft.notes
+        .photo-field.full
+          label
+            span Your photograph (optional · PNG, JPEG or WebP under 5 MB)
+            input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' disabled=busy)
+          if draft.image_url
+            .upload-preview
+              img(src=image(draft.image_url) alt='Preview of the attached observation photo')
+              button.text-button(type='button' data-click='removePhoto') Remove photo
+      .actions
+        button.primary(type='submit' disabled=busy) Save observing log
+        button(type='button' data-click='closeDraft') Cancel
+
+.shell(style='--sprites: url(' + art.sprites + '); --starmap: url(' + art.footer + ')')
   a.skip(href='#main' data-click='skip') Skip to content
   header.topbar
-    a.brand(href='#/')
-      img(src=art.brand alt='' width='42' height='42')
-      span NIGHT ARCHIVE
+    a.brand(href='#/' aria-label='Night Archive, discover')
+      span.brand-mark
+        img(src=art.brand alt='' width='1536' height='1024')
+      span.brand-word
+        span Night Archive
+        small Plate collection · Nº 19
     nav(aria-label='Main navigation')
-      a(href='#/' aria-current=view === 'home' ? 'page' : undefined) Discover
-      a(href='#/collections' aria-current=view === 'collections' || view === 'collection' ? 'page' : undefined) My collections
-      a(href='#/journal' aria-current=view === 'journal' ? 'page' : undefined) Observation journal
-    .actions
+      a(href='#/' aria-current=view === 'home' || view === 'entry' ? 'page' : undefined) Discover
+      a(href='#/collections' aria-current=view === 'collections' || view === 'collection' ? 'page' : undefined) Collections
+      a(href='#/journal' aria-current=view === 'journal' ? 'page' : undefined) Journal
+    .top-actions
       if user
-        button.text-button(type='button' data-click='logout' disabled=busy) Sign out
+        span.who= user.name
+        button.text-button(type='button' data-click='logout' aria-disabled=String(busy)) Sign out
       else
-        a.button(href='#/login') Enter the archive ↗
-  main(id='main' tabindex='-1' aria-busy=loading ? 'true' : 'false')
+        a.button.ghost(href='#/login') Sign in
+  main(id='main' tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
+    .notices(role='status' aria-live='polite' data-key='notices')
+      if notice
+        p.notice= notice
     if error
-      .error(role='alert')
+      .alert(role='alert' data-key='alert')
+        span.alert-mark(aria-hidden='true') !
         p= error
-        button(type='button' data-click='retry') Reload page
-    if pendingDelete
-      .confirm(role='alertdialog' aria-label='Confirm deletion')
-        h3 Delete this record?
-        p This removes the record and its associated entries. This cannot be undone.
         .actions
-          button.danger(type='button' data-click='confirmDelete' disabled=busy) Delete permanently
+          if loadFailed
+            button(type='button' data-click='retry') Try again
+          button.text-button(type='button' data-click='dismiss') Dismiss
+    if pendingDelete
+      .confirm(role='alertdialog' aria-labelledby='confirm-title' aria-describedby='confirm-text' data-key='confirm')
+        h2#confirm-title= 'Delete ' + pendingDelete.label + '?'
+        p#confirm-text= pendingDelete.type === 'collections' ? 'This removes the collection and your notes in it. The NASA entries stay in the archive.' : 'This cannot be undone.'
+        .actions
+          button.danger(type='button' data-click='confirmDelete' aria-disabled=String(busy)) Delete permanently
           button(type='button' data-click='cancelDelete') Keep it
     if loading
-      .loading(role='status') Bringing everything into view…
+      .loading-plate(role='status' data-key='loading')
+        span.scan(aria-hidden='true')
+        p Developing the plates…
+    else if loadFailed && view !== 'login'
+      .empty-plate.failed(data-key='failed')
+        +glyph(1)
+        h2 The sky is clouded over.
+        p The archive could not be reached just now. Your collections and journal are safe.
     else if view === 'login'
-      section.auth
+      section.auth(data-key='view-login')
         .auth-art
           img(src=art.hero alt='' width='1536' height='1024')
-        form.login-form(data-submit='login' data-key=registering)
-          p.eyebrow YOUR OWN LITTLE CORNER
+          span.plate-tag Fig. 0 · imagined observatory (generated artwork)
+        form.login-form(data-submit='login' data-key=registering ? 'register' : 'signin')
+          p.eyebrow Reading room · members
           h1= registering ? 'Make yourself at home.' : 'Welcome back.'
-          p Sign in to keep your work with you.
+          p.muted= registering ? 'An account keeps your collections and observing journal private to you.' : 'Sign in to keep your collections and observing journal.'
           if registering
             label
               span Your name
@@ -46,40 +140,38 @@
             span Password
             input(name='password' type='password' required minlength='10' maxlength='128' autocomplete=registering ? 'new-password' : 'current-password')
           button.primary(type='submit' disabled=busy)= registering ? 'Create account' : 'Sign in'
-          button.text-button(type='button' data-click='register')= registering ? 'Already have an account? Sign in' : 'New here? Create an account'
+          button.text-button.switch(type='button' data-click='register')= registering ? 'Already have an account? Sign in' : 'New here? Create an account'
     else if view === 'missing'
-      .empty
-        h1 A little off the path.
-        p This page could not be found.
-        a.button(href='#/') Back home
-    if !loading && view === 'home'
-      section.hero
-        img.hero-art(src=art.hero alt='Imagined mountaintop observatory beneath a crescent moon' width='1536' height='1024' fetchpriority='high')
-        .hero-vignette
-        .hero-top
-          span.eyebrow A PERSONAL ATLAS OF THE COSMOS
-          span.eyebrow VOL. 019 / EARTH
+      +empty(1, 'No plate under this number.')(data-key='view-missing')
+        p This page is not in the archive. It may have been moved or never catalogued.
+        a.button.primary(href='#/') Back to discovery
+
+    if !loading && !loadFailed && view === 'home'
+      section.hero(data-key='view-home')
         .hero-copy
-          p.eyebrow THERE IS ALWAYS MORE TO SEE
+          p.eyebrow A personal atlas of the sky
           h1 Keep a little
-            br
             em of the universe.
-          p Explore extraordinary images. Collect the ones that stay with you. Make a record of your own nights under the stars.
-          a.button.primary(href='#/collections') Begin your collection ↗
-        .hero-bottom
-          span Decorative artwork · imagined observatory
-          span LOOK UP. SLOW DOWN.
-      .archive-intro
-        div
-          p.eyebrow THE CELESTIAL READING ROOM
-          h2 A window into the infinite.
-        p Real imagery and stories from NASA’s Astronomy Picture of the Day, kept in a local archive for a second look.
-      section.discovery-bar
-        .discovery-title
-          span.sprite.s1
+          p.lede Explore NASA’s Astronomy Picture of the Day, keep the plates that stay with you, and log your own nights under the stars.
+          .actions
+            button.primary(type='button' data-click='toGallery') Browse the plates
+            a.button.ghost(href='#/journal') Open the journal
+        figure.hero-plate
+          .plate-frame
+            img(src=art.hero alt='' width='1536' height='1024' fetchpriority='high')
+            span.reg.tl(aria-hidden='true')
+            span.reg.tr(aria-hidden='true')
+            span.reg.bl(aria-hidden='true')
+            span.reg.br(aria-hidden='true')
+          figcaption
+            span.mono Fig. 0
+            span Imagined mountaintop observatory · generated artwork, not NASA media
+      section.request(aria-labelledby='request-title')
+        .request-head
+          +glyph(0)
           div
-            strong Travel by date
-            span Up to seven days at a time
+            h2#request-title Request plates by date
+            p Up to seven nights at a time, any date from 16 June 1995.
         form.discovery-form(data-submit='discover')
           label
             span From
@@ -87,221 +179,245 @@
           label
             span Through
             input(name='end_date' type='date' min='1995-06-16' max=today value='2024-01-03' required)
-          button.primary(type='submit' disabled=busy)= busy ? 'Looking to the sky…' : 'Explore dates ↗'
-      if notice
-        .notice(role='status')= notice
-      .gallery-heading
-        p.eyebrow= discovered ? 'YOUR DATE EXPLORATION' : 'FROM THE LOCAL ARCHIVE'
-        form.archive-search(data-submit='search')
-          label
-            span.sr-only Search cached titles
-            input(name='q' value=filters.q placeholder='Search the archive' type='search')
-          button(type='submit') Search
-      .gallery
-        each item in entries
-          a.gallery-card(href='#/entries/' + item.id data-key=item.id)
-            .gallery-image
-              if item.media_type === 'image'
-                img(src=item.url alt=item.title width='1000' height='800' loading='lazy')
-              else
-                .video-cover
-                  span.sprite.s2
-                  span VIDEO / OPEN TO WATCH ↗
-              span.image-number= item.date
-              span.image-arrow ↗
-            .gallery-caption
-              p.eyebrow= 'NASA APOD / ' + item.media_type
-              h3= item.title
-              p.credit= item.copyright
-        if !entries.length
-          .empty
-            h2 A sky waiting to be explored.
-            p Choose a date range to bring NASA entries into your archive, or try another search.
-      if !discovered && total > 12
-        .pagination
-          button(type='button' data-click='page' data-delta='-12' disabled=filters.offset === 0) Previous
-          button(type='button' data-click='page' data-delta='12' disabled=filters.offset + 12 >= total) Next
+          button.primary(type='submit' disabled=busy)= busy ? 'Looking to the sky…' : 'Fetch these nights'
+      section.gallery-section(aria-labelledby='gallery-title')
+        .gallery-heading
+          div
+            p.eyebrow= discovered ? 'Your date request' : (filters.q ? 'Search results' : 'The local archive')
+            h2#gallery-title(tabindex='-1')= discovered ? 'Plates for the nights you chose.' : 'The light table.'
+            p.count= total + (total === 1 ? ' plate' : ' plates') + (filters.q && !discovered ? ' matching “' + filters.q + '”' : ' in the archive')
+          form.archive-search(data-submit='search' data-key='search' role='search')
+            label
+              span.sr-only Search titles in the archive
+              input(name='q' value=filters.q placeholder='Search titles' type='search' maxlength='200')
+            button(type='submit') Search
+            if filters.q
+              button.text-button(type='button' data-click='clearSearch') Clear
+        if entries.length
+          ol.gallery
+            each item, i in entries
+              li.plate(data-key=item.id class=i === 0 && !discovered && !filters.offset ? 'lead' : undefined style='--i:' + Math.min(i, 8))
+                a.plate-link(href='#/entries/' + item.id aria-label=item.title + ', ' + date(item.date) + (item.media_type === 'video' ? ', video' : ''))
+                  .plate-image
+                    if item.media_type === 'image'
+                      img(src=item.url alt='' width='1000' height='750' loading=i < 3 ? 'eager' : 'lazy')
+                    else if item.thumbnail_url
+                      img(src=item.thumbnail_url alt='' width='1000' height='750' loading='lazy')
+                      span.video-badge ▶ Video
+                    else
+                      .video-cover
+                        +glyph(1)
+                        span ▶ Video · opens at the source
+                    span.reg.tl(aria-hidden='true')
+                    span.reg.br(aria-hidden='true')
+                  .plate-label
+                    span.mono.plate-no= plate(item.date)
+                    span.plate-date= date(item.date)
+                  h3= item.title
+                  p.credit= item.copyright
+        else
+          +empty(1, filters.q ? 'Nothing matches “' + filters.q + '”.' : 'A sky waiting to be explored.')
+            p= filters.q ? 'Try a shorter word, or clear the search to see every plate.' : 'Request a few nights above to bring NASA entries into your archive.'
+            if filters.q
+              button(type='button' data-click='clearSearch') Clear search
+        if !discovered && total > 12
+          nav.pagination(aria-label='Archive pages')
+            button(type='button' data-click='page' data-delta='-12' disabled=filters.offset === 0) ← Newer
+            span.mono= (filters.offset + 1) + '–' + Math.min(filters.offset + 12, total) + ' of ' + total
+            button(type='button' data-click='page' data-delta='12' disabled=filters.offset + 12 >= total) Older →
       section.journal-callout
-        span.sprite.s3
+        +glyph(3)
         div
-          p.eyebrow YOUR OWN VIEW OF THE SKY
+          p.eyebrow Your own view of the sky
           h2 Every clear night has a story.
-        a.button(href='#/journal') Open your journal ↗
-    if !loading && view === 'entry' && entry
-      a.back(href='#/') ← Back to discovery
-      article.entry-detail
-        .entry-heading
-          p.eyebrow= date(entry.date) + ' / NASA ASTRONOMY PICTURE OF THE DAY'
+        a.button(href='#/journal') Open your journal
+
+    if !loading && !loadFailed && view === 'entry' && entry
+      article.entry-detail(data-key='view-entry-' + entry.id)
+        a.back(href='#/') ← Back to the light table
+        header.entry-heading
+          p.eyebrow
+            span.mono= plate(entry.date)
+            span= ' · NASA Astronomy Picture of the Day'
           h1= entry.title
-          p.credit= 'Image / media credit: ' + entry.copyright
         if entry.media_type === 'image'
-          a.entry-media(href=entry.url target='_blank' rel='noopener noreferrer')
-            img(src=entry.url alt=entry.title width='1500' height='1000')
+          figure.entry-media
+            a(href=entry.url target='_blank' rel='noopener noreferrer' aria-label='Open full image: ' + entry.title + ' (new tab)')
+              img(src=entry.url alt=entry.title)
+            span.reg.tl(aria-hidden='true')
+            span.reg.tr(aria-hidden='true')
+            span.reg.bl(aria-hidden='true')
+            span.reg.br(aria-hidden='true')
         else
           .video-feature
-            span.sprite.s2
-            h2 Today’s story is in motion.
+            +glyph(1)
+            h2 This night is in motion.
             p Watch this video on its original provider’s page.
             a.button.primary(href=entry.url target='_blank' rel='noopener noreferrer') Open original video ↗
+              span.sr-only  (new tab)
         .entry-reading
           div
-            p.eyebrow A CLOSER LOOK
+            dl.facts
+              div
+                dt Date
+                dd= longDate(entry.date)
+              div
+                dt Media
+                dd= entry.media_type === 'image' ? 'Photograph' : 'Video'
+              div.wide
+                dt Credit
+                dd.credit= entry.copyright
             p.prose= entry.explanation
-            a.source(href='https://apod.nasa.gov/apod/ap' + entry.date.slice(2).replaceAll('-', '') + '.html' target='_blank' rel='noopener noreferrer') Original APOD page & full credits ↗
-            p.small.muted= 'Metadata cached ' + date(entry.fetched_at) + '. NASA media is separate from the generated decorative artwork used around this site.'
-          aside.save-panel
-            span.sprite.s0
-            h2 Keep this discovery.
+            a.source(href=apod(entry.date) target='_blank' rel='noopener noreferrer') Original APOD page and full credits ↗
+              span.sr-only  (new tab)
+            p.fine= 'Metadata cached ' + date(entry.fetched_at) + '. NASA media is separate from the generated decorative artwork used around this site.'
+          aside.save-panel(aria-labelledby='save-title')
+            +glyph(2)
+            h2#save-title Keep this discovery.
             if user && collections.length
-              form.save-entry-form(data-submit='saveEntry')
+              form.save-entry-form(data-submit='saveEntry' data-key='save-' + entry.id)
                 label
                   span Collection
                   select(name='collection_id')
                     each collection in collections
-                      option(value=collection.id)= collection.name
+                      option(value=collection.id data-key='c' + collection.id)= collection.name
                 label
                   span A note to your future self
-                  textarea(name='notes' maxlength='5000' placeholder='What caught your eye?')
-                button.primary(type='submit' disabled=busy) Save to collection +
+                  textarea.ruled(name='notes' maxlength='5000' placeholder='What caught your eye?')
+                button.primary(type='submit' disabled=busy) Save to collection
             else
               p= user ? 'Create a collection, then come back to save this entry.' : 'Sign in to collect discoveries and add your own notes.'
               a.button(href=user ? '#/collections' : '#/login')= user ? 'Create a collection' : 'Sign in'
-    if !loading && view === 'collections'
-      .page-heading
-        div
-          p.eyebrow YOUR PRIVATE CONSTELLATIONS
-          h1 Things worth keeping.
-        button.primary(type='button' data-click='newCollection') + New collection
-      p.muted Gather the images that stop you in your tracks. Only you can see your collections and notes.
-      .collections-grid
-        each row in collections
-          a.collection-card(href='#/collections/' + row.id data-key=row.id style='background-image: url(' + art.footer + ')')
-            span.collection-index= String(row.id).padStart(2, '0')
-            span.sprite.s2
-            h2= row.name
-            p= row.description
-            .row
-              span.small= row.count + ' saved discoveries'
-              span ↗
-        if !collections.length
-          .empty
-            h2 Your first constellation.
+
+    if !loading && !loadFailed && view === 'collections'
+      section(data-key='view-collections')
+        .page-heading
+          div
+            p.eyebrow Your private constellations
+            h1 Things worth keeping.
+            p.muted Gather the images that stop you in your tracks. Only you can see your collections and notes.
+          button.primary(type='button' data-click='newCollection') + New collection
+        +editors
+        if collections.length
+          ul.collections-grid
+            each row, i in collections
+              li.box(data-key=row.id style='--i:' + Math.min(i, 8))
+                a(href='#/collections/' + row.id aria-label=row.name + ', ' + row.count + (row.count === 1 ? ' saved plate' : ' saved plates'))
+                  span.box-no.mono= 'Box ' + String(row.id).padStart(2, '0')
+                  h2= row.name
+                  if row.description
+                    p= row.description
+                  else
+                    p.placeholder No description yet.
+                  span.box-count
+                    strong.mono= row.count
+                    span= row.count === 1 ? ' saved plate' : ' saved plates'
+        else
+          +empty(2, 'Your first constellation.')
             p Create a collection, then save a discovery from the archive.
-    if !loading && view === 'collection' && collection
-      a.back(href='#/collections') ← My collections
-      .page-heading
-        div
-          p.eyebrow PRIVATE COLLECTION
-          h1= collection.name
-        .actions
-          button(type='button' data-click='editCollection') Edit
-          button(type='button' data-click='askDelete' data-type='collections' data-id=collection.id data-after='/collections') Delete
-      p.muted= collection.description
-      .saved-list
-        each saved in saved_entries
-          article.saved-card(data-key=saved.id)
-            a.saved-image(href='#/entries/' + saved.entry.id)
-              if saved.entry.media_type === 'image'
-                img(src=saved.entry.url alt=saved.entry.title width='500' height='400' loading='lazy')
-              else
-                .video-cover Video ↗
-            .saved-body
-              p.eyebrow= date(saved.entry.date)
-              a(href='#/entries/' + saved.entry.id)
-                h2= saved.entry.title
-              p.credit= saved.entry.copyright
-              p.prose= saved.notes || 'No notes yet. What stays with you?'
-              .actions
-                button.text-button(type='button' data-click='editNotes' data-id=saved.id) Edit notes
-                button.text-button(type='button' data-click='askDelete' data-type='saved_entries' data-id=saved.id) Remove from collection
-        if !saved_entries.length
-          .empty
-            h2 A little space for wonder.
-            a.button(href='#/') Find a discovery ↗
-    if !loading && view === 'journal'
-      .page-heading
-        div
-          p.eyebrow OUTSIDE. AFTER DARK.
-          h1 A record of looking up.
-        button.primary(type='button' data-click='newObservation') + Log a night
-      p.muted Your equipment, your sky, your observations. A private journal of the nights you took the time to notice.
-      .observation-list
-        each row in observations
-          article.observation(data-key=row.id)
-            .observation-date
-              span= row.date.slice(8)
-              p= date(row.date).slice(3)
-            .observation-body
-              p.eyebrow OBSERVING LOG
-              h2= row.title
-              .observation-tags
-                span.badge= row.equipment
-                span.badge= row.conditions
-              p.prose= row.notes
-              if row.image_url
-                img.observation-photo(src=image(row.image_url) alt='Photo from this observing session' width='900' height='600')
-              .actions
-                button.text-button(type='button' data-click='editObservation' data-id=row.id) Edit entry
-                button.text-button(type='button' data-click='askDelete' data-type='observations' data-id=row.id) Delete
-        if !observations.length
-          .empty
-            span.sprite.s3
-            h2 The sky is a good place to begin.
+
+    if !loading && !loadFailed && view === 'collection' && collection
+      section(data-key='view-collection-' + collection.id)
+        a.back(href='#/collections') ← All collections
+        .page-heading
+          div
+            p.eyebrow.mono= 'Box ' + String(collection.id).padStart(2, '0') + ' · private collection'
+            h1= collection.name
+            if collection.description
+              p.muted= collection.description
+          .actions
+            button(type='button' data-click='editCollection') Edit
+            button.danger-ghost(type='button' data-click='askDelete' data-type='collections' data-id=collection.id data-after='/collections' data-label='“' + collection.name + '”') Delete
+        +editors
+        if saved_entries.length
+          ol.saved-list
+            each saved in saved_entries
+              li.saved-card(data-key=saved.id)
+                a.saved-image(href='#/entries/' + saved.entry.id tabindex='-1' aria-hidden='true')
+                  if saved.entry.media_type === 'image'
+                    img(src=saved.entry.url alt='' width='500' height='400' loading='lazy')
+                  else
+                    .video-cover
+                      +glyph(1)
+                      span ▶ Video
+                .saved-body
+                  p.eyebrow
+                    span.mono= plate(saved.entry.date)
+                    span= ' · ' + date(saved.entry.date)
+                  h2
+                    a(href='#/entries/' + saved.entry.id)= saved.entry.title
+                  p.credit= saved.entry.copyright
+                  if saved.notes
+                    p.prose.note= saved.notes
+                  else
+                    p.placeholder No notes yet. What stays with you?
+                  .actions
+                    button.text-button(type='button' data-click='editNotes' data-id=saved.id aria-label='Edit notes for ' + saved.entry.title) Edit notes
+                    button.text-button(type='button' data-click='askDelete' data-type='saved_entries' data-id=saved.id data-label='“' + saved.entry.title + '” from this collection' aria-label='Remove ' + saved.entry.title + ' from this collection') Remove
+        else
+          +empty(2, 'A little space for wonder.')
+            p Open any plate on the light table and save it here.
+            a.button.primary(href='#/') Find a discovery
+
+    if !loading && !loadFailed && view === 'journal'
+      section(data-key='view-journal')
+        .page-heading
+          div
+            p.eyebrow Outside · after dark
+            h1 A record of looking up.
+            p.muted Your equipment, your sky, your observations. A private logbook of the nights you took the time to notice.
+          button.primary(type='button' data-click='newObservation') + Log a night
+        +editors
+        if observations.length
+          ol.logbook
+            each row, i in observations
+              li.log(data-key=row.id style='--i:' + Math.min(i, 8))
+                time.log-date(datetime=row.date)
+                  span.day= dayNum(row.date)
+                  span.month= monthYear(row.date)
+                .log-body
+                  h2= row.title
+                  dl.log-meta
+                    div
+                      dt Instrument
+                      dd= row.equipment
+                    div
+                      dt Sky
+                      dd= row.conditions
+                  if row.notes
+                    p.prose= row.notes
+                  if row.image_url
+                    figure.log-photo
+                      img(src=image(row.image_url) alt='Photo from ' + row.title loading='lazy')
+                  .actions
+                    button.text-button(type='button' data-click='editObservation' data-id=row.id aria-label='Edit log: ' + row.title) Edit
+                    button.text-button(type='button' data-click='askDelete' data-type='observations' data-id=row.id data-label='the log “' + row.title + '”' aria-label='Delete log: ' + row.title) Delete
+        else if !draft
+          +empty(3, 'The sky is a good place to begin.')
             p Record your first observing session, with or without a telescope.
-    if !loading && draft && draft.type === 'collection'
-      form.editor.collection-form(data-submit='saveCollection' data-key=formKey)
-        h2= draft.id ? 'Edit collection' : 'Name your constellation.'
-        .form-grid
-          label.full
-            span Collection name
-            input(name='name' value=draft.name required maxlength='100')
-          label.full
-            span A little description
-            textarea(name='description' maxlength='2000')= draft.description
-        .actions
-          button.primary(type='submit' disabled=busy) Save collection
-          button(type='button' data-click='closeDraft') Cancel
-    if !loading && draft && draft.type === 'notes'
-      form.editor.notes-form(data-submit='saveNotes' data-key=formKey)
-        h2 Your notes
-        label
-          span What caught your eye?
-          textarea(name='notes' maxlength='5000')= draft.notes
-        .actions
-          button.primary(type='submit' disabled=busy) Save notes
-          button(type='button' data-click='closeDraft') Cancel
-    if !loading && draft && draft.type === 'observation'
-      form.editor.observation-form(data-submit='saveObservation' data-key=formKey)
-        p.eyebrow FIELD NOTES / AFTER DARK
-        h2= draft.id ? 'Revisit this night.' : 'How was the sky?'
-        .form-grid
-          label.full
-            span Give this night a title
-            input(name='title' value=draft.title required maxlength='140')
-          label
-            span Observation date
-            input(name='date' type='date' value=draft.date max=today required)
-          label
-            span Equipment (naked eye counts)
-            input(name='equipment' value=draft.equipment required maxlength='200' placeholder='8 × 42 binoculars')
-          label.full
-            span Sky conditions
-            input(name='conditions' value=draft.conditions required maxlength='200' placeholder='Clear, little moonlight, light haze to the west')
-          label.full
-            span What did you notice?
-            textarea(name='notes' maxlength='5000')= draft.notes
-          label
-            span Your photograph (optional)
-            input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' disabled=busy)
-          if draft.image_url
-            img.upload-preview(src=image(draft.image_url) alt='Observation photo preview')
-        .actions
-          button.primary(type='submit' disabled=busy) Save observing log
-          button(type='button' data-click='closeDraft') Cancel
+            button.primary(type='button' data-click='newObservation') + Log your first night
+
   footer.footer
-    .footer-wordmark NIGHT ARCHIVE
-    img(src=art.footer alt='' width='1536' height='1024' loading='lazy')
-    p NASA APOD imagery credited individually.
-      br
-      | Decorative artwork generated with Sunburst · Sample 19
-    a(href='/samples.html') Back to Earth ↗
+    .footer-band(aria-hidden='true')
+    .footer-inner
+      .footer-word
+        span Night Archive
+        small Keep a little of the universe.
+      ul.legend(aria-label='Icon legend')
+        li
+          +glyph(0)
+          span Requests & journal fields
+        li
+          +glyph(1)
+          span Moving pictures
+        li
+          +glyph(2)
+          span Collections
+        li
+          +glyph(3)
+          span Observing logbook
+      p.colophon NASA APOD imagery credited individually on every plate.
+        br
+        | Decorative artwork generated with Sunburst, never presented as NASA media · Sample 19 ·
+        |
+        a(href='/samples.html') All samples ↗

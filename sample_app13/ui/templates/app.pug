@@ -1,178 +1,247 @@
+mixin sym(category)
+  span.sym(class='sym-' + category aria-hidden='true')
+mixin offmap(title, text)
+  .offmap
+    .offmap-art(aria-hidden='true')
+      img(src=art.brand alt='' width='1536' height='1024')
+    h2= title
+    p= text
+    if block
+      block
 a.skip(href='#main' data-click='skip') Skip to content
+.atlas-strip(aria-hidden='true')
+  span PINPOINT ATLAS
+  span ZÜRICH SHEET · 47°22′N 8°32′E
+  span.strip-end FICTIONAL DEMO EDITION
 header.header
-  a.wordmark(href='#/')
-    img(src=art.brand alt='' width='44' height='44')
-    span pinpoint
-      small A LOCAL FIELD GUIDE
+  a.wordmark(href='#/' aria-label='Pinpoint, home')
+    span.brand-medallion
+      img(src=art.brand alt='' width='44' height='44')
+    span.wordmark-text Pinpoint
+      small A field guide to good places
   nav(aria-label='Main navigation')
-    a(href='#/' class=view === 'browse' ? 'active' : '') Discover
-    a(href='#/contributions')= user && user.role === 'admin' ? 'Review desk' : 'My contributions'
+    a(href='#/' aria-current=view === 'browse' ? 'page' : false) Discover
+    a(href='#/contributions' aria-current=view === 'contributions' ? 'page' : false)= user && user.role === 'admin' ? 'Review desk' : 'My contributions'
     if user
       button.text-button(data-click='logout' disabled=busy) Sign out
     else
-      a(href='#/login') Sign in
+      a(href='#/login' aria-current=view === 'login' ? 'page' : false) Sign in
   a.button.small(href='#/suggest/new') + Suggest a place
 main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
+  .live(role='status' data-key='notices')
+    if notice
+      .notice= notice
   if error
     .alert(role='alert')
       span= error
-      button(data-click='retry') Retry
-  if notice
-    .notice(role='status')= notice
-  if view === 'browse'
+      button(data-click='retry')= canRetry ? 'Retry' : 'Dismiss'
+  if loadFailed
+    section.page-narrow
+      +offmap('This sheet didn’t load.', 'The directory couldn’t be reached just now. Retry above, or head back to the main sheet.')
+        a.button(href='#/') Back to the directory
+  else if view === 'browse'
     section.hero
       .hero-copy
-        .eyebrow ZURICH, ONE GOOD FIND AT A TIME
+        .eyebrow
+          span.folio 01
+          | Zürich, one good find at a time
         h1 Find your
-          br
           em kind of place.
-        p A quiet table. A shared workbench. A corner you didn't know you needed. Discover the places that make a neighborhood.
-        button.button(data-click='explore') Explore the neighborhood ↗
-        .hero-note Thoughtfully suggested. Locally reviewed.
-      .hero-art
-        img(src=art.hero alt='Sunlit neighborhood cafe with oak tables and comfortable window seats' width='1536' height='1024' fetchpriority='high')
-        .hero-stamp
-          span THE LOCAL EDIT
-          strong A little closer.
-            br
-            | A little more curious.
-    section.directory#directory
-      .directory-heading
-        div
-          .eyebrow YOUR CITY, WITH A DIFFERENT LENS
-          h2 Good places. Good company.
-        span.locale Zürich, Switzerland ↗
-      form.directory-filters(data-submit='filter' data-key=props(filters))
+        p.lede A quiet table. A shared workbench. A corner you didn't know you needed. A field guide to the places that make a neighborhood.
+        .hero-actions
+          button.button(data-click='explore') Open the gazetteer ↓
+          span.hero-note Suggested by neighbors · reviewed by an editor
+        if catalog.categories.length
+          .legend
+            h2.legend-title Map key
+            ul
+              each category in catalog.categories
+                li(data-key=category)
+                  +sym(category)
+                  span= label(category)
+      figure.plate.hero-art
+        .plate-frame
+          img(src=art.hero alt='' width='1536' height='1024' fetchpriority='high')
+          span.north(aria-hidden='true') N
+        figcaption
+          span.plate-no PLATE I
+          | A neighborhood café, as you might find it. Illustrative.
+    section.directory#directory(tabindex='-1' aria-labelledby='directory-title')
+      .section-head
+        .eyebrow
+          span.folio 02
+          | The gazetteer
+        h2#directory-title Good places, keyed to the map.
+      form.directory-filters(data-submit='filter' data-key='directory-filters')
         .filter-line
           label.search-label
             span Search the neighborhood
-            input(name='q' value=filters.q maxlength='120' placeholder='A place, a feeling, a little inspiration…')
+            input(type='search' name='q' value=filters.q maxlength='120' placeholder='A place, a feeling, a little inspiration…')
           label.category-label
             span Category
             select(name='category')
               option(value='') All kinds of places
               each category in catalog.categories
                 option(data-key=category value=category selected=filters.category === category)= label(category)
-          button.button(type='submit') Find places →
-        .amenity-filters
-          span Make room for
+          button.button(type='submit') Find places
+        fieldset.amenity-filters
+          legend Make room for
           each amenity in catalog.amenities
             label.check-chip(data-key=amenity)
               input(type='checkbox' name='amenities' value=amenity checked=chosenAmenities.includes(amenity))
               span= amenity
-          a.reset(href='#/') Reset
+          a.reset(href='#/') Reset filters
       .directory-bar
-        span= total + ' approved places' + (filters.west ? ' in this map area' : ' to explore')
-        .mobile-toggle
-          button(data-click='viewMode' data-mode='list' class=mobileView === 'list' ? 'active' : '') List
-          button(data-click='viewMode' data-mode='map' class=mobileView === 'map' ? 'active' : '') Map
+        p.count(aria-live='polite')
+          strong= total
+          = ' approved ' + (total === 1 ? 'place' : 'places') + (filters.west ? ' in this map area' : ' on this sheet')
+        .mobile-toggle(role='group' aria-label='Show results as')
+          button(type='button' data-click='viewMode' data-mode='list' aria-pressed=String(mobileView === 'list')) List
+          button(type='button' data-click='viewMode' data-mode='map' aria-pressed=String(mobileView === 'map')) Map
         span.demo-note Fictional demo places · illustrative locations
       if loading
-        .loading(role='status') Looking around the neighborhood…
+        .loading(role='status')
+          span Surveying the neighborhood…
       else
         .directory-layout(class=mobileView === 'map' ? 'show-map' : 'show-list')
           .place-results
             if !places.length
-              .empty
-                h3 No places in this little corner yet.
-                p Broaden your filters or add a place the neighborhood should know about.
-                a.button(href='#/suggest/new') Suggest a place
-            each place, index in places
-              article.place-card(data-key=place.id data-id=place.id class=selectedId === place.id ? 'selected' : '')
-                a.place-photo(href='#/places/' + place.id)
-                  img(src=image(place.photos[0]) alt=place.name width='1536' height='1024' loading='lazy')
-                  span.card-number= index + 1
-                .place-copy
-                  .meta= label(place.category)
-                  h3
-                    a(href='#/places/' + place.id)= place.name
-                  p= place.description
-                  .amenities
-                    each amenity in place.amenities.slice(0, 3)
-                      span(data-key=amenity)= amenity
-                  .card-actions
-                    button.text-button(data-click='select' data-id=place.id)= selectedId === place.id ? '● On the map' : 'Show on map ↗'
-                    a(href='#/places/' + place.id) Take a look →
-            if total > 12
-              .pagination
-                button.outline(data-click='previous' disabled=offset === 0) Previous
-                span= (offset + 1) + '–' + Math.min(offset + 12, total)
-                button.outline(data-click='next' disabled=offset + 12 >= total) Next
-          aside.map-panel
+              +offmap(filters.q || filters.category || filters.amenities || filters.west ? 'Nothing on this part of the map.' : 'The sheet is still blank.', filters.q ? 'No approved place matches “' + filters.q + '” with these filters. Broaden the search or add a place the neighborhood should know about.' : 'Broaden your filters, or add a place the neighborhood should know about.')
+                .offmap-actions
+                  if filters.q || filters.category || filters.amenities || filters.west
+                    a.ghost(href='#/') Clear filters
+                  a.button(href='#/suggest/new') Suggest a place
+            else
+              ol.place-list(aria-label='Places')
+                each place, index in places
+                  li.place-card(data-key=place.id data-id=place.id class=selectedId === place.id ? 'selected' : '' style='--i:' + Math.min(index, 8))
+                    span.pin-badge(aria-hidden='true')
+                      span= index + 1
+                    .place-copy
+                      .meta
+                        +sym(place.category)
+                        span= label(place.category)
+                      h3
+                        a(href='#/places/' + place.id)= place.name
+                      p.coords= coords(place.latitude, place.longitude)
+                      p.summary= place.description
+                      if place.amenities.length
+                        ul.amenities(aria-label='Amenities')
+                          each amenity in place.amenities.slice(0, 3)
+                            li(data-key=amenity)= amenity
+                      .card-actions
+                        button.pin-toggle(type='button' data-click='select' data-id=place.id aria-pressed=String(selectedId === place.id) aria-label='Show ' + place.name + ' on the map') Show on map
+                        a.more(href='#/places/' + place.id aria-label='Open ' + place.name) Open entry →
+                    a.place-photo(href='#/places/' + place.id tabindex='-1' aria-hidden='true')
+                      img(src=image(place.photos[0]) alt='' width='1536' height='1024' loading='lazy')
+              if total > 12
+                nav.pagination(aria-label='Result pages')
+                  button.ghost(data-click='previous' disabled=offset === 0) ← Previous
+                  span= (offset + 1) + '–' + Math.min(offset + 12, total) + ' of ' + total
+                  button.ghost(data-click='next' disabled=offset + 12 >= total) Next →
+          aside.map-panel(aria-label='Map')
             .map-toolbar
-              span AROUND THE NEIGHBORHOOD
-              button.outline(data-click='searchArea' disabled=!bounds) Search this area
-            .map-shell(data-element='PlaceMap' data-props=props({places: places, selectedId: selectedId, viewport: bounds}))
-            if selected
-              .selected-place
-                .meta SELECTED ON THE MAP
-                a(href='#/places/' + selected.id)= selected.name + ' →'
+              span.map-title
+                span.plate-no PLATE II
+                | Around the neighborhood
+              button.ghost.tight(data-click='searchArea' disabled=!bounds) Search this area
+            .map-frame
+              .map-shell(data-element='PlaceMap' data-props=props({places: places, selectedId: selectedId, viewport: bounds}))
+            .selected-place(aria-live='polite')
+              if selected
+                span.pin-badge.small(aria-hidden='true')
+                  span= places.indexOf(selected) + 1
+                div
+                  .meta Selected on the map
+                  a(href='#/places/' + selected.id)= selected.name + ' →'
+              else
+                p Select a numbered pin, or “Show on map” on an entry. Pins take Tab and Enter.
             .map-footnote
-              span Select a numbered pin to find its place.
-              a(href='https://www.openstreetmap.org/fixthemap' target='_blank' rel='noopener noreferrer') Report a map issue
+              span Tiles © OpenStreetMap contributors
+              a(href='https://www.openstreetmap.org/fixthemap' target='_blank' rel='noopener noreferrer') Report a map issue ↗
   else if loading
-    .loading(role='status') Just a moment…
+    .loading.page-narrow(role='status')
+      span Just a moment…
   else if view === 'detail' && place
-    section.detail
-      a.back(href='#/') ← Back to the neighborhood
-      .detail-top
+    article.detail
+      a.back(href='#/') ← Back to the gazetteer
+      header.detail-top
         div
-          .eyebrow= label(place.category) + ' / ZURICH'
+          .eyebrow
+            +sym(place.category)
+            = label(place.category) + ' · Zürich'
           h1= place.name
-        a.outline(href='#/suggest/' + place.id) Suggest an edit ↗
+          p.coords.large-coords= coords(place.latitude, place.longitude)
+        a.ghost(href='#/suggest/' + place.id) Suggest an edit
       .detail-layout
         .place-story
-          img.detail-photo(src=image(place.photos[photoIndex]) alt=place.name width='1536' height='1024')
-          .thumbnails
-            each photo, index in place.photos
-              button(data-key=photo data-click='photo' data-index=index aria-label='View photo ' + (index + 1))
-                img(src=image(photo) alt='' width='1536' height='1024')
-          .eyebrow A PLACE WITH A LITTLE CHARACTER
+          figure.plate
+            .plate-frame
+              img.detail-photo(src=image(place.photos[photoIndex]) alt=place.name + ', photo ' + (photoIndex + 1) + ' of ' + place.photos.length width='1536' height='1024')
+          if place.photos.length > 1
+            .thumbnails(role='group' aria-label='Photos')
+              each photo, index in place.photos
+                button(data-key=photo data-click='photo' data-index=index aria-label='View photo ' + (index + 1) aria-pressed=String(index === photoIndex))
+                  img(src=image(photo) alt='' width='1536' height='1024')
           p.description= place.description
-          .amenities.large
-            each amenity in place.amenities
-              span(data-key=amenity)= amenity
-          .information-grid
+          dl.facts
             div
-              h3 Opening notes
-              p= place.opening_notes
+              dt Opening notes
+              dd= place.opening_notes
             div
-              h3 Getting inside
-              p= place.accessibility
+              dt Getting inside
+              dd= place.accessibility
+            if place.amenities.length
+              div.facts-wide
+                dt Amenities
+                dd
+                  ul.amenities.large
+                    each amenity in place.amenities
+                      li(data-key=amenity)= amenity
         aside.detail-aside
-          .map-shell.detail-map(data-element='PlaceMap' data-props=props({places: [place], selectedId: place.id}))
-          .location-note
-            .eyebrow FIND YOUR WAY HERE
-            strong= place.latitude.toFixed(5) + ', ' + place.longitude.toFixed(5)
-            p Fictional demo venue. Opening notes, accessibility and coordinates are illustrative.
+          .map-panel.detail-map
+            .map-toolbar
+              span.map-title
+                span.plate-no LOCATION
+                | Pin 1
+            .map-frame
+              .map-shell(data-element='PlaceMap' data-props=props({places: [place], selectedId: place.id, label: 'Map showing ' + place.name}))
+            .location-note
+              strong.coords= coords(place.latitude, place.longitude)
+              p Fictional demo venue. Opening notes, accessibility and coordinates are illustrative.
           .contributor-note
-            h3 Know this place?
+            h2 Know this place?
             p A changed opening time, a useful detail, a better photo. Help keep the guide thoughtful and current.
-            a.button(href='#/suggest/' + place.id) Suggest an edit ↗
+            a.button(href='#/suggest/' + place.id) Suggest an edit
           if user && user.role === 'admin'
             details.admin-controls
               summary Admin visibility
               p Hide this place from the public directory.
-              button.outline(data-click='hide' data-id=place.id disabled=busy) Hide place
+              button.ghost(data-click='hide' data-id=place.id disabled=busy) Hide place
   else if view === 'editor'
     section.editor-page
       if submitted
-        .confirmation
-          img(src=art.brand alt='' width='100' height='100')
-          .eyebrow THANKS FOR LOOKING A LITTLE CLOSER
+        .offmap.confirmation
+          .offmap-art.pinned(aria-hidden='true')
+            img(src=art.brand alt='' width='1536' height='1024')
+          .eyebrow Thanks for looking a little closer
           h1 A good find, on its way.
           p Your suggestion is waiting for an editor to review it. You can follow its progress in My contributions.
           a.button(href='#/contributions') View my contributions →
       else
         .editor-heading
-          .eyebrow THE BEST PLACES COME FROM PEOPLE
+          .eyebrow
+            span.folio ✚
+            | The best places come from people
           h1= draft.place_id ? 'A detail makes a difference.' : 'Share a good little place.'
-          p= draft.place_id ? 'The current place stays visible while your proposed changes are reviewed.' : 'Drop a pin, add the details, and help someone find their next favorite corner.'
+          p= draft.place_id ? 'The current entry stays public while your proposed changes are reviewed.' : 'Drop a pin, add the details, and help someone find their next favorite corner.'
         form.editor(data-submit='submitPlace' data-key='editor-' + version)
           .editor-main
-            h2 First, the place.
+            h2
+              span.step 1
+              | The place
             label Place name
-              input(name='name' value=draft.name required minlength='3' maxlength='120')
+              input.title-input(name='name' value=draft.name required minlength='3' maxlength='120')
             label Category
               select(name='category')
                 each category in catalog.categories
@@ -183,25 +252,34 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
               textarea(name='opening_notes' required minlength='3' maxlength='2000' rows='3' placeholder='Days, hours, and anything useful to know')= draft.opening_notes
             label Accessibility
               textarea(name='accessibility' required minlength='3' maxlength='2000' rows='3' placeholder='Entrance, steps, toilets, and access considerations')= draft.accessibility
-            h2 The useful little things.
-            .amenity-options
+            fieldset.amenity-options
+              legend
+                span.step 2
+                | The useful little things
               each amenity in catalog.amenities
                 label.check-chip(data-key=amenity)
                   input(name='amenities' value=amenity type='checkbox' checked=draft.amenities.includes(amenity))
                   span= amenity
-            h2 A look around.
-            p One to six photos. PNG, JPEG or WebP, up to 5 MB each.
-            .upload-grid
-              each photo, index in draft.photos
-                .upload-photo(data-key=photo)
-                  img(src=image(photo) alt='Place photo ' + (index + 1) width='1536' height='1024')
-                  button(type='button' data-click='removePhoto' data-index=index aria-label='Remove photo ' + (index + 1)) ×
-            label.upload Add photographs
-              input(name='photo' type='file' accept='image/png,image/jpeg,image/webp' multiple data-change='upload' disabled=busy)
+            h2
+              span.step 3
+              | A look around
+            p.hint#photo-hint One to six photos. PNG, JPEG or WebP, up to 5 MB each.
+            if draft.photos.length
+              ul.upload-grid
+                each photo, index in draft.photos
+                  li.upload-photo(data-key=photo)
+                    img(src=image(photo) alt='Place photo ' + (index + 1) width='1536' height='1024')
+                    button(type='button' data-click='removePhoto' data-index=index aria-label='Remove photo ' + (index + 1)) ×
+            label.upload
+              span Add photographs
+              input(name='photo' type='file' accept='image/png,image/jpeg,image/webp' multiple data-change='upload' disabled=busy aria-describedby='photo-hint')
           aside.editor-side
-            h2 Put it on the map.
-            p Click the map to place a pin. Drag the pin to adjust it, or enter coordinates below.
-            .map-shell.editor-map(data-element='PlaceMap' data-props=props({editing: true, pin: {latitude: draft.latitude, longitude: draft.longitude}}))
+            h2
+              span.step 4
+              | Put it on the map
+            p.hint Click the map to place a pin and drag it to adjust, or type the coordinates below.
+            .map-frame.editor-map
+              .map-shell(data-element='PlaceMap' data-props=props({editing: true, pin: {latitude: draft.latitude, longitude: draft.longitude}, label: 'Map for placing the suggested pin'}))
             .form-row
               label Latitude
                 input(name='latitude' type='number' step='any' min='-85' max='85' value=draft.latitude data-controlled data-change='coordinates' required)
@@ -210,12 +288,13 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
             .review-explainer
               h3 A little care before sharing.
               p An editor reviews every new place and suggested edit. Only approved details appear in the public guide.
-            button.button(type='submit' disabled=busy)= busy ? 'Sending…' : 'Send for review ↗'
+            button.button.wide(type='submit' disabled=busy)= busy ? 'Sending…' : 'Send for review'
   else if view === 'login'
     section.auth-page
-      img(src=art.footer alt='A quiet neighborhood street with shops and bicycles' width='1536' height='1024')
+      .auth-art(aria-hidden='true')
+        img(src=art.footer alt='' width='1536' height='1024')
       .auth-card
-        .eyebrow YOUR LITTLE CORNER OF THE CITY
+        .eyebrow Your little corner of the city
         h1= registering ? 'Look closer, together.' : 'Welcome back.'
         p A local account to share places and follow your contributions.
         form(data-submit='login' data-key=registering ? 'register' : 'login')
@@ -226,64 +305,67 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
             input(name='email' type='email' required autocomplete='email')
           label Password
             input(name='password' type='password' required minlength=registering ? '10' : '1' maxlength='128' autocomplete=registering ? 'new-password' : 'current-password')
-          button.button(type='submit' disabled=busy)= registering ? 'Create account ↗' : 'Sign in ↗'
-        button.text-button(data-click='toggleRegister')= registering ? 'Already a member? Sign in' : 'New here? Create an account'
+          button.button(type='submit' disabled=busy)= registering ? 'Create account' : 'Sign in'
+        button.text-button(type='button' data-click='toggleRegister')= registering ? 'Already a member? Sign in' : 'New here? Create an account'
         details.demo-accounts
           summary Try a demo account
           p Contributor: contributor@pinpoint.test / member133445
           p Admin: admin@pinpoint.test / admin133445
   else if view === 'contributions'
     section.private-page
-      .section-heading
+      .section-head.split
         div
-          .eyebrow= user.role === 'admin' ? 'THE EDITOR’S DESK' : 'YOUR NEIGHBORHOOD NOTES'
+          .eyebrow
+            span.folio ✎
+            = user.role === 'admin' ? 'The editor’s desk' : 'Your neighborhood notes'
           h1= user.role === 'admin' ? 'A thoughtful local guide.' : 'Good finds, shared.'
           p= user.role === 'admin' ? 'Review new places and proposed edits before they join the guide.' : 'Follow every suggestion, from first pin to approved place.'
         a.button(href='#/suggest/new') + Suggest a place
-      form.review-filter(data-submit='reviewFilter' data-key=props(filters))
+      form.review-filter(data-submit='reviewFilter' data-key='review-filter')
         label Status
           select(name='status')
             option(value='') All contributions
             each status in ['pending', 'approved', 'rejected']
               option(data-key=status value=status selected=filters.status === status)= label(status)
-        button.outline(type='submit') Filter
+        button.ghost(type='submit') Filter
       if !submissions.length
-        .empty
-          h2 A fresh page.
-          p No contributions here yet. Share a good find with the neighborhood.
+        +offmap(filters.status ? 'No ' + filters.status + ' contributions.' : 'A fresh page.', filters.status ? 'Try another status, or share a new find.' : 'No contributions here yet. Share a good find with the neighborhood.')
       each submission in submissions
         article.submission-card(data-key=submission.id)
           .submission-heading
             div
-              .eyebrow= submission.place_id && submission.base_version > 0 ? 'PROPOSED EDIT · REVISION ' + submission.base_version : 'NEW PLACE'
+              .eyebrow= submission.place_id && submission.base_version > 0 ? 'Proposed edit · revision ' + submission.base_version : 'New place'
               h2= submission.payload.name
               .meta= submission.contributor + ' · ' + date(submission.created_at)
             span.status(class=submission.status)= label(submission.status)
           .submission-body
-            img(src=image(submission.payload.photos[0]) alt=submission.payload.name width='1536' height='1024' loading='lazy')
+            img(src=image(submission.payload.photos[0]) alt='' width='1536' height='1024' loading='lazy')
             div
-              .meta= label(submission.payload.category)
+              .meta
+                +sym(submission.payload.category)
+                span= label(submission.payload.category)
               p= submission.payload.description
-              .amenities
-                each amenity in submission.payload.amenities
-                  span(data-key=amenity)= amenity
+              if submission.payload.amenities.length
+                ul.amenities
+                  each amenity in submission.payload.amenities
+                    li(data-key=amenity)= amenity
               details
                 summary All submitted details
-                p= 'Coordinates: ' + submission.payload.latitude + ', ' + submission.payload.longitude
+                p.coords= coords(submission.payload.latitude, submission.payload.longitude)
                 p= 'Opening notes: ' + submission.payload.opening_notes
                 p= 'Accessibility: ' + submission.payload.accessibility
                 .thumbnails
-                  each photo in submission.payload.photos
-                    a(data-key=photo href=image(photo) target='_blank' rel='noopener')
-                      img(src=image(photo) alt='Submitted place photograph' width='1536' height='1024')
+                  each photo, pi in submission.payload.photos
+                    a(data-key=photo href=image(photo) target='_blank' rel='noopener' aria-label='Submitted photo ' + (pi + 1) + ' (opens in a new tab)')
+                      img(src=image(photo) alt='' width='1536' height='1024')
           if submission.review_note
             .review-note
               strong Editor's note
               p= submission.review_note
           if submission.status === 'approved' && submission.place_id
-            a.edit-link(href='#/places/' + submission.place_id) View approved place ↗
+            a.edit-link(href='#/places/' + submission.place_id) View approved place →
           if user.role === 'admin' && submission.status === 'pending'
-            form.review-form(data-submit='review')
+            form.review-form(data-submit='review' aria-label='Review ' + submission.payload.name)
               input(type='hidden' name='id' value=submission.id)
               label Decision
                 select(name='status')
@@ -293,24 +375,24 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
                 input(name='review_note' maxlength='2000' placeholder='What did you check, or what needs a closer look?')
               button.button(type='submit' disabled=busy) Save decision
       if total > 12
-        .pagination
-          button.outline(data-click='previous' disabled=offset === 0) Previous
-          span= (offset + 1) + '–' + Math.min(offset + 12, total)
-          button.outline(data-click='next' disabled=offset + 12 >= total) Next
+        nav.pagination(aria-label='Result pages')
+          button.ghost(data-click='previous' disabled=offset === 0) ← Previous
+          span= (offset + 1) + '–' + Math.min(offset + 12, total) + ' of ' + total
+          button.ghost(data-click='next' disabled=offset + 12 >= total) Next →
   else
-    .empty
-      h1 This place isn't on the map.
-      a.button(href='#/') Explore the neighborhood
+    section.page-narrow
+      +offmap('Off the edge of the map.', 'This place isn’t in the guide — it may have been hidden, or the link is out of date.')
+        a.button(href='#/') Back to the directory
 footer.footer
   .footer-story
-    img(src=art.footer alt='' width='1536' height='1024' loading='lazy')
+    .footer-art(aria-hidden='true')
+      img(src=art.footer alt='' width='1536' height='1024' loading='lazy')
     div
-      .eyebrow THERE’S ALWAYS SOMETHING AROUND THE CORNER
+      .eyebrow There’s always something around the corner
       h2 A city is made of places.
-        br
         em A neighborhood is made by people.
-      a(href='#/suggest/new') Share a place you love ↗
+      a(href='#/suggest/new') Share a place you love →
   .footer-bottom
-    strong pinpoint
-    span Fictional local guide · Made for curious neighbors
+    strong Pinpoint
+    span Fictional local guide · Map data © OpenStreetMap contributors
     a(href='/samples.html') All sample apps ↗

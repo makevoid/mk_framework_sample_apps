@@ -1,5 +1,22 @@
+mixin price(cents, size)
+  span.price-tag(class=size)
+    span.sr-only= money(cents)
+    span.tag-face(aria-hidden='true')
+      span.cur CHF
+      span.num= priceParts(cents).whole
+      span.dec= priceParts(cents).dec
+mixin grade(condition)
+  span.grade(data-grade=grade(condition))
+    span.pips(aria-hidden='true')
+      i
+      i
+      i
+    span.grade-text= condition
 a.skip(href='#main' data-click='skip') Skip to content
-.announcement A little less new. A lot more possibility. · Local pickup in Switzerland
+.announcement
+  span.ann-item A little less new. A lot more possibility.
+  span.ann-item.ann-extra(aria-hidden='true') Tested by people nearby
+  span.ann-item Local pickup in Switzerland
 header.header
   a.wordmark(href='#/')
     img(src=art.brand alt='' width='46' height='46')
@@ -34,13 +51,26 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
           br
           em Next chapter.
         p Find your next upgrade in someone else's last one. Well-loved electronics, fair prices, and people nearby.
-        button.button(data-click='explore') Find your next thing ↗
-        .hero-note
-          span ●
-          |  Keep good things going.
+        .hero-actions
+          button.button(data-click='explore') Find your next thing ↗
+          a.text-button(href='#/sell/new') or sell something you’ve outgrown
+        dl.hero-stats
+          div
+            dt Categories
+            dd= categories.length
+          div
+            dt Towns nearby
+            dd= catalog.towns.length
+          div
+            dt New boxes needed
+            dd 0
       .hero-art
         img(src=art.hero alt='Carefully arranged laptop, phone, keyboard and handheld console on pale stone' width='1536' height='1024' fetchpriority='high')
         .image-caption A fresh start, without starting from scratch.
+        .hero-tag(aria-hidden='true')
+          span.hole
+          strong REBOOTED
+          span Checked · Loved · Local
     nav.category-strip(aria-label='Categories')
       a(href='#/' class=!filters.category ? 'selected' : '' aria-current=!filters.category ? 'page' : false) All tech
       each category in categories
@@ -82,7 +112,7 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
           aside.filters
             form(data-submit='filter' data-key=props(filters))
               h3 Find your fit
-              label Search
+              label.search-field Search
                 input(name='q' value=filters.q placeholder='Phone, laptop, console…' maxlength='120')
               label Category
                 select(name='category')
@@ -143,14 +173,14 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
                 a.button(href='#/sell/new') Sell your tech
           .listing-grid(class=view === 'manage' ? 'manage-grid' : '')
             each item in listings
-              article.listing-card(data-key=item.id)
+              article.listing-card(data-key=item.id class='is-' + item.status style='--i:' + Math.min(listings.indexOf(item), 8))
                 .card-image
                   a(href=view === 'manage' ? '#/sell/' + item.id : '#/listings/' + item.id tabindex='-1' aria-hidden='true')
                     img(src=image(item.photos[0]) alt='' width='1536' height='1024' loading='lazy')
                   if view === 'manage' || item.status !== 'published'
                     span.badge.status(class='status-' + item.status)= label(item.status)
-                  else
-                    span.badge= item.condition
+                  if item.photos.length > 1
+                    span.photo-count(aria-hidden='true')= item.photos.length + ' photos'
                   if view !== 'manage'
                     button.favorite(data-click='favorite' data-id=item.id aria-label='Favorite ' + item.title aria-pressed=String(!!item.favorite) aria-disabled=String(busy))= item.favorite ? '♥' : '♡'
                 .card-copy
@@ -158,13 +188,20 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
                   h3
                     a(href=view === 'manage' ? '#/sell/' + item.id : '#/listings/' + item.id)= item.title
                   .card-bottom
-                    strong.price= money(item.price_cents)
-                    span.muted= item.town
-                  if view !== 'manage'
-                    button.compare-button(data-click='compare' data-id=item.id aria-label='Compare ' + item.title aria-pressed=String(compareIds.includes(item.id)))
-                      span(aria-hidden='true')= compareIds.includes(item.id) ? '✓ ' : '+ '
-                      | Compare
-                  else
+                    +price(item.price_cents)
+                    +grade(item.condition)
+                  .card-foot
+                    span.town= item.town
+                    if view !== 'manage'
+                      button.compare-button(data-click='compare' data-id=item.id aria-label='Compare ' + item.title aria-pressed=String(compareIds.includes(item.id)))
+                        span(aria-hidden='true')= compareIds.includes(item.id) ? '✓ ' : '+ '
+                        | Compare
+                  if view === 'manage'
+                    - const flowSteps = ['draft', 'pending', 'published', 'reserved', 'sold']
+                    - const at = flowSteps.indexOf(item.status)
+                    ol.flow(aria-label='Listing progress' class=at < 0 ? 'off-path' : '')
+                      each step, stepIndex in flowSteps
+                        li(data-key='flow-' + step class=stepIndex < at ? 'done' : stepIndex === at ? 'current' : '' aria-current=stepIndex === at ? 'step' : false)= label(step)
                     a.edit-link(href='#/sell/' + item.id)
                       | Edit listing
                       span.sr-only= ' ' + item.title
@@ -199,7 +236,10 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
       a.back(href='#/') ← Back to the market
       .detail-grid
         .gallery
-          img.main-photo(src=image(listing.photos[photoIndex]) alt=listing.title + (listing.photos.length > 1 ? ', photo ' + (photoIndex + 1) + ' of ' + listing.photos.length : '') width='1536' height='1024')
+          .stage
+            img.main-photo(src=image(listing.photos[photoIndex]) alt=listing.title + (listing.photos.length > 1 ? ', photo ' + (photoIndex + 1) + ' of ' + listing.photos.length : '') width='1536' height='1024')
+            if listing.photos.length > 1
+              span.photo-index(aria-hidden='true')= String(photoIndex + 1).padStart(2, '0') + ' / ' + String(listing.photos.length).padStart(2, '0')
           if listing.photos.length > 1
             .thumbnails(role='group' aria-label='Photos')
               each photo, index in listing.photos
@@ -209,20 +249,16 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
         .detail-copy
           .eyebrow= listing.brand + ' / ' + label(listing.category)
           h1= listing.title
-          .detail-price= money(listing.price_cents)
+          .detail-price
+            +price(listing.price_cents, 'tag-lg')
           .chips
-            span.badge= listing.condition
+            +grade(listing.condition)
             span.badge.status(class='status-' + listing.status)= label(listing.status)
-            span.badge= listing.town
-          p.description= listing.description
-          dl.specs
-            each value, key in listing.specs
-              div(data-key=key)
-                dt= label(key)
-                dd= value
           .seller
-            strong= 'Listed by ' + listing.seller
-            p= listing.neighborhood + ', ' + listing.town + ' · ' + listing.pickup + ' pickup'
+            span.avatar(aria-hidden='true')= initials(listing.seller)
+            div
+              strong= 'Listed by ' + listing.seller
+              p.pin= listing.neighborhood + ', ' + listing.town + ' · ' + listing.pickup + ' pickup'
           .button-row
             button.outline(data-click='favorite' data-id=listing.id aria-pressed=String(!!listing.favorite) aria-disabled=String(busy))
               span(aria-hidden='true')= listing.favorite ? '♥ ' : '♡ '
@@ -250,6 +286,18 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
                 label What should we review?
                   textarea(name='reason' minlength='5' maxlength='2000' required)
                 button.outline(type='submit' disabled=busy) Submit report
+        .detail-notes
+          h2.notes-title About this one
+          p.description= listing.description
+          h2.notes-title Inspection sheet
+          dl.specs
+            div(data-key='spec-condition')
+              dt Condition
+              dd= listing.condition
+            each value, key in listing.specs
+              div(data-key=key)
+                dt= label(key)
+                dd= value
   else if view === 'editor'
     section.editor-page
       .section-heading
@@ -312,7 +360,10 @@ main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
                 li.upload-photo(data-key=photo)
                   img(src=image(photo) alt='Listing photo ' + (index + 1) width='1536' height='1024')
                   button(data-click='removePhoto' data-index=index type='button' aria-label='Remove photo ' + (index + 1)) ×
-          label.upload Add photographs
+          p.photo-meter(style='--v:' + draft.photos.length / 6)
+            span= draft.photos.length + ' of 6 photos'
+          label.upload
+            span.upload-title Add photographs
             input(name='photo' type='file' accept='image/png,image/jpeg,image/webp' multiple data-change='upload' disabled=busy aria-describedby=uploadError ? 'upload-help upload-error' : 'upload-help' aria-invalid=uploadError ? 'true' : false)
           p#upload-error.field-error(aria-live='polite')= uploadError
           if busy

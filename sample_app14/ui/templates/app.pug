@@ -1,53 +1,132 @@
+mixin legend()
+  ul.legend(aria-label='Timetable key')
+    li(data-key='lg-free')
+      span.sw.is-free(aria-hidden='true')
+      | Free
+    li(data-key='lg-booked')
+      span.sw.is-booked(aria-hidden='true')
+      | Booked
+    li(data-key='lg-maint')
+      span.sw.is-maintenance(aria-hidden='true')
+      | Maintenance
+    li(data-key='lg-past')
+      span.sw.is-past(aria-hidden='true')
+      | Past
+    li(data-key='lg-closed')
+      span.sw.is-closed(aria-hidden='true')
+      | Closed
+
+mixin ruler(axis)
+  .tl-ruler(aria-hidden='true')
+    each h in axis.hours
+      span(data-key='h' + h style='--a:' + pos(h, axis))= hm(h).slice(0, 2)
+
+//- A day drawn as one track: merged quarter-hour runs, each with a pattern and (when wide enough) a text label.
+mixin timeline(av, axis, big)
+  - const segs = segments(av, axis.from, axis.to)
+  - const now = nowOn(av.date)
+  .tl(class=big ? 'tl-big' : '')
+    .tl-track(aria-hidden='true')
+      each seg in segs
+        span.tl-seg(data-key='seg-' + seg.from class='is-' + seg.kind + (big && confirmed && seg.kind === 'booked' && seg.from <= minuteOf(confirmed.starts_at) && seg.to > minuteOf(confirmed.starts_at) ? ' is-new' : '') + (seg.to - seg.from >= (big ? 150 : 180) ? ' is-wide' : '') style='--a:' + pos(seg.from, axis) + ';--b:' + pos(seg.to, axis) title=seg.label + ' ' + hm(seg.from) + '–' + hm(seg.to))
+          if seg.kind !== 'closed' && seg.to - seg.from >= (big ? 45 : 60)
+            span.tl-label= seg.kind === 'maintenance' && seg.to - seg.from < 120 ? 'Maint.' : seg.label
+            if big && seg.to - seg.from >= 90
+              span.tl-time= hm(seg.from) + '–' + hm(seg.to)
+      if now !== null && now > axis.from && now < axis.to
+        span.tl-now(data-key='now' style='--a:' + pos(now, axis))
+          span= 'NOW ' + nowClock
+      block
+
 .shell
   a.skip(href='#main' data-click='skip') Skip to content
   header.header
     a.wordmark(href='#/' aria-label='Studio Hours home') STUDIO
       span HOURS®
     nav(aria-label='Main navigation')
-      a(href='#/') Spaces & gear
-      a(href='#/bookings') Your bookings
+      a(href='#/' aria-current=view === 'browse' ? 'page' : undefined) Spaces & gear
+      a(href='#/bookings' aria-current=view === 'bookings' ? 'page' : undefined) Your bookings
       if user && user.role === 'admin'
-        a(href='#/desk') Studio desk
+        a(href='#/desk' aria-current=view === 'desk' ? 'page' : undefined) Studio desk
     if user
       button.account(data-click='logout' disabled=busy) Sign out ↗
     else
       a.account(href='#/login') Sign in ↗
   .ticker
     span SPACE TO THINK. ROOM TO MAKE.
-    span ZURICH / EUROPE–ZURICH TIME
+    span
+      span.tick-dot(aria-hidden='true')
+      = 'ZURICH ' + nowClock + ' · EUROPE/ZURICH (' + zone(catalog.today || date || '2026-01-01') + ')'
   main#main(tabindex='-1' aria-busy=(loading || busy) ? 'true' : 'false')
-    if error
-      .alert(role='alert')
+    div.sr-only(role='status' data-key='notices')= notice
+    if error && !loadFailed && view !== 'missing'
+      .alert(role='alert' data-key='alert')
         strong= error
-        button(data-click='retry') Reload
     if loading
-      .loading Loading the studio…
+      section.state-panel.is-loading(role='status' data-key='loading')
+        span.load-bar(aria-hidden='true')
+        p Loading the studio timetable…
+    else if loadFailed
+      section.state-panel.is-failed(data-key='failed')
+        .state-clock(aria-hidden='true')
+        .eyebrow CONNECTION LOST
+        h1 The timetable didn’t load.
+        p= error
+        button.primary(data-click='retry') Try again ↻
     else if view === 'browse'
-      section.hero
-        .hero-type
-          .eyebrow INDEPENDENT SPACES. SHARED POSSIBILITIES.
+      section.today
+        .today-copy
+          .eyebrow TODAY AT THE STUDIO
           h1 MAKE
             br
             | ROOM.
-          .hero-bottom
-            p A meeting of minds. A new sound. Your next big idea. Find the space to make it happen.
-            button.round-arrow(data-click='explore' aria-label='Explore spaces') ↘
-          .hero-code SH—014 / BOOK YOUR NEXT CHAPTER
-        .hero-visual
-          img(src=art.hero alt='Sunlit creative studio with a long communal table and sculptural orange chairs' width='1536' height='1024' fetchpriority='high')
-          .image-tag YOUR IDEAS LOOK GOOD IN HERE.
-          .circle-stamp OPEN
-            br
-            | TO IDEAS
+          p A meeting of minds. A new sound. Your next big idea. See what’s free right now, then book it in quarter hours.
+          button.round-arrow(data-click='explore' aria-label='Explore spaces and gear') ↘
+        .today-clock
+          img.clock-art(src=art.brand alt='' width='1536' height='1024')
+          .clock-read
+            span.eyebrow ZURICH TIME NOW
+            strong.clock-now= nowClock
+            span.clock-date= dateLabel(catalog.today)
+            span.tz-chip= 'Europe/Zurich · ' + zone(catalog.today)
+        figure.today-photo
+          img(src=art.hero alt='' width='1536' height='1024' fetchpriority='high')
+          figcaption YOUR IDEAS LOOK GOOD IN HERE.
+      if resources.length
+        - const axis = axisFor(resources.map(r => boards[r.id]))
+        section.board(aria-labelledby='board-title')
+          .board-head
+            div
+              h2#board-title Today’s timetable
+              p.tz-line= dateLabel(catalog.today) + ' · all times Europe/Zurich (' + zone(catalog.today) + ')'
+            +legend
+          .board-axis
+            span.board-corner(aria-hidden='true') SPACE
+            +ruler(axis)
+          ul.board-rows
+            each item in resources
+              - const av = boards[item.id]
+              - const segs = av ? segments(av, axis.from, axis.to) : []
+              li.board-row(data-key='row-' + item.id)
+                a.board-name(href='#/resources/' + item.id)
+                  strong= item.name
+                  span= label(item.kind)
+                if av
+                  +timeline(av, axis, false)
+                  p.board-next
+                    span.next-text= nextFree(segs)
+                    span.sr-only= '. ' + summary(segs) + '.'
+                else
+                  p.board-missing Timetable unavailable right now.
       section#spaces.section
         .section-heading
           h2 THE SPACE
             span IS YOURS.
           p Rooms to gather. Gear to go further.
-        form.filters(data-submit='filter' data-key=JSON.stringify(filters))
+        form.filters(data-submit='filter' data-key='filters' role='search' aria-label='Spaces and gear')
           label
             span FIND YOUR SPACE
-            input(name='q' placeholder='Search spaces or gear' value=filters.q)
+            input(name='q' type='search' placeholder='Search spaces or gear' value=filters.q maxlength='100')
           label
             span WHAT ARE YOU MAKING?
             select(name='kind')
@@ -58,85 +137,148 @@
         if resources.length
           .resource-grid
             each item in resources
-              article.resource-card(data-id=item.id)
-                a.card-photo(href='#/resources/' + item.id)
-                  img(src=image(item.image_url) alt=item.name width='1536' height='1024' loading='lazy')
-                  span.number= '0' + item.id
+              - const segs = boards[item.id] ? segments(boards[item.id], 0, 1440) : null
+              article.resource-card(data-key='card-' + item.id)
+                a.card-photo(href='#/resources/' + item.id tabindex='-1' aria-hidden='true')
+                  img(src=image(item.image_url) alt='' width='1536' height='1024' loading='lazy')
+                  span.number= String(item.id).padStart(2, '0')
                   span.kind= label(item.kind)
                 .card-body
                   .card-top
                     h3
                       a(href='#/resources/' + item.id)= item.name
-                    span= item.kind === 'equipment' ? '01 KIT' : item.capacity + ' PEOPLE'
+                    span= item.kind === 'equipment' ? '1 KIT' : item.capacity + ' PEOPLE'
                   p= item.description
-                  a.card-link(href='#/resources/' + item.id) Check availability
-                    span ↗
+                  if segs
+                    p.card-today
+                      span.sw.is-free(aria-hidden='true')
+                      = 'Today: ' + nextFree(segs) + (freeMinutes(segs) ? ' · ' + duration(freeMinutes(segs)) + ' free' : '')
+                  a.card-link(href='#/resources/' + item.id aria-label='Check availability for ' + item.name) Check availability
+                    span(aria-hidden='true') ↗
         else
-          .empty No spaces match. Try another search.
+          .state-panel.is-empty(data-key='empty')
+            .state-clock(aria-hidden='true')
+            if filters.q || filters.kind
+              h3= 'Nothing matches' + (filters.q ? ' “' + filters.q + '”' : ' that filter') + '.'
+              p Try another word or show every space and piece of gear.
+              a.primary(href='#/') Clear search ↗
+            else
+              h3 No spaces on the timetable yet.
+              p When the studio adds rooms or gear, their hours appear here.
     else if view === 'detail' && resource
-      .detail-heading.section
-        a.back(href='#/') ← ALL SPACES & GEAR
-        .eyebrow= label(resource.kind) + ' / ' + resource.capacity + ' CAPACITY'
-        h1= resource.name
-        p= resource.description
-      .detail-layout.section
-        .resource-info
-          img.detail-photo(src=image(resource.image_url) alt=resource.name width='1536' height='1024')
-          h2 READY WHEN YOU ARE.
-          p= resource.amenities
-          h3 OPENING HOURS
-          .hours-list
-            each day in weekdays
-              .hours-row(data-key=day)
-                span= day
-                strong= resource.opening_hours.find(h => h.weekday === weekdays.indexOf(day)) ? hm(resource.opening_hours.find(h => h.weekday === weekdays.indexOf(day)).opens) + '–' + hm(resource.opening_hours.find(h => h.weekday === weekdays.indexOf(day)).closes) : 'Closed'
-        .booking-panel
-          .eyebrow YOUR TIME. YOUR SPACE.
-          h2 BOOK IT IN.
-          p All times Europe/Zurich. Bookings are one-off, in 15-minute increments.
-          .date-nav
-            button(data-click='day' data-delta='-1' aria-label='Previous day') ←
-            label
-              span DATE
-              input(type='date' value=date data-change='changeDate' aria-label='Booking date')
-            button(data-click='day' data-delta='1' aria-label='Next day') →
-          h3= dateLabel(date)
-          if availability.opening
-            .legend
-              span Available
-              span.unavailable Reserved / unavailable
-            .slots(aria-label='Quarter-hour availability')
-              each slot in availability.slots
-                button.slot(data-key=slot.id data-click='chooseSlot' data-minute=slot.id disabled=!slot.available || !user class=slot.available ? 'free' : 'taken' aria-label=slot.time + (slot.available ? ' available' : ' unavailable'))= slot.time
+      - const av = availability
+      - const axis = axisFor([av])
+      - const segs = segments(av, axis.from, axis.to)
+      - const tz = zone(date)
+      section.detail-head
+        .detail-title
+          a.back(href='#/') ← ALL SPACES & GEAR
+          .eyebrow= label(resource.kind) + ' / ' + (resource.kind === 'equipment' ? '1 kit' : 'up to ' + resource.capacity + ' people')
+          h1= resource.name
+          p= resource.description
+        img.detail-photo(src=image(resource.image_url) alt='' width='1536' height='1024')
+      .planner
+        section.planner-main(aria-labelledby='day-title')
+          .day-bar
+            .date-nav(role='group' aria-label='Choose a day')
+              button(data-click='day' data-delta='-1' aria-label='Previous day') ←
+              label.date-field
+                span DATE
+                input(type='date' value=date data-change='changeDate')
+              button(data-click='day' data-delta='1' aria-label='Next day') →
+            span.tz-chip= 'Europe/Zurich · ' + tz
+          nav.week(aria-label='Days this week')
+            each d in week()
+              a.week-day(data-key='wk-' + d.date href='#/resources/' + resource.id + '?date=' + d.date aria-current=d.selected ? 'date' : undefined aria-label=d.long + ', ' + (d.open ? 'open ' + d.hours : 'closed') + (d.today ? ', today' : '') class={ 'is-closed': !d.open, 'is-today': d.today, 'is-past': d.past })
+                span.wd= d.short
+                strong= d.day
+                span.wh= d.open ? d.hours : 'Closed'
+                if d.today
+                  span.today-dot TODAY
+          .day-title
+            h2#day-title= dateLabel(date)
+            p.day-meta
+              strong= duration(freeMinutes(segs)) + ' free'
+              = ' · ' + nextFree(segs) + ' · times in Zurich (' + tz + ')'
+          .day-timeline(class=clash ? 'has-clash' : '')
+            +ruler(axis)
+            +timeline(av, axis, true)
+              if clash
+                span.tl-pick.is-clash(aria-hidden='true' data-key='clash' style='--a:' + pos(clash.from, axis) + ';--b:' + pos(clash.to, axis))
+                  span= 'CLASH ' + hm(clash.from) + '–' + hm(clash.to)
+              if pick && !clash && user && av.opening && toMin(pick.end_time) > toMin(pick.start_time)
+                span.tl-pick(aria-hidden='true' data-key='pick' style='--a:' + pos(toMin(pick.start_time), axis) + ';--b:' + pos(toMin(pick.end_time), axis))
+                  span= 'YOUR PICK ' + pick.start_time + '–' + pick.end_time
+            p.sr-only= 'Day summary: ' + summary(segs) + '.'
+          +legend
+          if av.opening
+            - const qs = quarters(av, av.opening.opens, av.opening.closes)
+            - const hours = [...new Set(qs.map(q => Math.floor(q.minute / 60) * 60))]
+            .slot-grid(role='group' aria-labelledby='slots-title')
+              h3#slots-title= user ? 'Pick a start time' : 'Quarter hours'
+              each h in hours
+                .slot-hour(data-key='hr-' + h)
+                  span.slot-h(aria-hidden='true')= hm(h)
+                  each q in qs.filter(x => Math.floor(x.minute / 60) * 60 === h)
+                    button.slot(data-key='q' + q.minute data-click='chooseSlot' data-minute=q.minute disabled=q.kind !== 'free' || !user class='is-' + q.kind aria-label=q.time + ', ' + q.kind)= ':' + q.time.slice(3)
           else
-            .empty The studio is closed on this day. Choose another date.
-          if availability.events.length
-            .day-events
-              each entry in availability.events
-                .event(data-key=entry.id class=entry.kind)
-                  strong= clock(entry.starts_at) + '–' + clock(entry.ends_at)
-                  span= entry.label
+            .closed-note
+              strong Closed on this day.
+              span= av.events.length ? ' Maintenance is still shown above. Choose another day to book.' : ' Choose another day to book.'
+        aside.book-panel(aria-labelledby='book-title')
+          .eyebrow YOUR TIME. YOUR SPACE.
+          h2#book-title BOOK IT IN.
+          p.tz-line= dateLabel(date) + ' · Europe/Zurich (' + tz + '). One-off bookings in 15-minute steps, up to 12 hours.'
           if confirmed
-            .confirmation(role='status')
-              h3 YOU’RE BOOKED.
-              p= stamp(confirmed.starts_at) + '–' + clock(confirmed.ends_at)
+            .confirmation(tabindex='-1' aria-labelledby='ok-title' data-key='ok')
+              span.stamp(aria-hidden='true') BOOKED
+              h3#ok-title YOU’RE BOOKED.
+              p.ticket-time
+                strong= clock(confirmed.starts_at) + '–' + clock(confirmed.ends_at)
+                span= ' ' + zoneOf(confirmed.starts_at) + ' · Zurich'
+              p= stamp(confirmed.starts_at) + ' · ' + resource.name
               a(href='#/bookings') See your bookings ↗
-          else if user && availability.opening
-            form.book-form(data-submit='book' data-key=version)
+          else if user && av.opening
+            form.book-form(data-submit='book' data-key='book-' + version)
               .form-row
-                label Start time
-                  input(type='time' name='start_time' step='900' value=hm(availability.opening.opens) required)
-                label End time
-                  input(type='time' name='end_time' step='900' value=hm(Math.min(availability.opening.opens + 60, availability.opening.closes)) required)
+                label
+                  | Start
+                  span.unit= ' (' + tz + ')'
+                  input(type='time' name='start_time' step='900' min=hm(av.opening.opens) max=hm(av.opening.closes - 15) value=pickFrom() data-change='pickTimes' aria-invalid=clash ? 'true' : undefined aria-describedby=bookError ? 'book-error' : undefined required)
+                label
+                  | End
+                  span.unit= ' (' + tz + ')'
+                  input(type='time' name='end_time' step='900' min=hm(av.opening.opens + 15) max=hm(av.opening.closes) value=pickTo() data-change='pickTimes' aria-invalid=clash ? 'true' : undefined aria-describedby=bookError ? 'book-error' : undefined required)
               label What are you working on?
-                input(name='purpose' placeholder='A team workshop, your next recording…' minlength='2' maxlength='200' required)
-              button.primary(type='submit' disabled=busy) Reserve this time ↗
+                input(name='purpose' value=pick ? pick.purpose : '' placeholder='A team workshop, your next recording…' minlength='2' maxlength='200' required aria-invalid=bookError && !clash ? 'true' : undefined aria-describedby=bookError ? 'book-error' : undefined)
+              #book-error.book-error(role='alert' tabindex='-1' data-key='book-error')
+                if bookError
+                  strong= clash ? 'That time is taken.' : 'Check this booking.'
+                  span= bookError
+                  if clash
+                    span.hint The clash is marked on the timeline. Pick a free quarter hour.
+              button.primary(type='submit' disabled=busy)= busy ? 'Reserving…' : 'Reserve this time ↗'
           else if !user
             a.primary(href='#/login') Sign in to book ↗
+          else
+            p.closed-note Closed on this day. Choose another day to book.
+      section.detail-info.section
+        div
+          h2 READY WHEN YOU ARE.
+          ul.amenities
+            each a in String(resource.amenities || '').split('·').map(x => x.trim()).filter(Boolean)
+              li(data-key='am-' + a)= a
+        div
+          h3= 'OPENING HOURS · ZURICH (' + tz + ')'
+          ul.hours-list
+            each h in hoursFor(resource)
+              li.hours-row(data-key='oh-' + h.wd class=h.today ? 'is-selected' : '')
+                span= h.day
+                strong= h.text
     else if view === 'login'
       section.login-layout
         .login-art
-          img(src=art.podcast alt='A recording booth ready for your next conversation' width='1536' height='1024')
+          img(src=art.podcast alt='' width='1536' height='1024')
           h1 YOUR NEXT
             br
             | GOOD IDEA
@@ -145,7 +287,7 @@
         .login-panel
           .eyebrow WELCOME TO THE STUDIO
           h2= registering ? 'MAKE YOURSELF AT HOME.' : 'YOU’RE IN GOOD COMPANY.'
-          form(data-submit='login' data-key=registering)
+          form(data-submit='login' data-key='login-' + registering)
             if registering
               label Your name
                 input(name='name' autocomplete='name' required maxlength='100')
@@ -161,8 +303,8 @@
         .section-heading
           h1= user && user.role === 'admin' ? 'ON THE BOOKS.' : 'YOUR NEXT SESSIONS.'
           a.primary(href='#/') Book something new ↗
-        p Europe/Zurich time. Cancel upcoming bookings here to release the space.
-        form.filters(data-submit='bookingFilter' data-key=JSON.stringify(filters))
+        p.tz-line All times Europe/Zurich. Cancel upcoming bookings here to release the space.
+        form.filters(data-submit='bookingFilter' data-key='booking-filters')
           label Date
             input(type='date' name='date' value=filters.date)
           label Status
@@ -172,19 +314,23 @@
               option(value='cancelled' selected=filters.status === 'cancelled') Cancelled
           button(type='submit') Filter bookings
         if !bookings.length
-          .empty Nothing on the calendar yet. Make room for your next idea.
+          .state-panel.is-empty
+            .state-clock(aria-hidden='true')
+            h3 Nothing on the calendar yet.
+            p Make room for your next idea.
+            a.primary(href='#/') See today’s timetable ↗
         each booking in bookings
-          article.booking-row(data-id=booking.id)
+          article.booking-row(data-key='bk-' + booking.id class='is-' + booking.status)
             .booking-date= stamp(booking.starts_at)
             .booking-description
-              span.eyebrow= booking.status
+              span.status-tag= booking.status
               h3= booking.resource_name
               p= booking.purpose
               if booking.member_name
                 p= 'Booked by ' + booking.member_name
-            strong= clock(booking.starts_at) + '–' + clock(booking.ends_at)
+            strong.booking-time= clock(booking.starts_at) + '–' + clock(booking.ends_at) + ' ' + zoneOf(booking.starts_at)
             if canCancel(booking)
-              button(data-click='cancel' data-id=booking.id disabled=busy) Cancel booking
+              button(data-click='cancel' data-id=booking.id aria-disabled=busy ? 'true' : undefined aria-label='Cancel ' + booking.resource_name + ' on ' + stamp(booking.starts_at) + ' at ' + clock(booking.starts_at)) Cancel booking
     else if view === 'desk'
       section.section
         .section-heading
@@ -193,26 +339,26 @@
         p Manage the spaces, opening hours and maintenance calendar.
         .desk-resources
           each item in catalog.resources
-            .desk-row(data-id=item.id)
+            .desk-row(data-key='desk-' + item.id)
               img(src=image(item.image_url) alt='' width='1536' height='1024')
               h3= item.name
               span= item.active ? 'Accepting bookings' : 'Hidden from directory'
-              a(href='#/edit/' + item.id) Edit resource ↗
+              a(href='#/edit/' + item.id aria-label='Edit ' + item.name) Edit resource ↗
         .desk-columns
           .panel
             h2 BLOCK SOME TIME.
-            p Maintenance blocks cannot overlap confirmed bookings.
-            form(data-submit='block')
+            p.tz-line Maintenance blocks cannot overlap confirmed bookings. Times are Europe/Zurich.
+            form(data-submit='block' data-key='block-form')
               label Resource
                 select(name='resource_id' required)
                   each item in catalog.resources
-                    option(value=item.id)= item.name
+                    option(data-key='opt-' + item.id value=item.id)= item.name
               label Date
                 input(type='date' name='date' min=catalog.today required)
               .form-row
-                label Start
+                label Start (Zurich)
                   input(type='time' name='start_time' step='900' value='09:00' required)
-                label End
+                label End (Zurich)
                   input(type='time' name='end_time' step='900' value='10:00' required)
               label Reason
                 input(name='reason' minlength='2' maxlength='200' required)
@@ -220,18 +366,19 @@
           .panel
             h2 MAINTENANCE.
             if !blocks.length
-              .empty No upcoming blocks.
+              .state-panel.is-empty
+                p No upcoming blocks.
             each block in blocks
-              .block-card(data-id=block.id)
+              .block-card(data-key='blk-' + block.id)
                 h3= block.resource_name
-                p= stamp(block.starts_at) + '–' + clock(block.ends_at)
+                p= stamp(block.starts_at) + ', ' + clock(block.starts_at) + '–' + clock(block.ends_at) + ' ' + zoneOf(block.starts_at)
                 p= block.reason
-                button(data-click='unblock' data-id=block.id disabled=busy) Remove block
+                button(data-click='unblock' data-id=block.id aria-disabled=busy ? 'true' : undefined aria-label='Remove block on ' + block.resource_name) Remove block
     else if view === 'editor'
       section.section.editor-section
         a.back(href='#/desk') ← STUDIO DESK
         h1= draft.id ? 'FINE-TUNE THE SPACE.' : 'MAKE MORE ROOM.'
-        form.editor(data-submit='saveResource' data-key=version)
+        form.editor(data-submit='saveResource' data-key='editor-' + version)
           .desk-columns
             .panel
               label Resource name
@@ -261,7 +408,7 @@
                 input(type='file' accept='image/png,image/jpeg,image/webp' data-change='upload' disabled=busy)
             .panel
               h2 OPENING HOURS.
-              p Europe/Zurich time. Unchecked days are closed. Changes must preserve existing bookings.
+              p.tz-line Europe/Zurich time. Unchecked days are closed. Changes must preserve existing bookings.
               each day in weekdays
                 .opening-row(data-key=day)
                   label.check
@@ -271,11 +418,16 @@
                   input(type='time' name='closes' + weekdays.indexOf(day) step='900' value=hm((draft.opening_hours.find(h => h.weekday === weekdays.indexOf(day)) || {closes:1200}).closes) aria-label=day + ' closes')
           button.primary(type='submit' disabled=busy) Save resource ↗
     else
-      .empty This space could not be found.
-    if !loading && (view === 'browse' || view === 'bookings') && total > (view === 'browse' ? 12 : 20)
-      .pagination
+      section.state-panel.is-missing(data-key='missing')
+        .state-clock.is-404(aria-hidden='true')
+        .eyebrow= error ? 'STUDIO DESK' : 'ERROR 404'
+        h1= error ? 'Staff only.' : 'This slot doesn’t exist.'
+        p= error || 'The page or space you asked for isn’t on the timetable.'
+        a.primary(href='#/') Back to today’s timetable ↗
+    if !loading && !loadFailed && (view === 'browse' || view === 'bookings') && total > (view === 'browse' ? 12 : 20)
+      nav.pagination(aria-label='Pages')
         button(data-click='previous' disabled=offset === 0) ← Previous
-        span= offset + 1 + '–' + Math.min(offset + (view === 'browse' ? 12 : 20), total) + ' of ' + total
+        span(aria-live='polite')= offset + 1 + '–' + Math.min(offset + (view === 'browse' ? 12 : 20), total) + ' of ' + total
         button(data-click='next' disabled=offset + (view === 'browse' ? 12 : 20) >= total) Next →
   footer
     .footer-art
@@ -287,5 +439,5 @@
         | IN THE STUDIO.
       a(href='#/') Make room ↗
       .footer-meta
-        span STUDIO HOURS® / ZURICH
+        span STUDIO HOURS® / ZURICH · EUROPE/ZURICH TIME
         a(href='/samples.html') THE SAMPLE COLLECTION ↗
