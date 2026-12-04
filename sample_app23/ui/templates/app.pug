@@ -2,22 +2,27 @@ a.skip(href='#main' data-click='skip') Skip to content
 .matchday-app
   header.masthead
     a.wordmark(href='#/' aria-label='Matchday home')
-      span.brand-mark M/
-      | MATCHDAY
-      span.brand-dot ●
-    .brand-caption FOR THE LOVE OF THE GAME.
+      span.brand-mark(aria-hidden='true') M
+      span.brand-word MATCHDAY
+    .brand-caption
+      span.lamp(aria-hidden='true')
+      | For the love of the game
     a.collection(href='/samples.html') The collection ↗
   .competition-bar
     .competition-identity
-      span.league-symbol NS
+      span.league-symbol(aria-hidden='true')
       div
-        label(for='competition') YOUR COMPETITION
+        label(for='competition') Your competition
         select#competition(data-change='choose')
           if !board.competitions.length
             option No competitions yet
           each competition in board.competitions
             option(data-key=competition.id value=competition.id selected=c && competition.id === c.id)= competition.name
-    span.season= c ? c.season + ' SEASON' : 'A NEW SEASON STARTS HERE'
+    span.season= c ? c.season + ' season' : 'A new season starts here'
+    if locked
+      span.lock-chip
+        span.icon-lock(aria-hidden='true')
+        | Rosters locked
     a.button.small(href='#/operations') League office ↗
   nav.main-nav(aria-label='Main navigation')
     a(href='#/' aria-current=view === 'home' ? 'page' : null) Overview
@@ -29,19 +34,35 @@ a.skip(href='#main' data-click='skip') Skip to content
   main#main(tabindex='-1' aria-busy=String(loading || busy))
     if error
       .error-banner(role='alert')
+        span.icon-whistle(aria-hidden='true') !
         div
-          strong Play paused. Check this change.
+          strong= loadFailed ? 'The programme didn’t load.' : 'Play paused. Check this change.'
           p= error
-        button(type='button' data-click='retry' disabled=busy) Reload current record
-    if notice
-      .notice(role='status')= notice
+          if !loadFailed && canRetry
+            p.hint Reloading fetches the latest version and clears what you typed in this form.
+        if canRetry
+          button(type='button' data-click='retry' disabled=busy)= loadFailed ? 'Retry' : 'Load latest version'
+    div(role='status' aria-live='polite' data-key='notices')
+      if notice
+        .notice
+          span.icon-tick(aria-hidden='true') ✓
+          span= notice
     if loading
-      .empty(role='status') Opening the matchday programme…
+      .empty.loading-board
+        span.board-digits(aria-hidden='true')
+          span 0
+          span 0
+        p Opening the matchday programme…
+    else if loadFailed
+      section.empty.failed-board
+        p.eyebrow Signal lost
+        h1 The scoreboard is dark.
+        p We couldn’t reach the league records. Nothing has changed — try again in a moment.
     else if view === 'edit'
       include editor.pug
     else if !c
       section.empty
-        p.eyebrow YOUR FIRST WHISTLE
+        p.eyebrow Your first whistle
         h1 Give your league a home.
         p Register clubs and players, generate fixtures, and take the season all the way to the final.
         a.button.primary(href='#/new/competitions') + Create a competition
@@ -63,9 +84,22 @@ a.skip(href='#main' data-click='skip') Skip to content
       include operations.pug
     else
       .empty
+        p.eyebrow Off the pitch
         h1 That page is out of play.
         a.button(href='#/') Back to Matchday
   footer
-    a.wordmark(href='#/') MATCHDAY.
+    .footer-line(aria-hidden='true')
+    a.wordmark(href='#/')
+      span.brand-mark(aria-hidden='true') M
+      span.brand-word MATCHDAY
     span Grassroots football. Every game matters.
+    ul.footer-legend(aria-label='Status key')
+      li
+        span.status.status-confirmed Full time
+      li
+        span.status.status-disputed Score disputed
+      li
+        span.lock-chip
+          span.icon-lock(aria-hidden='true')
+          | Rosters locked
     small Fictional local competition · All times UTC

@@ -1,105 +1,137 @@
 if !session
-  .empty This session is not available.
+  .state-panel.missing
+    img(src=art['prototype-box'] alt='' width='1536' height='1024')
+    p.eyebrow Not in this box
+    h1 This session isn’t available.
+    p It may belong to another game. Choose the game above or return to the notebook.
+    a.button(href='#/sessions') The session notebook
 else
   .session-heading
     a.text-button(href='#/sessions') ← The session notebook
-    span.eyebrow= 'SESSION / ' + count(session.id) + ' / V' + session.version
-  .page-heading
+    span.eyebrow= 'Session ' + count(session.id) + ' · record v' + session.version
+  .page-heading.score-pad-head
     div
-      p.eyebrow= sessionPrototype.title + ' / ' + setup.scenario.title
+      p.eyebrow= sessionPrototype.title + ' · ' + setup.scenario.title + ' · setup v' + setup.scenario.version
       h1= session.title
-      p= progress(session)
+      p.lede= progress(session)
     if session.status === 'open'
-      button(type='button' data-click='edit' data-kind='close-session') Close & preserve ↗
+      button(type='button' data-click='edit' data-kind='close-session') Close & preserve
     else
-      span.pill.closed Closed / original result preserved
+      .closed-stamp
+        +seal('Closed · read-only')
+        small Corrections are added as errata.
   .session-layout
-    section
+    section.session-main
       .play-surface
         .surface-heading
-          span.eyebrow= setup.scenario.seat_count + ' PLAYERS / ' + sessionManifest.rules.scoring_label
-          span.pill= session.status === 'open' ? 'IN PLAY' : 'RECORDED'
-        .seat-table
+          span.eyebrow= setup.scenario.seat_count + ' players · ' + sessionManifest.rules.scoring_label
+          span.status(class=session.status)
+            if session.status === 'open'
+              span.dot(aria-hidden='true')
+              | In play
+            else
+              +seal('Recorded')
+        ul.seat-table(role='list')
           each seat in record.seats
-            .seat(data-key=seat.id)
-              span.seat-token= seat.name.slice(0, 1)
+            li.seat(data-key=seat.id)
+              span.seat-token(aria-hidden='true')= seat.name.slice(0, 1)
               strong= seat.name
-              small= 'SEAT ' + seat.position
+              small= 'Seat ' + seat.position
               if record.scores.some(s => s.seat_id === seat.id)
                 each score in record.scores.filter(s => s.seat_id === seat.id)
                   .seat-score(data-key=score.id)
-                    b= score.effective
+                    b
+                      span.sr-only Score
+                      | #{score.effective}
                     small= sessionManifest.rules.scoring_label
-                    button.text-button(type='button' data-click='edit' data-kind='amend' data-amend='score' data-id=score.id) Amend ↗
                     if score.amendments.length
-                      span.amended Corrected from #{score.value}
+                      span.amended
+                        +errata()
+                        |  was
+                        s= score.value
+                    button.text-button(type='button' data-click='edit' data-kind='amend' data-amend='score' data-id=score.id aria-label='Amend ' + seat.name + '’s score') Amend
               else if session.status === 'open'
-                button.secondary(type='button' data-click='edit' data-kind='score' data-id=seat.id) Enter score +
+                button.secondary(type='button' data-click='edit' data-kind='score' data-id=seat.id aria-label='Enter score for ' + seat.name) Enter score +
+              else
+                small.placeholder No score
         .surface-note
-          span ◈
+          span(aria-hidden='true') ◈
           p= setup.scenario.description
       .section-heading.turn-heading
-        h2 A record of the play
+        h2 The play log
         if session.status === 'open'
           button.secondary(type='button' data-click='edit' data-kind='turn') Record a move +
       if !record.turns.length
-        .empty No turns recorded. Observe the first choice, then add a move.
-      .turn-log
-        each turn in record.turns
-          article.turn(data-key=turn.id)
-            span.turn-number= count(turn.number)
-            div
-              span.eyebrow= seatName(turn.seat_id)
-              h3= turn.action
-              p= turn.effective
-              if turn.amendments.length
-                details
-                  summary Original note and corrections
-                  p= turn.notes
-                  each change in turn.amendments
-                    p(data-key=change.id)= change.author + ': ' + change.reason + ' → ' + change.value
-            button.text-button(type='button' data-click='edit' data-kind='amend' data-amend='turn' data-id=turn.id) Amend ↗
+        .state-panel.small-empty
+          +die(1)
+          p No moves recorded yet. Watch the first choice, then add a move.
+      else
+        ol.turn-log
+          each turn in record.turns
+            li.turn(data-key=turn.id class=turn.amendments.length ? 'is-amended' : '')
+              span.turn-number(aria-hidden='true')= count(turn.number)
+              div.turn-body
+                span.eyebrow
+                  span.sr-only= 'Move ' + turn.number + ' by '
+                  | #{seatName(turn.seat_id)}
+                h3= turn.action
+                p= turn.effective
+                if turn.amendments.length
+                  .errata-slip
+                    +errata(turn.amendments.length)
+                    p.original
+                      span.sr-only Original note:
+                      s= turn.notes
+                    each change in turn.amendments
+                      p.change(data-key='turn-change-' + change.id)= change.author + ': ' + change.reason
+              button.text-button(type='button' data-click='edit' data-kind='amend' data-amend='turn' data-id=turn.id aria-label='Amend the note for move ' + turn.number) Amend
       if session.closure
         details.closure
-          summary The original closed result
-          p.small Later amendments remain separate. This is the exact record at closure.
-          each score in JSON.parse(session.closure).scores
-            p(data-key=score.id)= seatName(score.seat_id) + ' / ' + score.effective + ' ' + sessionManifest.rules.scoring_label
+          summary
+            +seal('The original closed result')
+          p.small Later amendments stay separate. This is the exact record at closure.
+          ul
+            each score in JSON.parse(session.closure).scores
+              li(data-key='closure-' + score.id)= seatName(score.seat_id) + ' — ' + score.effective + ' ' + sessionManifest.rules.scoring_label
       if record.amendments.length
         details.amendment-history
-          summary= record.amendments.length + ' amendments / full provenance'
-          each amendment in record.amendments
-            article(data-key=amendment.id)
-              b= amendment.kind + ' #' + amendment.record_id + ' / ' + amendment.author
-              p= amendment.value
-              small= amendment.reason
-    aside.observation-sheet
+          summary= record.amendments.length + (record.amendments.length === 1 ? ' amendment' : ' amendments') + ' · full provenance'
+          ol
+            each amendment in record.amendments
+              li(data-key='history-' + amendment.id)
+                b= amendment.kind + ' #' + amendment.record_id + ' · ' + amendment.author
+                p= '→ ' + amendment.value
+                small= amendment.reason
+    aside.observation-sheet(aria-labelledby='notes-title')
       .section-heading
-        h2 What did you notice?
-        span.eyebrow FIELD NOTES
+        h2#notes-title What did you notice?
+        span.eyebrow Field notes
       each question in setup.questions
         article.session-question(data-key=question.id)
-          span.pill= question.required ? 'Required' : 'Optional'
+          span.pill(class=question.required ? 'required' : '')= question.required ? 'Required' : 'Optional'
           h3= question.prompt
           if record.observations.some(o => o.question_id === question.id)
             each observation in record.observations.filter(o => o.question_id === question.id)
-              .observed(data-key=observation.id)
+              .observed(data-key='obs-' + observation.id)
                 p= observation.effective
-                button.text-button(type='button' data-click='edit' data-kind='amend' data-amend='observation' data-id=observation.id) Amend observation ↗
                 if observation.amendments.length
-                  details
-                    summary Original observation and corrections
-                    p= observation.text
+                  .errata-slip
+                    +errata(observation.amendments.length)
+                    p.original
+                      span.sr-only Original observation:
+                      s= observation.text
                     each change in observation.amendments
-                      p(data-key=change.id)= change.author + ': ' + change.reason + ' → ' + change.value
+                      p.change(data-key='obs-change-' + change.id)= change.author + ': ' + change.reason
+                button.text-button(type='button' data-click='edit' data-kind='amend' data-amend='observation' data-id=observation.id aria-label='Amend the observation for: ' + question.prompt) Amend observation
           else if session.status === 'open'
-            button.secondary(type='button' data-click='edit' data-kind='observation' data-id=question.id) Add observation +
+            button.secondary(type='button' data-click='edit' data-kind='observation' data-id=question.id aria-label='Add observation for: ' + question.prompt) Add observation +
           else
-            p.small No optional observation was recorded.
+            p.placeholder No optional observation was recorded.
       if !setup.questions.length
-        p.small This session started without test questions.
+        p.placeholder This session started without test questions.
       details.session-rules
         summary Rules used at this table
+        +seal()
         h3= sessionManifest.rules.title
         p= sessionManifest.rules.text
         small= sessionManifest.rules.score_min + '–' + sessionManifest.rules.score_max + ' ' + sessionManifest.rules.scoring_label

@@ -1,42 +1,86 @@
+mixin die(n)
+  span.die(class='d' + n aria-hidden='true')
+    - for (let p = 0; p < n; p++)
+      i(data-key='pip-' + p)
+mixin seal(label)
+  span.seal
+    svg(viewBox='0 0 16 16' width='14' height='14' aria-hidden='true' focusable='false')
+      path(d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2' fill='none' stroke='currentColor' stroke-width='1.8')
+      rect(x='2.5' y='7' width='11' height='8' rx='1.6' fill='currentColor')
+    span= label || 'Frozen · read-only'
+mixin errata(n)
+  span.errata
+    svg(viewBox='0 0 16 16' width='13' height='13' aria-hidden='true' focusable='false')
+      path(d='M2 14l1-4 8-8 3 3-8 8z M9.5 3.5l3 3' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linejoin='round')
+    span= n ? 'Errata ×' + n : 'Errata'
 .studio
   a.skip(href='#main' data-click='skip') Skip to workbench
   header.masthead
-    a.brand(href='#/')
-      span.brand-mark ◈
-      span playtest
-      small THE TABLETOP LAB
+    a.brand(href='#/' aria-label='Playtest, the tabletop lab — workbench')
+      +die(5)
+      span.brand-name Playtest
+      small Prototype box · No. 26
     a.collection(href='/samples.html') The collection ↗
   nav.project-nav(aria-label='Studio navigation')
     .game-switch
-      label.sr-only(for='game-select') Current game
-      select#game-select(data-controlled data-change='game' aria-label='Current game')
+      label(for='game-select') Game in the box
+      select#game-select(data-controlled data-change='game')
         each game in d.games
           option(data-key=game.id value=game.id selected=d.game && d.game.id === game.id)= game.name
-      button.text-button(type='button' data-click='edit' data-kind='game' aria-label='Create a game') +
+      button.add-game(type='button' data-click='edit' data-kind='game' aria-label='Create a game') +
     .nav-links
-      a(href='#/' class=view === 'workbench' ? 'active' : '') Workbench
-      a(href='#/library' class=view === 'library' ? 'active' : '') Rules & cards
-      a(href='#/scenarios' class=view === 'scenarios' ? 'active' : '') Test design
-      a(href='#/sessions' class=view === 'sessions' || view === 'session' ? 'active' : '') Play sessions
-      a(href='#/compare' class=view === 'compare' ? 'active' : '') Compare
+      a(href='#/' class=view === 'workbench' ? 'active' : '' aria-current=view === 'workbench' ? 'page' : null)
+        span.folio(aria-hidden='true') §1
+        | Prototypes
+      a(href='#/library' class=view === 'library' ? 'active' : '' aria-current=view === 'library' ? 'page' : null)
+        span.folio(aria-hidden='true') §2
+        | Rules & cards
+      a(href='#/scenarios' class=view === 'scenarios' ? 'active' : '' aria-current=view === 'scenarios' ? 'page' : null)
+        span.folio(aria-hidden='true') §3
+        | Test design
+      a(href='#/sessions' class=view === 'sessions' || view === 'session' ? 'active' : '' aria-current=view === 'sessions' || view === 'session' ? 'page' : null)
+        span.folio(aria-hidden='true') §4
+        | Sessions
+      a(href='#/compare' class=view === 'compare' ? 'active' : '' aria-current=view === 'compare' ? 'page' : null)
+        span.folio(aria-hidden='true') §5
+        | Results
   main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
+    .live(role='status' aria-live='polite' data-key='notices')
+      if notice && !loading && !loadFailed
+        p.notice
+          span.notice-mark(aria-hidden='true') ✓
+          span= notice
     if loading
-      .empty Preparing your table…
-    else if error && !editor
-      .error(role='alert')
+      .state-panel.loading(data-key='loading')
+        +die(3)
+        h1 Setting up the table…
+        p Shuffling the latest prototypes, sessions and results.
+    else if loadFailed
+      .state-panel.failed(role='alert' data-key='failed')
+        +die(1)
+        p.eyebrow The table could not be set
+        h1 The box didn’t open.
         p= error
-        button(type='button' data-click='retry') Reload the studio
+        button(type='button' data-click='retry') Try again
     else if view === 'missing'
-      .empty This table is not in the studio.
+      .state-panel.missing(data-key='missing')
+        img(src=art['prototype-box'] alt='' width='1536' height='1024')
+        p.eyebrow Error 404 · not in the box
+        h1 This page isn’t in the box.
+        p The session or page may belong to another game, or the link is mistyped.
+        a.button(href='#/') Back to the prototypes
     else if !d.game
-      .empty.empty-studio
+      .state-panel.empty-studio(data-key='blank')
         img(src=art['prototype-box'] alt='An open prototype box with blank cards and counters' width='1536' height='1024')
+        p.eyebrow An empty prototype box
         h1 An open table.
         p Begin a game, write its rules and assemble the first prototype.
         button(type='button' data-click='edit' data-kind='game') Start a game +
     else
-      if notice
-        .notice(role='status')= notice
+      if error && !editor
+        .alert(role='alert' data-key='alert')
+          p= error
+          button.text-button(type='button' data-click='dismiss') Dismiss
       if view === 'workbench'
         include workbench.pug
       if view === 'library'
@@ -52,5 +96,13 @@
     if editor
       include editor.pug
   footer
-    span PLAYTEST / EVERY PLAY LEAVES A TRACE.
-    span Fictional games. Manually recorded play. Exact versions, open questions.
+    .legend(aria-label='Symbols used in this lab' role='group')
+      span
+        +seal('Frozen — read-only version')
+      span
+        +errata()
+        |  Amendment, original kept
+      span
+        +die(2)
+        |  Manually recorded play
+    p Playtest · Fictional games. Exact versions, open questions. Every play leaves a trace.

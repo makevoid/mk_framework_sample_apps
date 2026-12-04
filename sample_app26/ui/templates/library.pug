@@ -1,8 +1,8 @@
 .page-heading
   div
-    p.eyebrow THE PROTOTYPE PARTS
+    p.eyebrow § 2 · The prototype parts
     h1 Rules, cards, possibilities.
-    p Develop new revisions. Keep the versions already played.
+    p.lede Develop new revisions. Keep the versions already played.
   button(type='button' data-click='edit' data-kind='definition') Add a component +
 .library-layout
   section.rules-library
@@ -14,15 +14,16 @@
     each rule in d.rules
       article.rule-revision(data-key=rule.id)
         .section-heading
-          span.eyebrow= 'RULES / ' + count(rule.id)
-          span.pill= rule.scoring_label
+          span.eyebrow= 'Rules revision ' + count(rule.id)
+          +seal('Immutable')
         h3= rule.title
+        span.pill= rule.scoring_label
         p= rule.text
-        small= 'Integer scores ' + rule.score_min + '–' + rule.score_max + ' / immutable revision'
+        small= 'Integer scores ' + rule.score_min + ' to ' + rule.score_max
   section.component-library
     .section-heading
       h2 The card cabinet
-      span.eyebrow= count(d.definitions.length) + ' COMPONENTS'
+      span.eyebrow= d.definitions.length + (d.definitions.length === 1 ? ' component' : ' components')
     if !d.definitions.length
       p.empty Add a component identity, then create its first illustrated proof.
     each def in d.definitions
@@ -32,16 +33,16 @@
             small.eyebrow= def.kind
             h3= def.name
           .inline-actions
-            button.text-button(type='button' data-click='edit' data-kind='definition' data-id=def.id) Rename ↗
-            button.secondary(type='button' data-click='edit' data-kind='revision' data-id=def.id) New proof +
+            button.text-button(type='button' data-click='edit' data-kind='definition' data-id=def.id aria-label='Rename ' + def.name) Rename
+            button.secondary(type='button' data-click='edit' data-kind='revision' data-id=def.id aria-label='New proof for ' + def.name) New proof +
         .proof-strip
           each rev in revisionOptions(def.id)
             .proof(data-key=rev.id)
               img(src=image(rev.asset_key) alt=rev.title + ', illustrative preview' width='1024' height='1536' loading='lazy')
               div
-                span.eyebrow= 'PROOF / ' + count(rev.id)
+                span.eyebrow= 'Proof ' + count(rev.id)
                 h4= rev.title
                 p= rev.text
         if !revisionOptions(def.id).length
-          p.small This component has no proof yet.
+          p.placeholder This component has no proof yet.
           button.text-button(type='button' data-click='remove' data-resource='component_definitions' data-id=def.id data-version=def.version) Remove unused component

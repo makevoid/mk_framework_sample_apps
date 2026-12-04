@@ -21,7 +21,7 @@ if view === 'pitches'
             form(data-submit='operation' data-operation='commission' data-form='commission-' + pitch.id)
               input(type='hidden' name='id' value=pitch.id)
               input(type='hidden' name='version' value=pitch.version)
-              button(type='submit' disabled=busy) Commission story ↗
+              button(type='submit' aria-disabled=String(busy)) Commission story ↗
             a.text-link(href='#/pitch/' + pitch.id + '/edit') Revise pitch
           else
             - const story = stories.find(s => s.pitch_id === pitch.id)
@@ -60,12 +60,12 @@ else
       textarea(name='angle' required rows='8' maxlength='5000' placeholder='The question, the people, and the reporting you have in mind…')= draft.angle
     .memo-footer
       p A pitch opens the conversation. Commissioning creates its reporting dossier.
-      button.button(type='submit' disabled=busy)= pitch ? 'Save the revised pitch ↗' : 'Add to the pitch book ↗'
+      button.button(type='submit' aria-disabled=String(busy))= pitch ? 'Save the revised pitch ↗' : 'Add to the pitch book ↗'
   if pitch && pitch.status === 'proposed'
     .delete-line
       if confirmDelete
         span Delete this uncommissioned pitch?
-        button.quiet(type='button' data-click='remove' data-resource='pitches' data-record=pitch.id disabled=busy) Delete pitch
+        button.quiet(type='button' data-click='remove' data-resource='pitches' data-record=pitch.id aria-disabled=String(busy)) Delete pitch
         button.quiet(type='button' data-click='cancelDelete') Keep it
       else
         button.quiet(type='button' data-click='askDelete') Delete uncommissioned pitch

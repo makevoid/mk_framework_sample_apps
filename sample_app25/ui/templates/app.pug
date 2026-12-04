@@ -1,16 +1,29 @@
+mixin mark(status)
+  - const m = mark(status)
+  span.mark(class='is-' + status)
+    span.mark-glyph(aria-hidden='true')= m[0]
+    | #{m[1]}
+
 a.skip(href='#main' data-click='skip') Skip to research workspace
 header.masthead
-  a.brand(href='#/')
-    span.orbit-mark ◌
-    | kinship
-  p People, and the evidence between them.
-  a.collection(href='/samples.html') The collection ↗
+  a.brand(href='#/' aria-label='Kinship, family atlas home')
+    svg.brand-mark(viewBox='0 0 40 40' aria-hidden='true' width='40' height='40')
+      circle(cx='20' cy='8' r='4.5')
+      circle(cx='8' cy='32' r='4.5')
+      circle(cx='32' cy='32' r='4.5')
+      path(d='M20 12.5 V20 H8 V27.5 M20 20 H32 V27.5')
+    span.brand-word Kinship
+  p.masthead-motto
+    em A family atlas
+    |  &amp; parish register
+  a.collection(href='/samples.html') The collection
+    span(aria-hidden='true')  ↗
 .workspace-shell
   aside.sidebar
     .collection-switch
       label
-        span YOUR RESEARCH TREE
-        select(data-controlled data-change='tree' aria-label='Research tree')
+        span Research tree
+        select(data-controlled data-change='tree')
           if !d.trees.length
             option No trees yet
           each tree in d.trees
@@ -18,116 +31,179 @@ header.masthead
       button.link-button(type='button' data-click='edit' data-kind='tree') + New collection
     nav(aria-label='Research navigation')
       a(href='#/' aria-current=['tree','person'].includes(view) ? 'page' : null)
-        span ⌘
+        span.nav-glyph(aria-hidden='true') ⚘
         | Family atlas
       a(href='#/timeline' aria-current=view === 'timeline' ? 'page' : null)
-        span ⏤
-        | Life & time
+        span.nav-glyph(aria-hidden='true') ⟷
+        | Lives &amp; places
       a(href='#/sources' aria-current=['sources','claim'].includes(view) ? 'page' : null)
-        span ≡
+        span.nav-glyph(aria-hidden='true') ¶
         | The evidence
       a(href='#/identities' aria-current=view === 'identities' ? 'page' : null)
-        span ∞
+        span.nav-glyph(aria-hidden='true') ≍
         | Identity desk
       a(href='#/snapshots' aria-current=view === 'snapshots' ? 'page' : null)
-        span ◫
+        span.nav-glyph(aria-hidden='true') ❧
         | Preserved trees
     .sidebar-note
-      span.live-dot
-      span A LOCAL RESEARCH SPACE
-      p Fictional records.
-        br
-        | Real questions, carefully kept.
+      p.eyebrow A local research space
+      p Fictional records. Real questions, carefully kept.
+      ul.key(aria-label='How the register marks certainty')
+        li
+          i.key-solid(aria-hidden='true')
+          | Accepted kinship
+        li
+          i.key-dashed(aria-hidden='true')
+          | Proposed, unreviewed
+        li
+          i.key-hatch(aria-hidden='true')
+          | Uncertain years
   main#main(tabindex='-1' aria-busy=String(loading || busy))
-    if error
+    .live(role='status' aria-live='polite' data-key='live')
+      if notice
+        p.notice
+          span(aria-hidden='true') ✓
+          | #{notice}
+    if error && !loadFailed && !editor
       .error-banner(role='alert')
+        span.error-glyph(aria-hidden='true') !
         p= error
-        button.link-button(type='button' data-click='retry') Reload current research
-    if notice
-      .notice(role='status')= notice
     if loading
-      .empty(role='status') Opening the archive…
+      .loading-panel
+        span.loading-rule(aria-hidden='true')
+        p Opening the register…
+    else if loadFailed
+      section.state-panel.is-failed(role='alert')
+        span.state-glyph(aria-hidden='true') ✕
+        p.eyebrow The archive did not answer
+        h1 The register could not be opened.
+        p= error
+        button(type='button' data-click='retry') Try opening it again
+    else if view === 'missing'
+      section.state-panel
+        span.state-glyph(aria-hidden='true') ?
+        p.eyebrow Not in this register
+        h1= missing === 'person' ? 'No such person in the record.' : missing === 'claim' ? 'No such relationship claim.' : 'This page is outside the archive.'
+        p The entry may never have existed, or the link is mistyped. Nothing has been changed.
+        a.button-link(href='#/') Return to the family atlas
     else if !d.tree
       section.welcome
-        img(src=art['archive-table'] alt='Illustrative archival papers and photographic materials' width='1536' height='1024')
+        img(src=art['archive-table'] alt='' width='1536' height='1024')
         div
-          p.eyebrow EVERY FAMILY STARTS WITH A QUESTION
-          h1 Who belongs in the story?
+          p.eyebrow Every family starts with a question
+          h1 Who belongs
+            em in the story?
           p Begin a research tree. Preserve the people, the sources and the uncertainty between them.
-          button(type='button' data-click='edit' data-kind='tree') Begin a family archive +
+          button(type='button' data-click='edit' data-kind='tree') Begin a family archive
     else if ['tree', 'person'].includes(view)
       section.page-heading
         div
-          p.eyebrow THE FAMILY ATLAS / FICTIONAL RESEARCH
+          p.eyebrow Register of a family · fictional research
           h1= d.tree.name
-          p= people.length + ' original identities · ' + d.sources.length + ' sources · ' + claims.filter(c => c.status === 'proposed').length + ' open claims'
+          dl.ledger
+            div
+              dt Original identities
+              dd= people.length
+            div
+              dt Sources
+              dd= d.sources.length
+            div
+              dt Open claims
+              dd= claims.filter(c => c.status === 'proposed').length
+            div
+              dt Places
+              dd= places.length
         .heading-actions
           button.secondary(type='button' data-click='edit' data-kind='claim' disabled=people.length < 2) Propose relationship
           button(type='button' data-click='edit' data-kind='person') Add person +
       .atlas-layout
-        section.atlas-board
+        section.atlas-board(aria-labelledby='atlas-title')
           .atlas-toolbar
-            span.eyebrow RELATIONSHIPS, AS UNDERSTOOD TODAY
-            button.link-button(type='button' data-click='edit' data-kind='tree' data-id=d.tree.id) Research notes ↗
-          .graph-scroll(tabindex='0' aria-label='Family relationship graph; scroll horizontally to explore')
+            h2#atlas-title.eyebrow Pedigree, as understood today
+            button.link-button(type='button' data-click='edit' data-kind='tree' data-id=d.tree.id) Research notes
+          .graph-scroll(tabindex='0' role='region' aria-label='Family relationship chart; scroll sideways to explore. Every person and claim is also listed below.')
             .family-graph(style='min-width:' + graphWidth + 'px;height:' + graphHeight + 'px')
               svg.family-lines(viewBox='0 0 1000 ' + graphHeight preserveAspectRatio='none' aria-hidden='true')
                 each edge in edges
-                  path(data-key=edge.id class=edge.status + (state(edge.id).stale ? ' stale' : '') d='M ' + edge.from.x * 10 + ' ' + (edge.from.y + 68) + ' C ' + edge.from.x * 10 + ' ' + (edge.from.y + 145) + ', ' + edge.to.x * 10 + ' ' + (edge.to.y - 70) + ', ' + edge.to.x * 10 + ' ' + (edge.to.y - 35))
+                  path(data-key=edge.id class=edge.status + (state(edge.id).stale ? ' stale' : '') vector-effect='non-scaling-stroke' d='M ' + edge.from.x * 10 + ' ' + (edge.from.y + 68) + ' C ' + edge.from.x * 10 + ' ' + (edge.from.y + 145) + ', ' + edge.to.x * 10 + ' ' + (edge.to.y - 70) + ', ' + edge.to.x * 10 + ' ' + (edge.to.y - 35))
               each node in nodes
-                a.person-node(href='#/person/' + node.id data-key=node.id style='left:' + node.x + '%;top:' + node.y + 'px' class=person && relatedIds.includes(node.id) ? 'selected' : '')
+                a.person-node(href='#/person/' + node.id data-key=node.id style='left:' + node.x + '%;top:' + node.y + 'px' class=(person && relatedIds.includes(node.id) ? 'selected ' : '') + (exact(node.record.birth_earliest, node.record.birth_latest) ? '' : 'is-uncertain') aria-current=person && relatedIds.includes(node.id) ? 'true' : null)
                   .portrait-ring
                     img(src=image(node.record.portrait) alt='' width='1024' height='1024')
                     if node.members.length > 1
-                      span.identity-count= node.members.length
+                      span.identity-count(title=node.members.length + ' joined original records')= node.members.length
                   strong= node.record.display_name
-                  small= birth(node.record)
-                  if node.record.birth_earliest !== node.record.birth_latest
-                    span.uncertain approximate
+                  small= 'b. ' + circa(node.record.birth_earliest, node.record.birth_latest)
               if !nodes.length
-                .empty Add a person to begin connecting the story.
+                .graph-empty Add a person to begin connecting the story.
           .graph-legend
             span
-              i.solid
+              i.key-solid(aria-hidden='true')
               | Accepted interpretation
             span
-              i.dashed
+              i.key-dashed(aria-hidden='true')
               | Proposed relationship
-            span Pan to explore ↔
-          .atlas-footnote Accepted does not mean certain. Open a claim to inspect the sources and conflicting evidence.
+            span
+              i.key-ring(aria-hidden='true')
+              | Dashed ring: birth year uncertain
+          p.atlas-footnote Accepted does not mean certain. Open a claim to inspect the sources and the conflicting evidence.
         include person.pug
       .lower-grid
-        section.people-register
+        section.people-register(aria-labelledby='register-title')
           .section-heading
-            h2 The people in the record
-            span= count(people.length) + ' ORIGINALS'
-          form.person-search(data-submit='search')
+            h2#register-title The people in the record
+            span.tally= count(people.length) + ' originals'
+          form.person-search(data-submit='search' role='search')
             label
               span.sr-only Search people
               input(type='search' name='q' value=query placeholder='Find a name or a line in the notes…')
             button.secondary(type='submit') Search
-          each entry in filteredPeople
-            a.person-row(href='#/person/' + entry.id data-key=entry.id)
-              img(src=image(entry.portrait) alt='' width='1024' height='1024' loading='lazy')
-              div
-                strong= entry.display_name
-                small= entry.merged_into_id ? 'Original record → ' + personName(entry.merged_into_id) : 'Born ' + birth(entry)
-              span ↗
+          if query
+            p.search-status
+              | #{filteredPeople.length} of #{people.length} match “#{query}”.
+              button.link-button(type='button' data-click='clearSearch') Clear search
+          .register-scale(aria-hidden='true')
+            span No.
+            span Name &amp; years
+            span.scale-axis
+              each tick in scale.ticks
+                i(style='left:' + tick.at + '%' data-key='tick-' + tick.y)= tick.y
+          ol.register
+            each entry in filteredPeople
+              li.register-row(data-key=entry.id class=entry.merged_into_id ? 'is-alias' : '')
+                a(href='#/person/' + entry.id aria-current=person && person.id === entry.id ? 'true' : null)
+                  span.folio(aria-hidden='true')= count(entry.id)
+                  img(src=image(entry.portrait) alt='' width='1024' height='1024' loading='lazy')
+                  span.row-name
+                    strong= entry.display_name
+                    small= entry.merged_into_id ? 'Original record, joined to ' + personName(entry.merged_into_id) : 'b. ' + circa(entry.birth_earliest, entry.birth_latest) + ' · d. ' + circa(entry.death_earliest, entry.death_latest)
+                  if lifespan(entry)
+                    span.lifespan(style=lifespan(entry) class=openDeath(entry) ? 'is-open' : '' aria-hidden='true')
+                      i.span-birth
+                      i.span-life
+                      i.span-death
           if !filteredPeople.length
-            p.empty No matching people. Try another name or add a new record.
-        section.open-claims
+            .register-empty
+              if query
+                p Nothing in the register matches “#{query}”.
+              else
+                p No people recorded yet. Add the first person, leaving unknown years blank.
+        section.open-claims(aria-labelledby='claims-title')
           .section-heading
-            h2 A relationship is a claim.
-            span= count(claims.length) + ' ARGUMENTS'
+            h2#claims-title A relationship is a claim.
+            span.tally= count(claims.length) + ' arguments'
           each claim in claims
-            a.claim-row(href='#/claim/' + claim.id data-key=claim.id)
-              span.badge(class=claim.status)= state(claim.id).stale ? 'Evidence changed' : claim.status
-              h3= personName(claim.parent_id) + ' → ' + personName(claim.child_id)
+            a.claim-row(href='#/claim/' + claim.id data-key=claim.id class='is-' + claimStatus(claim) aria-label=personName(claim.parent_id) + ' as parent of ' + personName(claim.child_id) + ', ' + mark(claimStatus(claim))[1])
+              +mark(claimStatus(claim))
+              h3
+                | #{personName(claim.parent_id)}
+                span.claim-arrow(aria-hidden='true')  →
+                | #{personName(claim.child_id)}
               p= claim.argument
           if !claims.length
-            p.empty Propose a relationship, then connect it to a source excerpt.
+            p.register-empty Propose a relationship, then connect it to a source excerpt.
       if !people.length && !d.sources.length && !d.events.length
-        button.link-button(type='button' data-click='remove' data-resource='research_trees' data-id=d.tree.id data-version=d.tree.version disabled=busy) Delete this empty collection
+        button.link-button.danger(type='button' data-click='remove' data-resource='research_trees' data-id=d.tree.id data-version=d.tree.version aria-disabled=String(busy)) Delete this empty collection
     else if view === 'claim'
       include claim.pug
     else if view === 'sources'
@@ -138,12 +214,8 @@ header.masthead
       include identities.pug
     else if view === 'snapshots'
       include snapshots.pug
-    else
-      .empty
-        h1 This page is outside the archive.
-        a(href='#/') Return to the family atlas
     if editor
       include editor.pug
 footer
-  span KINSHIP / LEAVE ROOM FOR WHAT YOU DON’T KNOW.
+  p.footer-motto Leave room for what you don’t know.
   span Local shared archive · Fictional people and sources · Generated illustrative portraits

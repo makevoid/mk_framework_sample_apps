@@ -14,10 +14,10 @@ const typed = data => Object.fromEntries(Object.entries(data).map(([key, value])
 
 export default class Playtest extends MkFrame.Component {
   constructor(options = {}) {
-    super({ ...options, template, state: { view: 'workbench', loading: true, busy: false, error: '', notice: '', d: { games: [] }, prototypeId: null, sessionId: null, editor: null, draft: {}, epoch: 0, query: '' } });
+    super({ ...options, template, state: { view: 'workbench', loading: true, busy: false, error: '', loadFailed: false, notice: '', d: { games: [] }, prototypeId: null, sessionId: null, editor: null, draft: {}, epoch: 0, query: '' } });
     this.api = new PlaytestAPI(); this.gameId = Number(sessionStorage.getItem('playtest-game')) || null;
     this.router = new MkFrame.Router({ notFound: () => this.setState({ view: 'missing', loading: false }) });
-    this.router.onError = error => this.fail(error); this.onError = this.router.onError;
+    this.router.onError = error => this.fail(error, true); this.onError = this.router.onError;
     for (const view of ['workbench', 'library', 'scenarios', 'sessions', 'compare']) this.router.route(view === 'workbench' ? '/' : `/${view}`, ctx => this.open(view, ctx));
     this.router.route('/session/:id', ctx => this.open('session', ctx));
   }
@@ -35,9 +35,14 @@ export default class Playtest extends MkFrame.Component {
   onUnmount() { this.root.removeEventListener('keydown', this.keys); this.router.stop(); }
   render() { super.render(); this.root?.querySelectorAll('.masthead, .project-nav, footer, main > :not(.modal)').forEach(el => { el.inert = Boolean(this.state.editor); }); }
   async open(view, ctx = {}) {
-    this.setState({ view, loading: true, error: '', notice: '', editor: null });
+    const changed = this.shown && this.shown !== view + (ctx.params?.id || ''); this.shown = view + (ctx.params?.id || '');
+    const notice = this.flash || ''; this.flash = '';
+    this.setState({ view, loading: true, error: '', loadFailed: false, notice, editor: null });
+    if (changed) { scrollTo(0, 0); requestAnimationFrame(() => this.root?.querySelector('main')?.focus({ preventScroll: true })); }
     if (view === 'session') {
-      const { record } = await this.api.request('GET', `/sessions/${ctx.params.id}`, { signal: ctx.signal });
+      let record;
+      try { ({ record } = await this.api.request('GET', `/sessions/${ctx.params.id}`, { signal: ctx.signal })); }
+      catch (error) { if (error.status === 404) return this.setState({ view: 'missing', loading: false }); throw error; }
       const { record: prototype } = await this.api.request('GET', `/prototype_manifests/${record.prototype_id}`, { signal: ctx.signal });
       this.gameId = prototype.game_id; this.setState({ sessionId: record.id });
     }
@@ -52,10 +57,11 @@ export default class Playtest extends MkFrame.Component {
     if (this.gameId) sessionStorage.setItem('playtest-game', this.gameId); else sessionStorage.removeItem('playtest-game');
     this.setState({ d, loading: false, epoch: this.state.epoch + 1 });
   }
-  fail(error) {
+  fail(error, loadFailed = false) {
     if (error.name === 'AbortError') return;
     const detail = Object.entries(error.data?.details || {}).map(([k, v]) => `${k}: ${[].concat(v).join(', ')}`).join(' · ');
-    this.setState({ error: [error.message, detail].filter(Boolean).join(' — '), loading: false });
+    this.setState({ error: [error.message, detail].filter(Boolean).join(' — '), loading: false, loadFailed: loadFailed || this.state.loadFailed });
+    if (!loadFailed) requestAnimationFrame(() => this.root?.querySelector('.editor-error, .alert')?.scrollIntoView({ block: 'nearest' }));
   }
   async mutate(callback) {
     if (this.state.busy) return;
@@ -116,7 +122,9 @@ export default class Playtest extends MkFrame.Component {
       revisionOptions: id => (d.revisions || []).filter(r => r.definition_id === id),
       quantities: scenario => JSON.parse(scenario.requirements).map(e => `${e.quantity} × ${d.definitions.find(x => x.id === e.definition_id)?.name || e.definition_id}`).join(' · '),
       date: value => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
-      progress: s => { const r = d.records[s.id], questions = JSON.parse(s.setup).questions.filter(q => q.required); return `${r.turns.length} turns · ${r.scores.length}/${r.seats.length} scores · ${r.observations.filter(o => questions.some(q => q.id === o.question_id)).length}/${questions.length} required notes`; },
+      sessionsFor: id => (d.sessions || []).filter(s => s.prototype_id === id),
+      pieces: m => m.components.reduce((sum, c) => sum + c.quantity, 0),
+      progress: s => { const r = d.records[s.id], questions = JSON.parse(s.setup).questions.filter(q => q.required); return `${r.turns.length} ${r.turns.length === 1 ? "move" : "moves"} · ${r.scores.length}/${r.seats.length} scores · ${r.observations.filter(o => questions.some(q => q.id === o.question_id)).length}/${questions.length} required notes`; },
       players: Array.from({ length: setupScenario?.seat_count || 2 }, (_, i) => i),
     };
   }
@@ -126,7 +134,7 @@ export default class Playtest extends MkFrame.Component {
     game(event, input) { this.gameId = Number(input.value); this.setState({ prototypeId: null }); if (this.state.view !== 'workbench') this.router.navigate('/'); else return this.open('workbench'); },
     prototype(event, button) { this.setState({ prototypeId: Number(button.dataset.id) }); },
     edit(event, button) { this.trigger = button; const editor = this.editorFor(button.dataset.kind, Number(button.dataset.id) || null, button); this.setState({ editor, draft: {}, error: '', epoch: this.state.epoch + 1 }); requestAnimationFrame(() => this.root.querySelector('.editor input, .editor select, .editor textarea, .editor button[type=submit]')?.focus()); },
-    close() { this.setState({ editor: null, draft: {}, error: '' }); if (this.trigger?.isConnected) this.trigger.focus(); },
+    close() { if (this.state.busy) return; this.setState({ editor: null, draft: {}, error: '' }); if (this.trigger?.isConnected) this.trigger.focus(); },
     remember(event, input) { this.state.draft = values(input.closest('form')); if (input.name === 'scenario_id') this.setState({ epoch: this.state.epoch + 1 }); },
     save(event, form) {
       this.state.draft = values(form); const editor = this.state.editor, data = typed({ ...editor.defaults, ...this.state.draft });
@@ -143,10 +151,12 @@ export default class Playtest extends MkFrame.Component {
         if (editor.kind === 'game') this.gameId = result.id;
         if (editor.kind === 'prototype') this.setState({ prototypeId: result.record.id });
         await this.load(); this.setState({ editor: null, draft: {}, notice: 'Saved to the test record.' });
-        if (editor.kind === 'start') this.router.navigate(`/session/${result.record.id}`);
+        if (editor.kind === 'start') { this.flash = 'Session started. The seats and questions are frozen.'; this.router.navigate(`/session/${result.record.id}`); }
       });
     },
-    search(event, form) { this.setState({ query: values(form).q }); },
+    search(event, form) { this.setState({ query: values(form).q.trim() }); },
+    clearSearch() { const input = this.root.querySelector('#session-search'); if (input) { input.value = ''; input.focus(); } this.setState({ query: '' }); },
+    dismiss() { this.setState({ error: '' }); },
     remove(event, button) { return this.mutate(async () => { await this.api.request('DELETE', `/${button.dataset.resource}/${button.dataset.id}`, { data: { version: Number(button.dataset.version) } }); if (button.dataset.resource === 'games') this.gameId = null; await this.load(); this.setState({ notice: 'Unused record removed.' }); }); },
   };
 }

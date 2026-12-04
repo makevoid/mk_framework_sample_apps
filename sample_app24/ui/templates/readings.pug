@@ -1,25 +1,24 @@
-section.title-strip
+section.title-strip(data-key='readings-title')
   div
     p.eyebrow INTERPRETATION / KEEP THE ALTERNATIVES
     h1 More than one reading.
-  p An argument is a version of the evidence.
-    br
-    | Preserve the uncertainty alongside it.
+      em Keep the uncertainty.
+  p An argument is a version of the evidence. Preserve the uncertainty alongside it.
   button(type='button' data-click='edit' data-kind='interpret' disabled=!contexts.length) Write a reading +
 if readings.length
-  .comparison-controls
+  .comparison-controls(data-key='compare-controls')
     label
       span READING A
       select(data-change='compare' data-side='compareA')
         each reading in readings
           option(data-key=reading.id value=reading.id selected=compare[0] && reading.id === compare[0].id)= reading.title
-    span.comparison-sign ↔
+    span.comparison-sign(aria-hidden='true') ↔
     label
       span READING B
       select(data-change='compare' data-side='compareB')
         each reading in readings
           option(data-key=reading.id value=reading.id selected=compare[1] && reading.id === compare[1].id)= reading.title
-  .reading-comparison
+  .reading-comparison(data-key='comparison')
     each reading, index in compare
       article.reading(data-key=index)
         .reading-top
@@ -44,13 +43,14 @@ if readings.length
             small= reading.review.reviewer
         .reading-actions
           if !reading.review
-            button(type='button' data-click='edit' data-kind='review-reading' data-id=reading.id) Review reading
+            button(type='button' data-click='edit' data-kind='review-reading' data-id=reading.id aria-label='Review reading ' + reading.title) Review reading
           if reading.review && reading.review.decision === 'accepted' && !reading.snapshot
-            button(type='button' data-click='archive' data-id=reading.id disabled=busy) Seal in archive ↗
+            button(type='button' data-click='archive' data-id=reading.id aria-disabled=String(busy) aria-label='Seal ' + reading.title + ' in the archive') Seal in archive
           if reading.snapshot
             a.text-button(href='#/archive') Archived / immutable ↗
-          button.text-button(type='button' data-click='edit' data-kind='interpret' data-id=reading.id) Develop a new reading +
+          button.text-button(type='button' data-click='edit' data-kind='interpret' data-id=reading.id aria-label='Develop a new reading from ' + reading.title) Develop a new reading +
 else
-  .empty
+  .empty.sheet-empty(data-key='no-readings')
+    p.eyebrow NO READINGS YET
     h2 The evidence is waiting for an argument.
     p Write two readings to compare alternative interpretations side by side.

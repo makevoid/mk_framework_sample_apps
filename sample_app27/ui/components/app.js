@@ -19,14 +19,18 @@ const cents = text => {
   if (value < 1 || value > 100000000) throw new Error('Enter an amount from €0.01 to €1,000,000.');
   return value;
 };
+const exact = value => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 }).format((value || 0) / 100);
+// Share of the budget from integer cents: basis points, rounded half up, shown with two decimals.
+const share = (part, whole) => whole ? `${(Math.round(part * 10000 / whole) / 100).toFixed(2)}%` : '0.00%';
 const money = value => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', minimumFractionDigits: value % 100 ? 2 : 0, maximumFractionDigits: 2 }).format((value || 0) / 100);
 
 export default class CommonGround extends MkFrame.Component {
   constructor(options = {}) {
-    super({ ...options, template, state: { view: 'projects', loading: true, busy: false, error: '', notice: '', d: { rounds: [] }, projectId: null, countId: null, resultId: null, choices: [], editor: null, draft: {}, epoch: 0, query: '' } });
+    super({ ...options, template, state: { view: 'projects', loading: true, busy: false, error: '', notice: '', d: { rounds: [] }, projectId: null, countId: null, resultId: null, choices: [], editor: null, draft: {}, epoch: 0, query: '', loadFailed: false, stampBallot: false } });
     this.api = new CommonGroundAPI(); this.roundId = Number(sessionStorage.getItem('commons-round')) || null;
-    this.router = new MkFrame.Router({ notFound: () => this.setState({ view: 'missing', loading: false }) });
-    this.router.onError = error => this.fail(error); this.onError = this.router.onError;
+    this.router = new MkFrame.Router({ notFound: () => this.setState({ view: 'missing', loading: false, error: '', loadFailed: false }) });
+    // Only route loads offer Retry; action errors keep the current view and any typed input.
+    this.router.onError = error => this.fail(error, true); this.onError = this.router.onError;
     for (const view of ['projects', 'ballot', 'allocation', 'facilitator', 'history']) this.router.route(view === 'projects' ? '/' : `/${view}`, ctx => this.open(view, ctx));
     this.router.route('/project/:id', ctx => this.open('project', ctx));
   }
@@ -44,9 +48,15 @@ export default class CommonGround extends MkFrame.Component {
   onUnmount() { this.root.removeEventListener('keydown', this.keys); this.router.stop(); }
   render() { super.render(); this.root?.querySelectorAll('.masthead, .round-nav, footer, main > :not(.modal)').forEach(el => { el.inert = Boolean(this.state.editor); }); }
   async open(view, ctx = {}) {
-    this.setState({ view, loading: true, error: '', notice: '', editor: null });
+    const moved = view !== this.state.view || view === 'project';
+    this.setState({ view, loading: true, error: '', loadFailed: false, notice: this.flash || '', editor: null, stampBallot: false });
+    this.flash = '';
+    if (moved && this.hasOpened) { window.scrollTo(0, 0); this.root.querySelector('main')?.focus({ preventScroll: true }); }
+    this.hasOpened = true;
     if (view === 'project') {
-      const { record } = await this.api.request('GET', `/project_proposals/${ctx.params.id}`, { signal: ctx.signal });
+      let record;
+      try { ({ record } = await this.api.request('GET', `/project_proposals/${ctx.params.id}`, { signal: ctx.signal })); }
+      catch (error) { if (error.status !== 404) throw error; await this.load(ctx.signal); this.setState({ view: 'missing' }); return; }
       this.roundId = record.round_id; this.setState({ projectId: record.id });
     }
     await this.load(ctx.signal);
@@ -63,10 +73,11 @@ export default class CommonGround extends MkFrame.Component {
     if (!sameBallot) this.unsavedChoices = false;
     this.setState({ d, loading: false, choices, epoch: this.state.epoch + 1 });
   }
-  fail(error) {
+  fail(error, canRetry = false) {
     if (error.name === 'AbortError') return;
     const detail = Object.entries(error.data?.details || {}).map(([key, val]) => `${key}: ${[].concat(val).join(', ')}`).join(' · ');
-    this.setState({ error: [error.message, detail].filter(Boolean).join(' — '), loading: false });
+    this.setState({ error: [error.message, detail].filter(Boolean).join(' — '), loading: false, loadFailed: canRetry });
+    if (!canRetry) this.root?.querySelector('.editor-error, .action-error')?.scrollIntoView({ block: 'nearest' });
   }
   async mutate(callback) {
     if (this.state.busy) return;
@@ -112,7 +123,13 @@ export default class CommonGround extends MkFrame.Component {
     const allocations = (d.allocations || []).filter(a => a.count_id === count?.id).sort((a, b) => a.rank - b.rank);
     const canVote = d.user?.role === 'member' && d.round?.status === 'voting' && !d.submitted;
     const changed = JSON.stringify([...choices].sort()) !== JSON.stringify(d.draft ? JSON.parse(d.draft.choices).sort() : []);
-    return { ...super.locals(), art, money, projects, project: projects.find(p => p.id === projectId), rules, count, result, allocations, canVote, changed,
+    const manifest = result ? JSON.parse(result.manifest) : null, latestResult = d.results?.at(-1);
+    const timeline = [...(d.counts || []).map(c => ({ kind: 'count', key: 'c' + c.id, at: c.created_at, item: c })), ...(d.results || []).map(r => ({ kind: 'result', key: 'r' + r.id, at: r.created_at, item: r }))]
+      .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+    const fundedTotal = allocations.filter(a => a.funded).reduce((sum, a) => sum + a.cost_cents, 0);
+    return { ...super.locals(), art, money, exact, share, projects, manifest, latestResult, timeline, fundedTotal,
+      maxApprovals: Math.max(1, ...allocations.map(a => a.approvals)),
+      approved: id => choices.includes(id), project: projects.find(p => p.id === projectId), rules, count, result, allocations, canVote, changed,
       facilitator: d.user?.role === 'facilitator', image: key => art[key] || garden,
       filtered: projects.filter(p => `${p.title} ${p.category}`.toLowerCase().includes(query.toLowerCase())),
       selectedProjects: projects.filter(p => choices.includes(p.id)), selectedCost: projects.filter(p => choices.includes(p.id)).reduce((sum, p) => sum + (p.cost?.amount_cents || 0), 0),
@@ -121,6 +138,7 @@ export default class CommonGround extends MkFrame.Component {
       projectArt: id => art[projects.find(p => p.id === id)?.asset_key] || garden,
       form: editor ? { ...editor.defaults, ...this.state.draft } : {},
       date: value => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+      when: value => new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
       number: n => String(n).padStart(2, '0'),
       decision: id => (d.ballot_decisions || []).filter(b => b.ballot_id === id).at(-1),
       tie: entry => allocations.filter(a => a.approvals === entry.approvals).length > 1,
@@ -129,12 +147,23 @@ export default class CommonGround extends MkFrame.Component {
   actions = {
     skip(event) { event.preventDefault(); this.root.querySelector('main').focus(); },
     retry() { return this.router.handleNavigation(); },
-    round(event, select) { this.roundId = Number(select.value); this.setState({ countId: null, resultId: null }); if (this.state.view === 'project') this.router.navigate('/'); else return this.open(this.state.view); },
+    round(event, select) {
+      this.roundId = Number(select.value); this.setState({ countId: null, resultId: null });
+      if (this.state.view === 'project' || this.state.view === 'missing') return this.router.navigate('/');
+      return this.open(this.state.view).catch(error => this.fail(error, true));
+    },
+    inspectCount(event, button) { this.setState({ countId: Number(button.dataset.id) }); this.router.navigate('/allocation'); },
     edit(event, button) { this.trigger = button; const editor = this.editorFor(button.dataset.kind, Number(button.dataset.id) || null); this.setState({ editor, draft: {}, error: '', epoch: this.state.epoch + 1 }); requestAnimationFrame(() => this.root.querySelector('.editor input, .editor select, .editor textarea, .editor button[type=submit]')?.focus()); },
     close() { this.setState({ editor: null, draft: {}, error: '' }); if (this.trigger?.isConnected) this.trigger.focus(); },
     remember(event, input) { this.state.draft = values(input.closest('form')); },
     demo(event, button) { const admin = button.dataset.role === 'facilitator'; this.setState({ draft: { email: admin ? 'facilitator@commonground.test' : 'neighbor@commonground.test', password: admin ? 'commons275208' : 'neighbor275208' }, epoch: this.state.epoch + 1 }); },
-    toggle(event, button) { this.unsavedChoices = true; const id = Number(button.dataset.id), choices = this.state.choices; this.setState({ choices: choices.includes(id) ? choices.filter(x => x !== id) : [...choices, id], notice: '', error: '' }); },
+    toggle(event, input) {
+      const d = this.state.d;
+      if (!(d.user?.role === 'member' && d.round?.status === 'voting' && !d.submitted)) return;
+      this.unsavedChoices = true; const id = Number(input.dataset.id), choices = this.state.choices;
+      const on = input.type === 'checkbox' ? input.checked : !choices.includes(id);
+      this.setState({ choices: on ? [...new Set([...choices, id])] : choices.filter(x => x !== id), notice: '', error: '' });
+    },
     saveBallot() { return this.mutate(async () => { await this.api.act('save_draft', { id: this.roundId, version: this.state.d.draft?.version || 0, choices: JSON.stringify(this.state.choices) }); this.unsavedChoices = false; await this.load(); this.setState({ notice: 'Your ballot draft is saved. You can review it before submitting.' }); }); },
     save(event, form) {
       this.state.draft = values(form); const editor = this.state.editor;
@@ -151,9 +180,8 @@ export default class CommonGround extends MkFrame.Component {
         if (editor.kind === 'submit') this.unsavedChoices = false;
         if (editor.kind === 'round') this.roundId = result.id;
         if (editor.kind === 'count') this.setState({ countId: result.record.id });
-        await this.load(); this.setState({ editor: null, draft: {}, notice: editor.kind === 'submit' ? 'Your approval ballot is submitted and preserved.' : 'Saved in the neighborhood record.' });
-        if (editor.kind === 'count') this.router.navigate('/allocation');
-        if (editor.kind === 'publish') this.router.navigate('/history');
+        await this.load(); this.setState({ editor: null, draft: {}, stampBallot: editor.kind === 'submit', notice: editor.kind === 'submit' ? 'Your approval ballot is submitted and preserved.' : 'Saved in the neighborhood record.' });
+        if (editor.kind === 'count' || editor.kind === 'publish') { this.flash = this.state.notice; this.router.navigate(editor.kind === 'count' ? '/allocation' : '/history'); }
       });
     },
     logout() { return this.mutate(async () => { await this.api.request('DELETE', '/sessions/current', { data: {} }); this.unsavedChoices = false; this.setState({ choices: [] }); await this.load(); this.router.navigate('/'); }); },

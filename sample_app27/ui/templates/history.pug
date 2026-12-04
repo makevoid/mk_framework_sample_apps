@@ -1,49 +1,79 @@
 .page-heading
   div
-    p.eyebrow A RECORD WE CAN RETURN TO
-    h1 Shared decisions.<br>Visible history.
+    p.eyebrow A record we can return to
+    h1 Shared decisions.<br><em>Visible history.</em>
     p Published results preserve their rules, count and explanation. A correction supersedes an earlier result without erasing it.
-  a.button.secondary(href='#/allocation') Follow the count ↗
+  a.button.secondary(href='#/allocation') Open the results board
 if !result
-  .empty
-    h2 No result has been published yet.
+  .state-panel.compact
+    p.state-title No result has been published yet.
     p The voting round and its allocation review are still in progress.
 else
-  .result-tabs
-    each saved in d.results
-      button(type='button' data-click='selectResult' data-id=saved.id data-key=saved.id class=result.id === saved.id ? 'selected' : '' aria-pressed=result.id === saved.id ? 'true' : 'false')
-        span= 'RESULT ' + number(saved.id)
-        strong= saved.title
-        small= saved.id === d.results.at(-1).id ? 'Current' : 'Superseded'
-  .result-record
-    .result-heading
-      div
-        p.eyebrow= 'PRESERVED / ' + date(result.created_at)
-        h2= result.title
-      span.status-pill= result.id === d.results.at(-1).id ? 'Current published result' : 'Earlier result / preserved'
-    p.result-reason= result.reason
-    if result.supersedes_id
-      .supersedes= 'This result supersedes result ' + number(result.supersedes_id) + '. The earlier record remains available above.'
-    .result-facts
-      div
-        span Budget
-        strong= money(JSON.parse(result.manifest).rules.budget_cents)
-      div
-        span Ballots counted
-        strong= JSON.parse(result.manifest).included_count + ' / ' + JSON.parse(result.manifest).ballot_count
-      div
-        span Remaining
-        strong= money(JSON.parse(result.manifest).remaining_cents)
-    .result-projects
-      each entry in JSON.parse(result.manifest).allocations
-        .result-project(data-key=entry.id)
-          span= number(entry.rank)
-          h3= projectName(entry.project_id)
-          b= entry.approvals + ' approvals'
-          strong= entry.funded ? money(entry.cost_cents) + ' funded' : 'Skipped'
-    details.frozen-rules
-      summary The frozen rules and tie order
-      p Budget and project estimates froze when voting opened. Rank approval totals descending; use the priority below for ties; fund each project only if it fits the remaining budget.
-      each id, index in JSON.parse(result.manifest).rules.tie_order
-        p(data-key=id)= (index + 1) + '. ' + projectName(id)
-      small= 'Input fingerprint / ' + JSON.parse(result.manifest).fingerprint
+  .history-layout
+    section.timeline-wrap(aria-labelledby='timeline-title')
+      h2#timeline-title.timeline-title Recount history
+      p.fine-print Newest first. Select a publication to read it.
+      ol.timeline
+        each step in timeline
+          li.timeline-item(data-key=step.key class=step.kind + (step.kind === 'result' && step.item.id === result.id ? ' selected' : '') + (step.kind === 'result' && step.item.id !== latestResult.id ? ' superseded' : ''))
+            span.node(aria-hidden='true')
+            time(datetime=step.at)= when(step.at)
+            if step.kind === 'result'
+              button.timeline-card(type='button' data-click='selectResult' data-id=step.item.id aria-pressed=step.item.id === result.id ? 'true' : 'false')
+                span.kind= 'Result ' + number(step.item.id) + (step.item.id === latestResult.id ? ' · current' : ' · superseded')
+                strong= step.item.title
+                if step.item.supersedes_id
+                  small= 'Supersedes result ' + number(step.item.supersedes_id)
+            else
+              .timeline-card.count-card
+                span.kind= 'Count ' + number(step.item.id)
+                span.figure= exact(step.item.remaining_cents) + ' left unallocated'
+                button.text-button(type='button' data-click='inspectCount' data-id=step.item.id aria-label='Inspect count ' + number(step.item.id) + ' on the results board') Inspect count
+    article.result-record(aria-labelledby='result-title' class=result.id === latestResult.id ? '' : 'superseded')
+      .result-heading
+        div
+          p.eyebrow= 'Result ' + number(result.id) + ' · preserved ' + date(result.created_at)
+          h2#result-title= result.title
+        span.status-pill(class=result.id === latestResult.id ? 'published' : 'superseded')= result.id === latestResult.id ? 'Current result' : 'Superseded · preserved'
+      p.result-reason= result.reason
+      if result.supersedes_id
+        p.supersedes= 'This result supersedes result ' + number(result.supersedes_id) + '. The earlier record stays in the history.'
+      dl.result-facts
+        div
+          dt Budget
+          dd.figure= exact(manifest.rules.budget_cents)
+        div
+          dt Ballots counted
+          dd.figure= manifest.included_count + ' of ' + manifest.ballot_count
+        div
+          dt Unallocated
+          dd.figure= exact(manifest.remaining_cents)
+      table.result-table
+        caption.sr-only Allocation in this result, in count order
+        thead
+          tr
+            th(scope='col') #
+            th(scope='col') Idea
+            th.num(scope='col') Approvals
+            th.num(scope='col') Cost
+            th.num(scope='col') Share
+            th(scope='col') Outcome
+        tbody
+          each entry in manifest.allocations
+            tr(data-key=entry.id class=entry.funded ? 'funded' : 'skipped')
+              td.figure= number(entry.rank)
+              th(scope='row')= projectName(entry.project_id)
+              td.num.figure= entry.approvals
+              td.num.figure= exact(entry.cost_cents)
+              td.num.figure= share(entry.cost_cents, manifest.rules.budget_cents)
+              td
+                span.outcome= entry.funded ? '✓ Funded' : '↷ Skipped'
+      details.frozen-rules
+        summary The frozen rules and tie order
+        p Budget and project estimates froze when voting opened. Rank approval totals descending; use the priority below for ties; fund each project only if it fits the remaining budget.
+        ol
+          each id in manifest.rules.tie_order
+            li(data-key=id)= projectName(id)
+        p.fingerprint
+          span Input fingerprint
+          code= manifest.fingerprint

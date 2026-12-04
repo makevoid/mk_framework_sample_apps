@@ -55,7 +55,7 @@ else if view === 'source' && source
     p Edits keep this source linked to its claims and make earlier reviews require another check. Published snapshots retain the source text they were sealed with.
     if confirmDelete
       p Delete this source? Linked evidence is protected.
-      button.quiet(type='button' data-click='remove' data-resource='sources' data-record=source.id disabled=busy) Delete source
+      button.quiet(type='button' data-click='remove' data-resource='sources' data-record=source.id aria-disabled=String(busy)) Delete source
       button.quiet(type='button' data-click='cancelDelete') Keep it
     else
       button.quiet(type='button' data-click='askDelete') Delete unused source
@@ -89,4 +89,4 @@ else
       textarea(name='excerpt' required rows='12' maxlength='5000' placeholder='Keep the relevant words and context together…')= draft.excerpt
     .accession-save
       p= source ? 'Changes invalidate reviews that used an earlier version of this source.' : 'You can attach this source to claims at the review desk.'
-      button.button(type='submit' disabled=busy)= source ? 'Save amended record ↗' : 'File this source ↗'
+      button.button(type='submit' aria-disabled=String(busy))= source ? 'Save amended record ↗' : 'File this source ↗'

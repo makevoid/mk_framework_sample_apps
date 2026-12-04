@@ -12,12 +12,18 @@ if view === 'story'
       strong= d.section.name
       p= 'By ' + d.story.reporter
       hr
-      span.status(class=d.blockers.length ? 'attention' : 'verified')= d.blockers.length ? 'Checks outstanding' : d.revision.status
+      span.proof(class=d.blockers.length ? 'attention' : 'verified')
+        span.proof-glyph(aria-hidden='true')= proof(d.blockers.length ? 'attention' : 'verified')
+        = d.blockers.length ? 'Checks outstanding' : d.revision.status
       p= wordCount(d.revision.body) + ' words / R' + d.revision.number
       a.text-link(href='#/story/' + d.story.id + '/review') Open review desk →
       .margin-note Every claim has a source. Every decision leaves a record.
     .story-manuscript
-      p.kicker= 'EDITION ' + stamp(d.edition.issue_number) + ' / ' + d.section.name
+      p.galley-slug
+        span= 'GALLEY ' + stamp(d.story.id)
+        span= 'EDITION ' + stamp(d.edition.issue_number)
+        span= d.section.name
+        span= 'R' + d.revision.number + ' · ' + d.revision.status
       h1= d.revision.title
       p.standfirst= d.revision.standfirst
       if d.media.length
@@ -33,10 +39,11 @@ if view === 'story'
         h2 On the record
         span= stamp(d.claims.length)
       each claim, index in d.claims
-        a.margin-claim(href='#/story/' + d.story.id + '/review' data-key=claim.id)
+        a.margin-claim(href='#/story/' + d.story.id + '/review' data-key=claim.id class='is-' + claim.state)
+          span.margin-mark(aria-hidden='true')= proof(claim.state)
           small= 'CLAIM ' + stamp(index + 1)
           p= claim.text
-          span.status(class=claim.state)= claimLabel(claim.state)
+          span.proof(class=claim.state)= claimLabel(claim.state)
       if !d.claims.length
         p No claims recorded yet. Add the facts that need checking at the review desk.
   section.revision-archive
@@ -48,7 +55,10 @@ if view === 'story'
         summary
           span= 'R' + revision.number
           strong= revision.title
-          small= revision.status + ' / ' + date(revision.created_at)
+          small
+            svg.lock(viewBox='0 0 16 16' width='12' height='12' aria-hidden='true' focusable='false')
+              path(d='M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7h1zm2 0h4V5a2 2 0 0 0-4 0v2z')
+            = 'Filed, unchanged · ' + revision.status + ' / ' + date(revision.created_at)
         p= revision.standfirst
         .prose
           each paragraph, index in paragraphs(revision.body)
@@ -69,7 +79,7 @@ else if view === 'write'
         dd= 'R' + d.revision.number
       p.margin-note Saving creates a new revision. Claims and image references carry forward for a fresh review.
       if d.edition.status === 'planning' || d.correction
-        button.button(type='submit' disabled=busy) Save new revision ↗
+        button.button(type='submit' aria-disabled=String(busy)) Save new revision ↗
       else
         p This issue is published. Start a correction from its publication record.
     .writing-paper
@@ -100,24 +110,41 @@ else if view === 'review'
         form(data-submit='operation' data-operation='approve' data-form='approve')
           input(type='hidden' name='id' value=d.revision.id)
           input(type='hidden' name='version' value=d.revision.version)
-          button.button(type='submit' disabled=busy) Approve manuscript ↗
+          button.button(type='submit' aria-disabled=String(busy)) Approve manuscript ↗
       else
-        span.status.verified Editorially approved
+        span.proof.verified
+          span.proof-glyph(aria-hidden='true') ✓
+          | Editorially approved
+  ul.proof-key(aria-label='Claim states')
+    li.proof.verified
+      span.proof-glyph(aria-hidden='true') ✓
+      = claimLabel('verified') + ' · ' + d.claims.filter(c => c.state === 'verified').length
+    li.proof.unreviewed
+      span.proof-glyph(aria-hidden='true') ?
+      = claimLabel('unreviewed') + ' · ' + d.claims.filter(c => c.state === 'unreviewed').length
+    li.proof.stale
+      span.proof-glyph(aria-hidden='true') ↻
+      = claimLabel('stale') + ' · ' + d.claims.filter(c => c.state === 'stale').length
+    li.proof.rejected
+      span.proof-glyph(aria-hidden='true') ✗
+      = claimLabel('rejected') + ' · ' + d.claims.filter(c => c.state === 'rejected').length
   .review-instructions
     p Attach the supporting source, compare its notes with the claim, and record a decision. Changed source material requires another review.
     form.source-finder(data-submit='findSources')
       label
         span.sr-only Find a source to attach
         input(name='q' type='search' placeholder='Find a source to attach…')
-      button.quiet(type='submit' disabled=busy) Find
+      button.quiet(type='submit' aria-disabled=String(busy)) Find
     a.text-link(href='#/source/new') + New source
   each claim, index in d.claims
     - const review = form('review-' + claim.id, { reviewer: '', result: 'verified', notes: '' })
-    article.claim-review(data-key=claim.id)
+    article.claim-review(data-key=claim.id class='is-' + claim.state)
       .claim-number
         span= stamp(index + 1)
         small CLAIM
-        span.status(class=claim.state)= claimLabel(claim.state)
+        span.proof-stamp(class=claim.state)
+          span.proof-glyph(aria-hidden='true')= proof(claim.state)
+          = claimLabel(claim.state)
       .claim-evidence
         blockquote= claim.text
         if d.revision.status === 'draft'
@@ -129,7 +156,7 @@ else if view === 'review'
               label
                 span Claim wording
                 textarea(name='text' required maxlength='5000')= form('edit-claim-' + claim.id, claim).text
-              button.quiet(type='submit' disabled=busy) Save wording
+              button.quiet(type='submit' aria-disabled=String(busy)) Save wording
         each source in claim.sources
           .source-excerpt(data-key=source.id)
             a(href='#/source/' + source.id)= source.name + ' ↗'
@@ -140,7 +167,7 @@ else if view === 'review'
                 input(type='hidden' name='id' value=claim.id)
                 input(type='hidden' name='version' value=claim.version)
                 input(type='hidden' name='source_id' value=source.id)
-                button.quiet(type='submit' disabled=busy) Detach source
+                button.quiet(type='submit' aria-disabled=String(busy)) Detach source
         if !claim.sources.length
           p.no-evidence No supporting source attached yet.
         if d.revision.status === 'draft'
@@ -153,7 +180,7 @@ else if view === 'review'
                 option(value='') Choose supporting source
                 each source in sources.filter(s => !claim.sources.some(c => c.id === s.id))
                   option(value=source.id)= source.name
-            button.quiet(type='submit' disabled=busy) Attach +
+            button.quiet(type='submit' aria-disabled=String(busy)) Attach +
       .review-verdict
         p.kicker EDITOR’S FINDING
         form.verdict-form(data-submit='operation' data-operation='review_claim' data-form='review-' + claim.id data-input='remember' data-change='remember')
@@ -174,10 +201,10 @@ else if view === 'review'
           label
             span Reviewed by
             input(name='reviewer' value=review.reviewer required maxlength='100' placeholder='Your name')
-          button(type='submit' disabled=busy) Record finding
+          button(type='submit' aria-disabled=String(busy)) Record finding
         if claim.findings.length
           details.finding-history
-            summary= claim.findings.length + ' recorded findings'
+            summary= claim.findings.length + (claim.findings.length === 1 ? ' recorded finding' : ' recorded findings') + ' · append-only'
             each finding in claim.findings
               .finding(data-key=finding.id)
                 strong= finding.result + ' / ' + finding.reviewer
@@ -191,7 +218,7 @@ else if view === 'review'
       label
         span.sr-only New factual claim
         textarea(name='text' required maxlength='5000' rows='2' placeholder='Write one specific, verifiable claim…')= form('add-claim').text || ''
-      button(type='submit' disabled=busy) Add claim
+      button(type='submit' aria-disabled=String(busy)) Add claim
   section.media-review
     .rule-heading
       h2 Pictures & permissions
@@ -204,7 +231,10 @@ else if view === 'review'
           figcaption= media.credit
         .media-caption
           h3= media.name
-          span.status(class=(media.permissions[0] || {}).decision === 'cleared' ? 'verified' : 'attention')= (media.permissions[0] || {}).decision || 'Awaiting clearance'
+          - const decision = (media.permissions[0] || {}).decision
+          span.proof(class=decision === 'cleared' ? 'verified' : decision === 'denied' ? 'rejected' : 'unreviewed')
+            span.proof-glyph(aria-hidden='true')= proof(decision || 'unreviewed')
+            = decision === 'cleared' ? 'Cleared' : decision === 'denied' ? 'Permission denied' : 'Awaiting clearance'
           each entry in media.permissions
             p.permission-note(data-key=entry.id)= entry.reviewer + ': ' + entry.notes + ' (' + entry.decision + ')'
         form.permission-form(data-submit='operation' data-operation='record_permission' data-form='permission-' + media.id data-input='remember' data-change='remember')
@@ -221,7 +251,7 @@ else if view === 'review'
           label
             span Reviewed by
             input(name='reviewer' value=permission.reviewer required maxlength='100')
-          button(type='submit' disabled=busy) Record permission
+          button(type='submit' aria-disabled=String(busy)) Record permission
     if d.revision.status === 'draft'
       details.add-picture
         summary + Attach an image from the local picture desk
@@ -240,7 +270,7 @@ else if view === 'review'
           label
             span Credit line
             input(name='credit' value=mediaDraft.credit required maxlength='5000')
-          button(type='submit' disabled=busy) Attach image
+          button(type='submit' aria-disabled=String(busy)) Attach image
   if d.correction
     section.correction-banner
       p.kicker CORRECTION IN PROGRESS
@@ -249,4 +279,4 @@ else if view === 'review'
       form(data-submit='operation' data-operation='publish_correction' data-form='publish-correction')
         input(type='hidden' name='id' value=d.correction.id)
         input(type='hidden' name='version' value=d.edition.version)
-        button.button(type='submit' disabled=busy) Publish the approved correction ↗
+        button.button(type='submit' aria-disabled=String(busy)) Publish the approved correction ↗

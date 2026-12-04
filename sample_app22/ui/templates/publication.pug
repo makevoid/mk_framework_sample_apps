@@ -1,4 +1,10 @@
 section.publication-heading
+  p.plate-lock.is-centered
+    svg.lock(viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false')
+      path(d='M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7h1zm2 0h4V5a2 2 0 0 0-4 0v2z')
+    span
+      strong Locked plate
+      |  Sealed record — read-only, cannot be edited
   p.kicker= 'SEALED PUBLICATION / NO. ' + stamp(publication.number)
   h1= publication.manifest.edition.name
   p= publication.manifest.edition.theme
@@ -8,7 +14,10 @@ section.publication-heading
 .publication-pages
   each page in publication.manifest.pages
     article.published-story(data-key=page.page_number)
-      .published-folio= stamp(page.page_number)
+      .published-folio
+        span.sr-only Page
+        = stamp(page.page_number)
+        small.sealed-tag(aria-hidden='true') SEALED
       div
         p.kicker= page.section.name + ' / ' + page.story.reporter + ' / R' + page.revision.number
         h2= page.revision.title
@@ -23,7 +32,10 @@ section.publication-heading
         if page.correction_reason
           p.correction-note= 'Correction: ' + page.correction_reason
         details.frozen-evidence
-          summary Evidence & permission record
+          summary
+            svg.lock(viewBox='0 0 16 16' width='12' height='12' aria-hidden='true' focusable='false')
+              path(d='M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7h1zm2 0h4V5a2 2 0 0 0-4 0v2z')
+            | Sealed evidence & permission record
           each claim in page.claims
             h3= claim.text
             each source in claim.sources
@@ -33,7 +45,7 @@ section.publication-heading
           each media in page.media
             p= media.name + ' / ' + (media.permission ? media.permission.decision + ': ' + media.permission.notes : 'No permission record')
         details.correction-form-wrap
-          summary Record a correction to this story
+          summary Record a correction to this story (opens a new revision)
           - const current = stories.find(s => s.id === page.story.id)
           if current
             - const correction = form('correction-' + page.story.id, { title: current.revision.title, standfirst: current.revision.standfirst, body: current.revision.body, reason: '' })
@@ -54,6 +66,6 @@ section.publication-heading
                 span Corrected manuscript
                 textarea(name='body' required rows='8' maxlength='50000')= correction.body
               p A new revision goes through evidence and image review before a corrected publication can be sealed.
-              button(type='submit' disabled=busy) Begin correction review ↗
+              button(type='submit' aria-disabled=String(busy)) Begin correction review ↗
           else
             p Open this publication’s issue from the selector to work on its corrections.

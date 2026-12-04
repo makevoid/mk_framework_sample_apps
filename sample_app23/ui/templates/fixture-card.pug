@@ -1,20 +1,26 @@
-a.fixture-card(data-key=f.id href='#/match/' + f.id)
+a.fixture-card(data-key=f.id href='#/match/' + f.id aria-label=fixtureLabel(f) class='is-' + statusKind(f))
   .fixture-meta
-    span= 'MW ' + String(f.round).padStart(2,'0') + ' · ' + date(f.starts_at)
-    span.status(class=f.result && f.result.status === 'disputed' ? 'warning' : '')= statusLabel(f)
+    span= roundName(f) + ' · ' + date(f.starts_at)
+    span.status(class='status-' + statusKind(f))= statusLabel(f)
   .versus
     .side.home-side
       span.crest(style='--club:' + f.home.color)= f.home.code
       strong= f.home.name
     .score
       if f.result
-        b= f.result.home_score + ' : ' + f.result.away_score
+        span.board
+          span.digit= f.result.home_score
+          span.sep :
+          span.digit= f.result.away_score
       else
-        b= time(f.starts_at)
-      small= f.result ? 'MATCH RECORD' : 'KICKOFF · UTC'
+        span.kickoff= time(f.starts_at)
+      small= f.result ? (f.result.status === 'confirmed' ? 'Full time' : 'Unconfirmed') : 'Kickoff · UTC'
     .side.away-side
       span.crest(style='--club:' + f.away.color)= f.away.code
       strong= f.away.name
   .fixture-bottom
-    span= f.venue.name
-    span= f.conflicts.length ? '⚠ Schedule conflict' : 'Match centre ↗'
+    span.venue= f.venue.name
+    if f.conflicts.length
+      span.conflict ⚠ Schedule conflict
+    else
+      span.go Match centre ↗

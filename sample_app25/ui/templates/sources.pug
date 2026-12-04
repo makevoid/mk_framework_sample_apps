@@ -1,7 +1,8 @@
 section.page-heading
   div
-    p.eyebrow THE EVIDENCE ARCHIVE
-    h1 A source, before a story.
+    p.eyebrow The evidence archive
+    h1 A source,
+      em before a story.
     p Keep the record, its provenance and your interpretation distinct.
   button(type='button' data-click='edit' data-kind='source') Accession a source +
 .source-grid
@@ -15,16 +16,16 @@ section.page-heading
         h2= source.title
         p= source.notes
         .folder-actions
-          button.link-button(type='button' data-click='edit' data-kind='source' data-id=source.id) Correct source ↗
-          button.link-button(type='button' data-click='edit' data-kind='excerpt' data-id=source.id) Transcribe excerpt +
+          button.link-button(type='button' data-click='edit' data-kind='source' data-id=source.id aria-label='Correct source: ' + source.title) Correct source
+          button.link-button(type='button' data-click='edit' data-kind='excerpt' data-id=source.id aria-label='Transcribe an excerpt from ' + source.title) Transcribe excerpt +
         each excerpt in excerptsFor(source.id)
           .transcript(data-key=excerpt.id)
             span.eyebrow= excerpt.locator + ' / VERSION ' + excerpt.version
             blockquote= excerpt.text
-            button.link-button(type='button' data-click='edit' data-kind='excerpt' data-id=excerpt.id data-existing='true') Correct transcription ↗
+            button.link-button(type='button' data-click='edit' data-kind='excerpt' data-id=excerpt.id data-existing='true' aria-label='Correct transcription ' + excerpt.locator) Correct transcription
         if !excerptsFor(source.id).length
           p.muted No excerpts transcribed yet.
-          button.link-button(type='button' data-click='remove' data-resource='sources' data-id=source.id data-version=source.version disabled=busy) Delete unused source
+          button.link-button(type='button' data-click='remove' data-resource='sources' data-id=source.id data-version=source.version aria-disabled=String(busy)) Delete unused source
   if !d.sources.length
     .empty
       h2 What does the record actually say?

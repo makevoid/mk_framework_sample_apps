@@ -14,7 +14,7 @@ a.back-link(href='#/operations') ← League office
             each option in field.options
               option(data-key=option.id value=option.id selected=String(field.value) === String(option.id))= option.name
         else
-          input(type=field.type name=field.name value=field.type === 'datetime-local' ? datetime(field.value) : field.value required maxlength='2000' min='0' max=field.name === 'shirt_number' ? '99' : '10')
+          input(type=field.type name=field.name value=field.type === 'datetime-local' ? datetime(field.value) : field.value required maxlength=field.type === 'text' ? (field.name === 'code' ? '4' : '2000') : null pattern=field.name === 'code' ? '[A-Z]{2,4}' : null title=field.name === 'code' ? '2–4 uppercase letters, e.g. NTH' : null min=field.type === 'number' ? '0' : null max=field.type === 'number' ? (field.name === 'shirt_number' ? '99' : '10') : null)
     button.primary(type='submit' disabled=busy)= editor ? 'Save changes →' : 'Add ' + resourceLabel + ' →'
     if editor
       if confirmDelete

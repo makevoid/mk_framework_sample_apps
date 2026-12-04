@@ -1,29 +1,46 @@
 .page-heading
   div
-    p.eyebrow THE PLAY NOTEBOOK
+    p.eyebrow § 4 · The play notebook
     h1 Every table tells you something.
-    p Sessions stay connected to the exact prototype, setup and questions used.
+    p.lede Sessions stay tied to the exact prototype, setup and questions they used.
   button(type='button' data-click='edit' data-kind='start' disabled=!d.prototypes.length || !d.scenarios.length) Start a session +
 .session-banner
   img(src=art.tabletop alt='' width='1536' height='1024')
   div
-    span.eyebrow MANUALLY PLAYED. CAREFULLY RECORDED.
-    h2 Test the choices.
-    h2.emphasis Not the players.
-form.session-search(data-submit='search')
-  label.sr-only(for='session-search') Search sessions
-  input#session-search(name='q' type='search' value=query placeholder='Find a session…')
-  button.secondary(type='submit') Search
-.session-list
-  if !filteredSessions.length
-    .empty No matching sessions. Start a test or change your search.
-  each session in filteredSessions
-    a.session-row(href='#/session/' + session.id data-key=session.id)
-      span.session-number= count(session.id)
-      div
-        span.eyebrow= prototypeName(session.prototype_id)
-        h3= session.title
-        p= progress(session)
-      .session-row-end
-        span.pill(class=session.status)= session.status === 'open' ? 'At the table' : 'Closed'
-        span= date(session.created_at) + ' ↗'
+    span.eyebrow Manually played. Carefully recorded.
+    p.banner-title Test the choices.
+      em Not the players.
+form.session-search(data-submit='search' data-key='session-search' role='search')
+  label(for='session-search') Find a session
+  .search-row
+    input#session-search(name='q' type='search' value=query placeholder='Session title…' maxlength='100')
+    button.secondary(type='submit') Search
+p.result-count(aria-live='polite')= query ? filteredSessions.length + ' of ' + d.sessions.length + ' sessions match “' + query + '”' : d.sessions.length + (d.sessions.length === 1 ? ' session' : ' sessions')
+if !d.sessions.length
+  .state-panel.small-empty
+    +die(2)
+    h2 No sessions yet.
+    p Start a session from a prototype and a test setup.
+else if !filteredSessions.length
+  .state-panel.small-empty
+    +die(1)
+    h2= 'Nothing matches “' + query + '”.'
+    button.secondary(type='button' data-click='clearSearch') Clear search
+else
+  ol.session-list
+    each session in filteredSessions
+      li(data-key=session.id)
+        a.session-row(href='#/session/' + session.id)
+          span.session-number(aria-hidden='true')= 'S' + count(session.id)
+          span.row-main
+            span.eyebrow= prototypeName(session.prototype_id)
+            span.session-title= session.title
+            span.session-progress= progress(session)
+          span.session-row-end
+            span.status(class=session.status)
+              if session.status === 'open'
+                span.dot(aria-hidden='true')
+                | At the table
+              else
+                +seal('Closed')
+            span.session-date= date(session.created_at)

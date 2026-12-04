@@ -1,53 +1,80 @@
 .commons
-  a.skip(href='#main' data-click='skip') Skip to neighborhood
+  a.skip(href='#main' data-click='skip') Skip to the main content
   header.masthead
-    a.brand(href='#/')
-      span.brand-icon ◒
-      span common<br>ground
-    p.brand-note A LITTLE MORE NEIGHBORHOOD.
+    a.brand(href='#/' aria-label='Common Ground, the neighborhood ideas')
+      span.brand-seal(aria-hidden='true') ◒
+      span.brand-words
+        span.brand-name Common Ground
+        span.brand-sub Willow Quarter · participatory budget
     .account-area
       a.collection(href='/samples.html') The collection ↗
       if d.user
-        span.account-name= d.user.name
+        span.account-name(title=d.user.name)= d.user.name
         button.text-button(type='button' data-click='logout') Sign out
       else
-        button.secondary(type='button' data-click='edit' data-kind='login') Sign in ↗
+        button.secondary.small-button(type='button' data-click='edit' data-kind='login') Sign in
   nav.round-nav(aria-label='Round navigation')
     .round-switch
-      label.sr-only(for='round-select') Current budget round
+      label(for='round-select') Round
       select#round-select(data-controlled data-change='round')
         if !d.rounds.length
           option No open rounds
         each round in d.rounds
           option(data-key=round.id value=round.id selected=d.round && d.round.id === round.id)= round.name
     .nav-links
-      a(href='#/' class=view === 'projects' || view === 'project' ? 'active' : '') The ideas
-      a(href='#/ballot' class=view === 'ballot' ? 'active' : '') Your ballot
-      a(href='#/allocation' class=view === 'allocation' ? 'active' : '') Follow the budget
-      a(href='#/history' class=view === 'history' ? 'active' : '') The public record
+      a(href='#/' class=view === 'projects' || view === 'project' ? 'active' : '' aria-current=view === 'projects' || view === 'project' ? 'page' : null)
+        span.nav-no(aria-hidden='true') 1
+        | The ideas
+      a(href='#/ballot' class=view === 'ballot' ? 'active' : '' aria-current=view === 'ballot' ? 'page' : null)
+        span.nav-no(aria-hidden='true') 2
+        | Your ballot
+      a(href='#/allocation' class=view === 'allocation' ? 'active' : '' aria-current=view === 'allocation' ? 'page' : null)
+        span.nav-no(aria-hidden='true') 3
+        | Results board
+      a(href='#/history' class=view === 'history' ? 'active' : '' aria-current=view === 'history' ? 'page' : null)
+        span.nav-no(aria-hidden='true') 4
+        | Public record
       if facilitator
-        a(href='#/facilitator' class=view === 'facilitator' ? 'active' : '') Round desk
+        a(href='#/facilitator' class=view === 'facilitator' ? 'active' : '' aria-current=view === 'facilitator' ? 'page' : null)
+          span.nav-no(aria-hidden='true') ✎
+          | Round desk
   main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
+    .live(role='status' aria-live='polite' data-key='notices')
+      if notice && !loading
+        .notice= notice
     if loading
-      .empty Opening the neighborhood…
-    else if error && !editor
-      .error(role='alert')
+      .state-panel.loading-panel
+        span.state-seal(aria-hidden='true') ◒
+        p.state-title Opening the neighborhood record…
+    else if error && loadFailed
+      .state-panel.error-panel(role='alert')
+        span.state-seal(aria-hidden='true') !
+        h1.state-title The record could not be opened.
         p= error
-        button(type='button' data-click='retry') Reload current records
+        p.state-hint Nothing you have saved is lost. Try loading the page again.
+        button(type='button' data-click='retry') Try again
     else if view === 'missing'
-      .empty This page is not in the neighborhood.
+      .state-panel.missing-panel
+        img(src=art.neighborhood alt='' width='1536' height='1024')
+        p.eyebrow Not on the map · 404
+        h1.state-title This page is not in the neighborhood.
+        p The link may be old, or the idea may belong to a round you cannot see.
+        a.button(href='#/') Back to the ideas
     else if !d.round
-      .empty.new-neighborhood
-        img(src=art.neighborhood alt='A miniature neighborhood of shared public spaces' width='1536' height='1024')
-        h1 A new conversation.
+      .state-panel.new-neighborhood
+        img(src=art.neighborhood alt='' width='1536' height='1024')
+        p.eyebrow Notice of poll · nothing posted yet
+        h1.state-title A new conversation.
         p There are no open rounds to explore yet.
         if facilitator
           button(type='button' data-click='edit' data-kind='round') Begin a round +
-        else
+        else if !d.user
           button(type='button' data-click='edit' data-kind='login') Sign in to the simulation
     else
-      if notice
-        .notice(role='status')= notice
+      if error && !editor
+        .action-error(role='alert')
+          strong That did not go through.
+          span= error
       if view === 'projects'
         include projects.pug
       if view === 'project'
@@ -62,6 +89,8 @@
         include facilitator.pug
     if editor
       include editor.pug
-  footer
-    span COMMON GROUND / A FICTIONAL LOCAL SIMULATION
-    p No real civic identity verification, secret-ballot guarantee or funding transfer.
+  footer.colophon
+    .colophon-seal(aria-hidden='true') ◒
+    div
+      p.colophon-title Common Ground · a fictional local simulation
+      p No real civic identity verification, secret-ballot guarantee or funding transfer. Every figure is stored in exact euro cents.

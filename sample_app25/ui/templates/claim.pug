@@ -1,18 +1,23 @@
 if dossier
   - const reviewState = state(dossier.id)
   .breadcrumb
-    a(href='#/') ← THE FAMILY ATLAS
-    span= 'CLAIM / ' + count(dossier.id)
-  section.claim-heading
+    a(href='#/')
+      span(aria-hidden='true') ← 
+      | The family atlas
+    span= 'Claim No. ' + count(dossier.id)
+  section.claim-heading(class='is-' + claimStatus(dossier))
     .claim-portraits
       img(src=image(people.find(p => p.id === dossier.parent_id).portrait) alt='' width='1024' height='1024')
-      span →
+      span(aria-hidden='true') →
       img(src=image(people.find(p => p.id === dossier.child_id).portrait) alt='' width='1024' height='1024')
     div
-      p.eyebrow A PROPOSED PARENT RELATIONSHIP
-      h1= personName(dossier.parent_id) + ' & ' + personName(dossier.child_id)
+      p.eyebrow A proposed parent relationship
+      h1
+        a(href='#/person/' + dossier.parent_id)= personName(dossier.parent_id)
+        span.claim-arrow  as parent of 
+        a(href='#/person/' + dossier.child_id)= personName(dossier.child_id)
       p= dossier.argument
-    span.badge(class=dossier.status)= dossier.status
+    +mark(claimStatus(dossier))
   .evidence-layout
     section.evidence-stack
       .section-heading
@@ -20,9 +25,9 @@ if dossier
         if dossier.status === 'proposed'
           button.secondary(type='button' data-click='edit' data-kind='evidence' disabled=!d.excerpts.length) Attach excerpt +
       each entry in reviewState.bundle.evidence
-        article.evidence-slip(data-key=entry.link.id)
+        article.evidence-slip(data-key=entry.link.id class='is-' + entry.link.stance)
           .slip-top
-            span.badge(class=entry.link.stance)= entry.link.stance
+            +mark(entry.link.stance)
             span.eyebrow= entry.source.reference
           blockquote= entry.excerpt.text
           .excerpt-citation
@@ -33,19 +38,26 @@ if dossier
             summary Provenance & reliability
             p= entry.source.notes
       if !reviewState.bundle.evidence.length
-        .empty
-          h2 The argument needs evidence.
+        .slip-empty
+          h3 The argument needs evidence.
           p Transcribe a source, then attach the excerpt that supports or contradicts this claim.
-          a.link-button(href='#/sources') Open the evidence archive ↗
+          a.link-button(href='#/sources') Open the evidence archive
     aside.research-verdict
-      p.eyebrow THE RESEARCHER’S INTERPRETATION
+      p.eyebrow The researcher’s interpretation
       h2 Evidence isn’t certainty.
       p Weigh supporting and conflicting records. Acceptance preserves your reasoning and the exact sources reviewed.
       .date-reasoning
-        span.eyebrow DATE REASONING
+        h3.eyebrow Date reasoning
         if reviewState.dates.minimum_age !== null && reviewState.dates.maximum_age !== null
-          strong= reviewState.dates.minimum_age + '–' + reviewState.dates.maximum_age + ' years'
-          p Possible parent age at birth, using the two recorded birth ranges.
+          strong= reviewState.dates.minimum_age === reviewState.dates.maximum_age ? reviewState.dates.minimum_age + ' years' : 'between ' + reviewState.dates.minimum_age + ' and ' + reviewState.dates.maximum_age + ' years'
+          span.age-bar(aria-hidden='true' style='--a0:' + Math.max(0, Math.min(100, reviewState.dates.minimum_age / 60 * 100)) + '%;--a1:' + Math.max(0, Math.min(100, reviewState.dates.maximum_age / 60 * 100)) + '%')
+            i
+            span.age-axis
+              span 0
+              span 20
+              span 40
+              span 60
+          p Possible parent age at the child’s birth, from the two recorded birth ranges.
         else
           strong Incomplete bounds
           p The recorded dates cannot establish a complete parent-age range.
@@ -53,11 +65,11 @@ if dossier
           p.warning The parent’s birth is entirely after the child’s. Revisit the dates.
       if reviewState.review
         .recorded-decision
-          span.badge(class=reviewState.review.decision)= reviewState.review.decision
+          +mark(reviewState.review.decision)
           p= reviewState.review.notes
           small= reviewState.review.reviewer + ' / ' + date(reviewState.review.created_at)
         if reviewState.stale
-          .warning Evidence has changed since this review. The original decision is preserved; propose a new claim to reconsider it.
+          p.warning(role='note') Evidence has changed since this review. The original decision is preserved; propose a new claim to reconsider it.
         details.frozen-review
           summary Inspect the original reviewed evidence
           - const frozen = JSON.parse(reviewState.review.evidence)
@@ -67,6 +79,11 @@ if dossier
               p= entry.source.title + ' / ' + entry.excerpt.locator
         button.secondary(type='button' data-click='edit' data-kind='claim') Propose a new reading
       else
-        button(type='button' data-click='edit' data-kind='review') Review this claim ↗
+        p.awaiting Awaiting a researcher’s decision. Nothing is concluded until it is reviewed.
+        button(type='button' data-click='edit' data-kind='review') Review this claim
 else
-  .empty This claim is not in the selected tree.
+  section.state-panel
+    span.state-glyph(aria-hidden='true') ?
+    p.eyebrow Not in this register
+    h1 This claim is not in the selected tree.
+    a.button-link(href='#/') Return to the family atlas

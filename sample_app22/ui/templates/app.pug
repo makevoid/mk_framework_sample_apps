@@ -1,36 +1,58 @@
 a.skip(href='#main' data-click='skip') Skip to content
 .edition-app
   header.masthead
-    a.brand(href='#/' aria-label='Edition newsroom') Edition
-      span.brand-period .
-    .masthead-note An independent point of view.
-      br
-      | A working newsroom.
-    .issue-switch
-      label(for='issue-choice') ON THE DESK
-      select#issue-choice(data-change='chooseIssue' aria-label='Current issue')
-        if !desk.editions.length
-          option No issues yet
-        each entry in desk.editions
-          option(value=entry.id selected=issue && issue.id === entry.id data-key=entry.id)= 'No. ' + stamp(entry.issue_number) + ' / ' + entry.name
+    .press-strip
+      span.reg-mark(aria-hidden='true')
+      span= issue ? 'PRESS DESK · ISSUE No. ' + stamp(issue.issue_number) : 'PRESS DESK · NO ISSUE OPEN'
+      if issue
+        span.press-state(class=issue.status === 'planning' ? 'is-open' : 'is-locked')= issue.status === 'planning' ? 'In planning · ' + filledCount + '/' + issue.page_count + ' pages set' : 'Sealed · locked plates'
+      span.press-local Local newsroom · fictional reporting
+    .nameplate
+      a.brand(href='#/' aria-label='Edition newsroom, the desk') Edition
+        span.brand-period .
+      .masthead-note An independent point of view.
+        br
+        | A working newsroom.
+      .issue-switch
+        label(for='issue-choice') ON THE DESK
+        select#issue-choice(data-change='chooseIssue')
+          if !desk.editions.length
+            option No issues yet
+          each entry in desk.editions
+            option(value=entry.id selected=issue && issue.id === entry.id data-key=entry.id)= 'No. ' + stamp(entry.issue_number) + ' / ' + entry.name + (entry.status === 'planning' ? '' : ' (sealed)')
   nav.topnav(aria-label='Newsroom navigation')
     .nav-links
       a(href='#/' aria-current=view === 'desk' ? 'page' : null) The desk
-      a(href='#/flatplan' aria-current=view === 'flatplan' ? 'page' : null) Issue flatplan
+      a(href='#/flatplan' aria-current=view === 'flatplan' ? 'page' : null) Flatplan
       a(href='#/pitches' aria-current=['pitches','pitch'].includes(view) ? 'page' : null) Pitch book
-      a(href='#/sources' aria-current=view.startsWith('source') ? 'page' : null) Source archive
+      a(href='#/sources' aria-current=view.startsWith('source') ? 'page' : null) Sources
     a.collection-link(href='/samples.html') All samples ↗
   main#main(tabindex='-1' aria-busy=String(loading || busy))
     if error
       .error-banner(role='alert')
+        span.proof-glyph(aria-hidden='true') ✗
         div
-          strong This change needs attention.
+          strong= loadFailed ? 'This record could not be opened.' : 'This change was not saved.'
           p= error
-        button.quiet(type='button' data-click='retry' disabled=busy) Reload current record
-    if notice
-      .notice(role='status')= notice
+          if !loadFailed
+            p.error-hint Your wording is still in the form below.
+        if loadFailed
+          button.quiet(type='button' data-click='retry') Try again
+    .live-status(role='status' data-key='notices')
+      if notice
+        p.notice
+          span.proof-glyph(aria-hidden='true') ✓
+          = notice
     if loading
-      .loading(role='status') Opening the newsroom record…
+      .loading(role='status')
+        span.loading-rule(aria-hidden='true')
+        | Pulling proofs from the newsroom record…
+    else if loadFailed
+      .empty-desk.failed-desk
+        p.kicker GALLEY MISSING
+        h1 Nothing to proof yet.
+        p The newsroom record did not arrive, so nothing is shown in its place. Try again, or return to the desk.
+        a.button(href='#/') Return to the desk
     else if !issue && !['issue', 'sources', 'source-edit', 'source'].includes(view)
       .empty-desk
         p.kicker THE FIRST ISSUE
@@ -53,8 +75,22 @@ a.skip(href='#main' data-click='skip') Skip to content
       include publication.pug
     else
       .empty-desk
+        p.kicker SPIKED
         h1 This page is not on the desk.
         a.button(href='#/') Return to the newsroom
   footer.colophon
     span EDITION / INDEPENDENT STORIES, CONSIDERED CAREFULLY.
+    span.proof-legend(role='group' aria-label='Proof marks')
+      span
+        b.proof-glyph(aria-hidden='true') ✓
+        |  verified
+      span
+        b.proof-glyph(aria-hidden='true') ?
+        |  awaiting
+      span
+        b.proof-glyph(aria-hidden='true') ↻
+        |  evidence changed
+      span
+        b.proof-glyph(aria-hidden='true') ✗
+        |  needs reporting
     span Local shared newsroom · Fictional reporting · No outbound publishing

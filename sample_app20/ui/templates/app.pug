@@ -198,7 +198,8 @@ mixin sprite(n)
                       button.care-button(type='button' data-click='quickCare' data-id=plant.id data-name=plant.name data-kind='water' aria-label=plant.last_water === today ? plant.name + ' was watered today' : 'Log watering for ' + plant.name + ' today' aria-disabled=busy ? 'true' : 'false' disabled=plant.last_water === today)= plant.last_water === today ? '✓ Watered today' : 'Watered today'
           else
             .state-sheet.is-empty
-              +sprite(filters.status === 'due' ? 0 : 2)
+              - const emptyNo = filters.status === 'due' ? 0 : 2
+              +sprite(emptyNo)
               if filters.q || filters.location
                 h3= 'No sheets match' + (filters.q ? ' “' + filters.q + '”' : '') + (filters.location ? ' in ' + filters.location : '') + '.'
                 p.state-detail Try another name or room, or clear the search.
@@ -288,7 +289,8 @@ mixin sprite(n)
               each kind in ['water', 'feed']
                 - const d = due(plant, kind)
                 .slip(data-key=kind class='due-' + d.key)
-                  +sprite(kind === 'water' ? 0 : 3)
+                  - const spriteNo = kind === 'water' ? 0 : 3
+                  +sprite(spriteNo)
                   .slip-body
                     h3= kind === 'water' ? 'Watering' : 'Feeding'
                     p.slip-due

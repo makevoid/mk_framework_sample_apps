@@ -1,23 +1,31 @@
 section.page-title
   div
-    p.kicker= 'ISSUE ' + stamp(issue.issue_number) + ' / ' + issue.status
+    p.kicker= 'IMPOSITION SHEET / ISSUE ' + stamp(issue.issue_number)
     h1 The shape of an issue.
     p= issue.name + ' — ' + issue.theme
   a.text-link(href='#/issue/new') + Start another issue
 .flatplan-tools
-  p
+  if issue.status !== 'planning'
+    p.plate-lock
+      svg.lock(viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false')
+        path(d='M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7h1zm2 0h4V5a2 2 0 0 0-4 0v2z')
+      span
+        strong Sealed issue · locked plates
+        |  Pages can no longer be moved. Corrections run through a new publication.
+  p.plan-count
     strong= filledCount + ' of ' + issue.page_count + ' pages placed'
     |  · Each page holds one approved story.
+    span.plan-meter(aria-hidden='true' style='--v:' + (issue.page_count ? filledCount / issue.page_count : 0))
   if issue.status === 'planning'
     form(data-submit='operation' data-operation='publish' data-form='publish')
       input(type='hidden' name='id' value=issue.id)
       input(type='hidden' name='version' value=issue.version)
-      button.button(type='submit' disabled=busy) Seal this issue ↗
+      button.button(type='submit' aria-disabled=String(busy)) Seal this issue ↗
   else if snapshots.length
     a.button(href='#/publication/' + snapshots[0].id) Read the published issue ↗
-.flatplan-grid
+.flatplan-grid(class=issue.status === 'planning' ? '' : 'is-locked')
   each slot in slots
-    article.print-page(data-key=slot.id class=slot.content ? '' : 'unplaced')
+    article.print-page(data-key=slot.id class=slot.content ? 'is-set' : 'unplaced' aria-label='Page ' + slot.page_number + (slot.content ? ': ' + slot.content.revision.title : ', empty'))
       .page-folio
         span= slot.page_number === 1 ? 'OPENING STORY' : 'EDITION / ' + stamp(issue.issue_number)
         b= stamp(slot.page_number)
@@ -35,7 +43,7 @@ section.page-title
           form.page-remove(data-submit='operation' data-operation='clear_page' data-form='clear-' + slot.id)
             input(type='hidden' name='id' value=slot.id)
             input(type='hidden' name='version' value=issue.version)
-            button.quiet(type='submit' disabled=busy aria-label='Clear page ' + slot.page_number) Remove from page
+            button.quiet(type='submit' aria-disabled=String(busy) aria-label='Clear page ' + slot.page_number) Remove from page
       else
         .empty-page
           span.crosshair(aria-hidden='true') +
@@ -52,18 +60,31 @@ section.page-title
                   option(value='') Select an approved story
                   each story in readyStories.filter(s => !slots.some(p => p.revision_id === s.revision.id))
                     option(value=story.revision.id)= story.revision.title
-              button(type='submit' disabled=busy || !readyStories.length)= 'Place on page ' + slot.page_number
+              button(type='submit' disabled=!readyStories.length aria-disabled=String(busy))= 'Place on page ' + slot.page_number
 section.placement-ledger
   .rule-heading
     h2 Before we go to press
     span.kicker MANUSCRIPT READINESS
   each story in stories
+    - const state = story.blockers.length ? 'attention' : 'verified'
     .readiness-line(data-key=story.id)
       a(href='#/story/' + story.id)= story.revision.title
-      span= story.blockers.length ? story.blockers.length + ' open checks' : story.revision.status
-      a.text-link(href='#/story/' + story.id + '/review') Review →
+      span.proof(class=state)
+        span.proof-glyph(aria-hidden='true')= proof(state)
+        = story.blockers.length ? story.blockers.length + ' open checks' : story.revision.status
+      a.text-link(href='#/story/' + story.id + '/review' aria-label='Review ' + story.revision.title) Review →
+  if !stories.length
+    p.placeholder No manuscripts on this issue yet.
   if snapshots.length
     .rule-heading
       h2 Publication history
-    each snap in snapshots
-      a.snapshot-link(href='#/publication/' + snap.id data-key=snap.id)= 'Publication ' + stamp(snap.number) + ' / ' + date(snap.created_at) + ' ↗'
+      span.kicker SEALED · READ-ONLY
+    ol.plate-list
+      each snap in snapshots
+        li(data-key=snap.id)
+          a.snapshot-link(href='#/publication/' + snap.id)
+            svg.lock(viewBox='0 0 16 16' width='14' height='14' aria-hidden='true' focusable='false')
+              path(d='M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7h1zm2 0h4V5a2 2 0 0 0-4 0v2z')
+            span.plate-no= 'Publication ' + stamp(snap.number)
+            span.plate-date= 'Sealed ' + date(snap.created_at)
+            span.plate-state Locked plate ↗

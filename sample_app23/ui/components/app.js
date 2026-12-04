@@ -17,10 +17,10 @@ const definitions = {
 };
 export default class Matchday extends MkFrame.Component {
   constructor(options = {}) {
-    super({ ...options, template, state: { view: 'home', loading: true, busy: false, error: '', notice: '', board: { competitions: [], teams: [], fixtures: [], standings: [] }, dossier: null, editor: null, resource: 'competitions', round: 'all', status: 'all', query: '', teamId: '', epoch: 0, confirmDelete: false } });
+    super({ ...options, template, state: { view: 'home', loading: true, busy: false, error: '', notice: '', board: { competitions: [], teams: [], fixtures: [], standings: [] }, dossier: null, editor: null, resource: 'competitions', round: 'all', status: 'all', query: '', teamId: '', epoch: 0, confirmDelete: false, loadFailed: false, canRetry: false } });
     this.api = new MkFrame.API.Resource({ baseURL: import.meta.env.VITE_SAMPLE_APP23_API_BASE_URL || '/api/backend23' });
     this.router = new MkFrame.Router({ notFound: () => this.setState({ view: 'missing', loading: false }) });
-    this.router.onError = error => this.fail(error); this.onError = this.router.onError;
+    this.router.onError = error => this.fail(error, true); this.onError = this.router.onError;
     this.router.route('/', ctx => this.open('home', ctx));
     ['fixtures', 'standings', 'bracket', 'teams', 'venues', 'operations'].forEach(view => this.router.route(`/${view}`, ctx => this.open(view, ctx)));
     this.router.route('/match/:id', ctx => this.open('match', ctx));
@@ -32,7 +32,8 @@ export default class Matchday extends MkFrame.Component {
   onUnmount() { this.router.stop(); }
   async open(view, ctx = {}) {
     this.context = ctx;
-    this.setState({ view, loading: true, error: '', notice: '', confirmDelete: false });
+    const previous = this.state.view, firstLoad = !this.loadedOnce;
+    this.setState({ view, loading: true, error: '', notice: '', confirmDelete: false, loadFailed: false, canRetry: false });
     const { signal, params = {} } = ctx;
     let board = await this.api.request('GET', '/matchday', { signal, query: this.competitionId ? { competition_id: this.competitionId } : {} });
     const next = { dossier: null, editor: null, resource: params.resource || 'competitions', teamId: params.id || '' };
@@ -55,24 +56,39 @@ export default class Matchday extends MkFrame.Component {
     if (signal?.aborted) return;
     this.competitionId = board.competition?.id;
     this.setState({ ...next, board, loading: false, epoch: this.state.epoch + 1 });
+    this.loadedOnce = true;
+    if (!firstLoad && (previous !== view || ctx.params?.id)) {
+      window.scrollTo(0, 0);
+      this.root?.querySelector('main')?.focus({ preventScroll: true });
+    }
   }
-  fail(error) {
+  // Load failures block the view (no stale or misleading empty state) and offer Retry.
+  // Save failures keep the form as typed; only a stale-version 409 offers a reload.
+  fail(error, isLoad = false) {
     if (error.name === 'AbortError') return;
     const details = Object.entries(error.data?.details || {}).map(([key, value]) => `${key}: ${[].concat(value).join(', ')}`).join(' · ');
-    this.setState({ loading: false, error: [error.message, details].filter(Boolean).join(' — ') });
+    this.setState({ loading: false, loadFailed: isLoad || this.state.loadFailed, canRetry: isLoad || error.status === 409, error: [error.message, details].filter(Boolean).join(' — ') });
+    if (!isLoad) this.root?.querySelector('.error-banner')?.scrollIntoView({ block: 'nearest' });
   }
   async mutate(callback) {
     if (this.state.busy) return;
     this.setState({ busy: true, error: '', notice: '' });
-    try { await callback(this.router.abort?.signal); } catch (error) { this.fail(error); }
+    try { await callback(this.router.abort?.signal); } catch (error) { this.fail(error, false); }
     finally { this.setState({ busy: false }); }
   }
-  async refresh(message) { await this.open(this.state.view, this.context); this.setState({ notice: message || 'Saved. The competition record is up to date.' }); }
+  async refresh(message) {
+    try { await this.open(this.state.view, this.context); } catch (error) { this.fail(error, true); return; }
+    this.setState({ notice: message || 'Saved. The competition record is up to date.' }); }
   locals() {
     const { board, dossier, resource, editor, round, status, query, teamId } = this.state;
     const fixtures = board.fixtures || [], teams = board.teams || [], standings = board.standings || [], stages = board.stages || [];
     const selectedTeam = teams.find(t => t.id === Number(teamId));
-    const filtered = fixtures.filter(f => (round === 'all' || String(f.round) === round) && (status === 'all' || (f.result?.status || f.status) === status) && `${f.home.name} ${f.away.name} ${f.venue.name}`.toLowerCase().includes(query.toLowerCase()));
+    const kindOf = f => stages.find(s => s.id === f.stage_id)?.kind || 'league';
+    const roundKey = f => `${f.stage_id}-${f.round}`;
+    const roundName = f => kindOf(f) === 'knockout' ? (f.round === 1 ? 'Semifinals' : 'The final') : `Matchweek ${String(f.round).padStart(2, '0')}`;
+    const statusLabel = f => f.result ? ({ confirmed: 'Full time', pending: 'Awaiting confirmation', disputed: 'Score disputed', superseded: 'Corrected' }[f.result.status]) : ({ draft: 'Draft', scheduled: 'Upcoming', started: 'In play', void: 'Voided' }[f.status] || f.status);
+    const rounds = [...new Map([...fixtures].sort((a, b) => a.stage_id - b.stage_id || a.round - b.round).map(f => [roundKey(f), { id: roundKey(f), name: roundName(f), kind: kindOf(f), first: f.starts_at }])).values()];
+    const filtered = fixtures.filter(f => (round === 'all' || roundKey(f) === round) && (status === 'all' || (f.result?.status || f.status) === status) && `${f.home.name} ${f.away.name} ${f.venue.name}`.toLowerCase().includes(query.toLowerCase()));
     const upcoming = fixtures.filter(f => ['scheduled', 'started'].includes(f.status));
     const issues = fixtures.filter(f => f.conflicts.length || ['pending', 'disputed'].includes(f.result?.status));
     const defaults = { season: '2026 / 27', win_points: 3, draw_points: 1, color: '#b7eb58', surface: 'Natural grass', position: 'Midfielder', kind: 'league' };
@@ -81,13 +97,16 @@ export default class Matchday extends MkFrame.Component {
       memberships: board.memberships || [], players: board.players || [], slots: board.slots || [], reviews: board.reviews || [], events: board.events || [],
       league: stages.find(s => s.kind === 'league'), knockout: stages.find(s => s.kind === 'knockout'), d: dossier, f: dossier?.fixture, result: dossier?.fixture.result,
       filtered, upcoming, issues, selectedTeam, fields, resourceLabel: labels[resource],
-      rounds: [...new Set(fixtures.map(f => f.round))].sort((a, b) => a - b).map(n => ({ id: n, name: `Matchweek ${String(n).padStart(2, '0')}` })),
+      rounds, groups: rounds.map(r => ({ ...r, fixtures: filtered.filter(f => roundKey(f) === r.id) })).filter(g => g.fixtures.length),
+      roundName, fixtureLabel: f => `${roundName(f)}: ${f.home.name} ${f.result ? `${f.result.home_score}–${f.result.away_score}` : 'v'} ${f.away.name}, ${statusLabel(f)}${f.conflicts.length ? ', schedule conflict' : ''}`,
+      digits: n => String(n ?? '').split(''), signed: n => n > 0 ? `+${n}` : String(n),
       confirmed: fixtures.filter(f => f.result?.status === 'confirmed').length,
       date: value => value ? new Date(value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' }) : '',
       time: value => value ? new Date(value).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) : '',
       datetime: value => value ? value.slice(0, 16) : '',
       team: id => teams.find(t => t.id === id), player: id => (board.players || []).find(p => p.id === id), fixture: id => fixtures.find(f => f.id === id),
-      statusLabel: f => f.result ? ({ confirmed: 'Full time', pending: 'Awaiting confirmation', disputed: 'Under review', superseded: 'Corrected' }[f.result.status]) : ({ draft: 'Draft', scheduled: 'Upcoming', started: 'In play', void: 'Voided' }[f.status] || f.status),
+      statusLabel,
+      statusKind: f => f.result ? f.result.status : f.status,
       selected: id => (dossier?.lineups || []).some(e => e.membership_id === id),
       locked: stages.some(s => s.status === 'started'),
     };

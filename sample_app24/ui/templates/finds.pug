@@ -1,42 +1,61 @@
-section.title-strip
+section.title-strip(data-key='finds-title')
   div
-    p.eyebrow MATERIAL CULTURE / THE FIND CABINET
-    h1 Small objects. Long stories.
-  p A location can be corrected.
-    br
-    | Its original record stays with it.
+    p.eyebrow MATERIAL CULTURE / FINDS REGISTER
+    h1 Small objects.
+      em Long stories.
+  p A location can be corrected. Its original record stays with it.
   button(type='button' data-click='edit' data-kind='find' disabled=!contexts.length) Accession a find +
-form.search(data-submit='search')
+form.search(data-submit='search' data-key='find-search' role='search')
   label
     span.sr-only Search finds by name, material or description
-    input(type='search' name='q' value=query placeholder='Search the cabinet…')
-  button(type='submit') Search finds
-.find-grid
-  each find in finds
-    article.specimen(data-key=find.id)
+    input(type='search' name='q' value=query placeholder='Search the register…')
+  button(type='submit') Search
+  if query
+    button.text-button(type='button' data-click='clearSearch') Clear
+p.match-count(role='status')= query ? finds.length + ' of ' + (d.finds || []).length + ' finds match “' + query + '”' : (d.finds || []).length + ' finds accessioned'
+.find-grid(data-key='find-grid')
+  each find, i in finds
+    - const point = location(find.id)
+    article.specimen(data-key=find.id style='--i:' + Math.min(i, 8))
+      .specimen-tag
+        span.tag-hole(aria-hidden='true')
+        span.find-no= 'F ' + count(find.id)
+        span.find-ctx= point ? ctxNo(byId(point.context_id)).no : '—'
       .specimen-image
-        img(src=image(find.asset_key) alt=find.name + ' — generated illustrative specimen' width='1536' height='1024')
-        span= 'F / ' + count(find.id)
+        img(src=image(find.asset_key) alt='' width='1536' height='1024' loading='lazy')
       .specimen-body
         p.eyebrow= find.material
         h2= find.name
-        p= find.description
-        - const point = location(find.id)
+        p.find-desc= find.description
         if point
-          .coordinates
-            span= name(point.context_id)
-            strong= point.x + ' E / ' + point.y + ' N'
-            span= point.depth + ' m below datum'
-        button.text-button(type='button' data-click='edit' data-kind='relocate' data-id=find.id) Correct location ↗
+          dl.coordinates
+            div
+              dt Context
+              dd= name(point.context_id)
+            div
+              dt Grid
+              dd= point.x + ' E · ' + point.y + ' S'
+            div
+              dt Below datum
+              dd= point.depth + ' m'
+        button.text-button(type='button' data-click='edit' data-kind='relocate' data-id=find.id aria-label='Correct location of ' + find.name) Correct location
         details.provenance
-          summary= 'Provenance / ' + history(find.id).length + ' recorded locations'
-          each entry in history(find.id)
-            .provenance-entry(data-key=entry.id)
-              strong= name(entry.context_id)
-              span= entry.x + ', ' + entry.y + ' m / depth ' + entry.depth + ' m'
-              p= entry.reason
-              small= date(entry.created_at)
+          summary= 'Provenance · ' + history(find.id).length + ' recorded locations'
+          ol
+            each entry in history(find.id)
+              li.provenance-entry(data-key=entry.id)
+                strong= name(entry.context_id)
+                span= entry.x + ' E, ' + entry.y + ' S · depth ' + entry.depth + ' m'
+                p= entry.reason
+                small= date(entry.created_at)
   if !finds.length
-    .empty
-      h2 No finds in this selection.
-      p Try another search, or accession the first recovered object.
+    .empty.sheet-empty
+      if query
+        p.eyebrow NO MATCH
+        h2= 'Nothing matches “' + query + '”.'
+        p Try another word, or clear the search to see the whole register.
+        button(type='button' data-click='clearSearch') Clear search
+      else
+        p.eyebrow EMPTY REGISTER
+        h2 No finds accessioned yet.
+        p Record a context first, then accession the first recovered object.

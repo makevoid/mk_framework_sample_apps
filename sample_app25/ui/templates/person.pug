@@ -1,24 +1,61 @@
-aside.person-dossier
+aside.person-dossier(aria-labelledby=person ? 'dossier-name' : null)
   if person
     .dossier-top
-      span.eyebrow= 'PERSON / ' + count(person.id)
-      button.link-button(type='button' data-click='edit' data-kind='person' data-id=person.id) Edit ↗
-    img.dossier-portrait(src=image(person.portrait) alt='Illustrative fictional portrait for ' + person.display_name width='1024' height='1024')
-    h2= person.display_name
-    p.person-years= birth(person)
+      span.eyebrow= 'Entry No. ' + count(person.id)
+      button.link-button(type='button' data-click='edit' data-kind='person' data-id=person.id aria-label='Edit the record for ' + person.display_name) Edit record
+    figure.cabinet-card(data-key='portrait-' + person.id)
+      img.dossier-portrait(src=image(person.portrait) alt='Illustrative fictional portrait for ' + person.display_name width='1024' height='1024')
+      figcaption Illustrative portrait, not evidence
+    h2#dossier-name= person.display_name
+    p.person-years
+      | b. #{circa(person.birth_earliest, person.birth_latest)}
+      if !openDeath(person)
+        |  · d. #{circa(person.death_earliest, person.death_latest)}
     if person.merged_into_id
-      .alias-note Original identity retained.
-        a(href='#/person/' + person.merged_into_id)= 'View ' + personName(person.merged_into_id) + ' ↗'
+      .alias-note
+        p Original identity retained after a match.
+        a(href='#/person/' + person.merged_into_id)= 'View ' + personName(person.merged_into_id)
     p.biography= person.biography
     dl.date-bounds
-      dt Born
-      dd= span(person.birth_earliest, person.birth_latest)
-      dt Died
-      dd= span(person.death_earliest, person.death_latest)
+      div(class=exact(person.birth_earliest, person.birth_latest) ? 'is-exact' : 'is-uncertain')
+        dt Born
+        dd
+          strong= circa(person.birth_earliest, person.birth_latest)
+          small= exact(person.birth_earliest, person.birth_latest) ? 'Recorded year' : 'Uncertain: ' + spoken(person.birth_earliest, person.birth_latest)
+      div(class=exact(person.death_earliest, person.death_latest) ? 'is-exact' : 'is-uncertain')
+        dt Died
+        dd
+          strong= circa(person.death_earliest, person.death_latest)
+          small= exact(person.death_earliest, person.death_latest) ? 'Recorded year' : openDeath(person) ? 'No record of death found' : 'Uncertain: ' + spoken(person.death_earliest, person.death_latest)
     .dossier-section
       .section-heading
-        span.eyebrow RECORDED NAMES
-        button.link-button(type='button' data-click='edit' data-kind='name') Add +
+        h3.eyebrow Life events
+        a.link-button(href='#/timeline') Timeline
+      if personEvents.length
+        ol.life-list
+          each event in personEvents
+            li(data-key=event.id class=exact(event.earliest, event.latest) ? 'is-exact' : 'is-uncertain')
+              span.life-date= circa(event.earliest, event.latest)
+              strong= event.title
+              small= event.role + ' · ' + event.place
+      else
+        p.muted No events connected to this person yet.
+    .dossier-section
+      .section-heading
+        h3.eyebrow Kinship claims
+      if personClaims.length
+        ul.kin-list
+          each claim in personClaims
+            li(data-key=claim.id)
+              a(href='#/claim/' + claim.id class='is-' + claimStatus(claim))
+                span= personName(claim.parent_id) + ' → ' + personName(claim.child_id)
+                +mark(claimStatus(claim))
+      else
+        p.muted No relationships proposed for this person.
+    .dossier-section
+      .section-heading
+        h3.eyebrow Recorded names
+        button.link-button(type='button' data-click='edit' data-kind='name') Add name +
       each name in names
         .name-record(data-key=name.id)
           strong= name.text
@@ -26,16 +63,9 @@ aside.person-dossier
           p= name.notes
       if !names.length
         p.muted No alternate names recorded.
-    if personEvents.length
-      .dossier-section
-        span.eyebrow LIFE EVENTS
-        each event in personEvents
-          a.event-reference(href='#/timeline' data-key=event.id)
-            strong= event.title
-            small= span(event.earliest, event.latest)
     if !personClaims.length && !names.length && !personEvents.length && !person.merged_into_id
-      button.link-button(type='button' data-click='remove' data-resource='people' data-id=person.id data-version=person.version disabled=busy) Delete unused person
+      button.link-button.danger(type='button' data-click='remove' data-resource='people' data-id=person.id data-version=person.version aria-disabled=String(busy)) Delete unused person
   else
-    p.eyebrow A NAME, A LIFE, A QUESTION
+    p.eyebrow A name, a life, a question
     h2 Every record starts somewhere.
-    p Add the first person, keeping unknown dates blank.
+    p.muted Add the first person, keeping unknown dates blank.

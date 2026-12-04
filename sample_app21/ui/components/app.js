@@ -44,14 +44,9 @@ export default class App extends Operations {
     this.keepNotice = false;
     const moved = this.lastRoute !== undefined && this.lastRoute !== location.hash;
     this.lastRoute = location.hash;
-    super.begin(view, { notice, loadFailed: false, editId: '', ...values });
+    const editId = view === 'editor' ? (location.hash.match(/\/(\d+)\/edit/) || [])[1] || '' : '';
+    super.begin(view, { notice, loadFailed: false, editId, ...values });
     if (moved) window.scrollTo(0, 0);
-  }
-
-  async editor(context) {
-    if (context.params.id) this.state.editId = context.params.id;
-    await super.editor(context);
-    if (context.params.id) this.setState({ editId: context.params.id });
   }
 
   // A failed load shows a failure panel (with Reload) instead of the previous route's data or a fake 404.

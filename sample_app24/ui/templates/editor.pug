@@ -1,9 +1,9 @@
 .editor-backdrop
-  section.editor(role='dialog' aria-modal='true' aria-label=editor.title)
+  section.editor(role='dialog' aria-modal='true' aria-labelledby='editor-title')
     .editor-heading
-      span.eyebrow DIGSITE / FIELD ENTRY
-      button.text-button(type='button' data-click='closeEditor' disabled=busy aria-label='Close field entry') Close ×
-    h2= editor.title
+      span.eyebrow DIGSITE · FIELD ENTRY SHEET
+      button.text-button(type='button' data-click='closeEditor' aria-disabled=String(busy) aria-label='Close field entry') Close ×
+    h2#editor-title= editor.title
     if editor.kind === 'trench'
       p.editor-help Local coordinates in metres. The site extends from 0–100 east and 0–70 south. Existing find locations must remain inside their original trench.
     if editor.kind === 'interpret'
@@ -12,8 +12,9 @@
       p.editor-help Choose from the local generated demo plates and record a caption and credit. These illustrate the fictional excavation.
     if editor.kind === 'relocate'
       p.editor-help The original recovery stays on record. Enter the corrected context and coordinates, with a reason.
-    if error
-      .editor-error(role='status')= error
+    .editor-alert(role='alert' data-key='editor-alert')
+      if error
+        p.editor-error= error
     form.field-form(data-submit='save' data-input='remember' data-change='remember' data-key=editor.kind + '-' + epoch)
       each field in editor.fields
         label(data-key=field.name class=field.type === 'textarea' ? 'wide' : '')
@@ -25,7 +26,9 @@
               each option in field.options
                 option(data-key=option.id value=option.id selected=String(form[field.name]) === String(option.id))= option.name
           else
-            input(name=field.name type=field.type required value=form[field.name] === undefined ? '' : form[field.name] step=field.type === 'number' ? 'any' : null maxlength='500')
+            input(name=field.name type=field.type required value=form[field.name] === undefined ? '' : form[field.name] step=field.type === 'number' ? 'any' : null min=field.min max=field.max maxlength=field.type === 'number' ? null : '12000')
       .editor-submit
         span Field notes are saved locally.
-        button(type='submit' disabled=busy)= busy ? 'Recording…' : 'Save to field record ↗'
+        .submit-row
+          button.text-button(type='button' data-click='closeEditor' aria-disabled=String(busy)) Cancel
+          button(type='submit' disabled=busy)= busy ? 'Recording…' : 'Save to field record'

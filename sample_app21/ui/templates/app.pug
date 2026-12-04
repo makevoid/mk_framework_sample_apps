@@ -1,10 +1,15 @@
+mixin chip(value)
+  span.chip(class='chip--' + tone(value))
+    span.chip-glyph(aria-hidden='true')= glyph(value)
+    span= human(value)
+
 a.skip(href='#content' data-click='skip') Skip to content
-.operations
+.operations.batchline
   aside.sidebar
     a.brand(href='#/')
-      span.brand-icon(aria-hidden='true')= config.number === 23 ? '↗' : '▥'
+      span.brand-icon(aria-hidden='true') ▥
       span= config.name
-    p.workspace-label= config.number === 23 ? 'THE CIRCULATION DESK' : 'PRODUCTION CONTROL'
+    p.workspace-label PRODUCTION CONTROL
     nav(aria-label='Workspace navigation')
       a.nav-home(href='#/' aria-current=view === 'dashboard' ? 'page' : null) Overview
       each group in config.groups
@@ -13,110 +18,128 @@ a.skip(href='#content' data-click='skip') Skip to content
           each id in group.resources
             a(href='#/records/' + id data-key=id aria-current=resource && resource.id === id && view !== 'dashboard' && view !== 'action' ? 'page' : null)= resourceById(id).label
     .sidebar-footer
-      span.local-dot
+      span.local-dot(aria-hidden='true')
       span Local staff workspace
-      a(href='/samples.html') All samples ↗
+      a(href='/samples.html') All samples
+        span(aria-hidden='true')  ↗
   .workspace-body
     header.topbar
-      span= view === 'dashboard' ? 'Workspace / Overview' : view === 'action' ? 'Workspace / Operations' : 'Workspace / ' + (resource ? resource.label : 'Not found')
-      time= today
+      span.crumb= view === 'dashboard' ? 'Workspace / Overview' : view === 'action' ? 'Workspace / Operations' : 'Workspace / ' + (resource ? resource.label : 'Not found')
+      span.shift
+        span.shift-label SHIFT
+        time= today
     main#content(tabindex='-1' aria-busy=String(loading || busy))
+      .live(role='status' aria-live='polite' data-key='notices')
+        if notice
+          p.notice
+            span.chip-glyph(aria-hidden='true') ✓
+            = notice
       if error
-        .alert(role='alert')
+        .alert(role='alert' data-key='alert')
           strong= error
-          button.secondary(type='button' data-click='retry' disabled=busy) Reload view
-      if notice
-        .notice(role='status')= notice
       if loading
-        p.loading(role='status') Opening your workspace…
+        .loading-panel(data-key='loading')
+          span.loading-bar(aria-hidden='true')
+          p Opening the production board…
+      else if loadFailed
+        section.failed-panel(data-key='failed')
+          p.eyebrow LINE STOPPED
+          h1 This view could not be opened.
+          p.muted The workspace could not reach the production API. Nothing was changed. Check the local server, then reload this view.
+          button.button(type='button' data-click='retry' disabled=busy) Reload view
       else if view === 'dashboard'
         section.hero
           .hero-copy
-            p.eyebrow= config.number === 23 ? 'A NEIGHBORHOOD OF SHARED POSSIBILITIES' : 'THE SMALL-BATCH WORKSHOP'
+            p.eyebrow THE SMALL-BATCH WORKSHOP
             h1= config.tagline
             p= config.intro
-            a.button(href='#/actions/' + config.actions[0].id)= config.actions[0].label + ' ↗'
+            .hero-actions
+              a.button(href='#/actions/' + config.actions[0].id)= config.actions[0].label
+              a.button.ghost(href='#/records/work_orders/new') + New work order
           figure
-            img(src=hero width='1536' height='1024' alt=config.number === 23 ? 'A sunlit neighborhood library with warm shelves and a terracotta circulation desk' : 'Ash wood components arranged on a navy workbench in a small workshop' fetchpriority='high')
-            figcaption= config.number === 23 ? 'SHARED OBJECTS. LONGER STORIES.' : 'CONSIDERED MATERIALS. TRACEABLE WORK.'
-        section.metrics(aria-label='Workspace totals')
+            img(src=hero width='1536' height='1024' alt='Ash wood components arranged on a navy workbench in a small workshop' fetchpriority='high')
+            figcaption CONSIDERED MATERIALS. TRACEABLE WORK.
+        section.andon(aria-label='Workspace totals')
           each metric in metrics
-            .metric(data-key=metric.name)
-              span= metric.name
-              strong= String(metric.value).padStart(2, '0')
-        if config.number === 21
-          section.panel.production-plan
-            .section-heading
-              div
-                p.eyebrow THE PRODUCTION PIPELINE
-                h2 Every batch has a next step.
-              a.text-link(href='#/records/work_orders/new') + New work order
-            .stages
-              each stage in stages
-                .stage(data-key=stage)
-                  strong= stageCount(stage)
-                  span= human(stage)
-            if !orders.length
-              p.empty Create a product recipe and a work order to begin.
-            each order in orders
-              a.order-row(href='#/records/work_orders/' + order.id data-key=order.id)
-                .order-name
-                  small= 'WO—' + String(order.id).padStart(3, '0')
-                  strong= order.name
-                span= order.quantity + ' units'
-                span.badge= human(order.status)
-                span= order.due_on
+            .andon-cell(data-key=metric.name)
+              span.andon-label= metric.name
+              strong.andon-value= String(metric.value).padStart(2, '0')
+        section.panel.production-plan
+          .section-heading
+            div
+              p.eyebrow 01 / PRODUCTION PIPELINE
+              h2 Every batch has a next step.
+            a.text-link(href='#/records/work_orders') All work orders
+          ol.conveyor(aria-label='Work orders by stage')
+            each stage in stages
+              li.conveyor-stage(data-key=stage class='conveyor-stage--' + tone(stage) + (stageCount(stage) ? '' : ' is-empty'))
+                strong= stageCount(stage)
+                span= human(stage)
+          if !orders.length
+            .empty-slip
+              p.empty-title No open batches on the floor.
+              p.muted Create a product recipe and a work order to begin.
+              a.button(href='#/records/work_orders/new') + New work order
+          else
+            ul.order-list(aria-label='Open work orders')
+              each order in orders
+                li(data-key=order.id)
+                  a.order-row(href='#/records/work_orders/' + order.id)
+                    span.order-ref= ref(order.id)
+                    strong.order-name= order.name
+                    span.order-qty
+                      b= order.quantity
+                      |  units
+                    span.order-due
+                      span.sr-only Due
+                      span(aria-hidden='true') DUE
+                      = order.due_on
+                    +chip(order.status)
         .dashboard-grid
           section.panel.quick-desk
             .section-heading
               div
-                p.eyebrow= config.number === 23 ? 'AT THE COUNTER' : 'ON THE FLOOR'
-                h2= config.number === 23 ? 'Keep things moving.' : 'Move the work forward.'
+                p.eyebrow 02 / ON THE FLOOR
+                h2 Move the work forward.
             .quick-actions
-              each item in config.actions
+              each item, index in config.actions
                 a.quick-action(href='#/actions/' + item.id data-key=item.id)
-                  span= item.label
-                  span(aria-hidden='true') ↗
+                  span.key(aria-hidden='true')= 'F' + (index + 1)
+                  span.qa-label= item.label
+                  span.qa-arrow(aria-hidden='true') →
           section.panel.attention
-            p.eyebrow ATTENTION BOARD
-            h2= config.number === 23 ? 'Between chapters.' : 'Before the next batch.'
-            p.muted= config.number === 23 ? 'Copies in inspection, repair or transit.' : 'Materials below their reorder point.'
+            p.eyebrow 03 / ATTENTION BOARD
+            h2 Before the next batch.
+            p.muted Materials below their reorder point.
             if !attention.length
-              p.empty Everything is in good shape. Nothing needs attention here.
-            each item in attention
-              a.attention-row(href='#/records/' + (config.number === 23 ? 'copies' : 'materials') + '/' + item.id data-key=item.id)
-                strong= item.name
-                span.badge= human(item.status)
-        if config.number === 23
-          section.panel.collection-preview
-            .section-heading
-              div
-                p.eyebrow FROM THE SHELVES
-                h2 Stories with somewhere to go.
-              a.text-link(href='#/records/titles') Explore the catalog ↗
-            .book-grid
-              each title in titles
-                a.book-card(href='#/records/titles/' + title.id data-key=title.id)
-                  small= 'LW / ' + String(title.id).padStart(3, '0')
-                  h3= title.name
-                  p= title.creator
-                  span ↗
+              p.all-clear
+                span.chip-glyph(aria-hidden='true') ✓
+                | Every material is above its reorder point.
+            else
+              ul.attention-list
+                each item in attention
+                  li(data-key=item.id)
+                    a.attention-row(href='#/records/materials/' + item.id)
+                      strong= item.name
+                      span.chip.chip--stop
+                        span.chip-glyph(aria-hidden='true') ▼
+                        span= item.status
         .dashboard-grid.bottom-grid
-          section.panel
-            p.eyebrow THE ACTIVITY JOURNAL
+          section.panel.journal
+            p.eyebrow 04 / ACTIVITY JOURNAL
             h2 A record of the work.
             if !activity.length
               p.empty Your first operation will appear here.
-            each item in activity
-              .activity-row(data-key=item.id)
-                span.activity-dot
-                div
-                  strong= item.name
-                  small= item.created_at.replace('T', ' ').slice(0, 16) + ' UTC'
-            a.text-link(href='#/records/audit_events') Open activity journal ↗
+            else
+              ol.activity-list
+                each item in activity
+                  li.activity-row(data-key=item.id)
+                    time= stamp(item.created_at) + ' UTC'
+                    strong= item.name
+            a.text-link(href='#/records/audit_events') Open activity journal
           figure.detail-art
-            img(src=detail width='1536' height='1024' alt=config.number === 23 ? 'Library ledger, linen books and a brass date stamp' : 'Finished ash desk organizer with brass fittings' loading='lazy')
-            figcaption= config.number === 23 ? 'A LITTLE CARE GOES A LONG WAY.' : 'EVERY DETAIL HAS A HISTORY.'
+            img(src=detail width='1536' height='1024' alt='Finished ash desk organizer with brass fittings' loading='lazy')
+            figcaption EVERY DETAIL HAS A HISTORY.
       else if view === 'list'
         .page-heading
           div
@@ -125,15 +148,15 @@ a.skip(href='#content' data-click='skip') Skip to content
             p.muted= total + ' records · Search runs across the complete register.'
           if !resource.readonly
             a.button(href='#/records/' + resource.id + '/new') + New record
-        section.panel
-          form.toolbar(data-submit='search')
+        section.panel.register
+          form.toolbar(data-submit='search' role='search' data-key='toolbar')
             label.search-field
               span.sr-only Search records
-              input(type='search' name='q' value=query placeholder='Search text or a numeric reference…' aria-label='Search records')
+              input(type='search' name='q' value=query placeholder='Search text or a numeric reference…')
             if states.length
-              label
-                span.sr-only Status
-                select(name='status' aria-label='Filter by status')
+              label.status-field
+                span.sr-only Filter by status
+                select(name='status')
                   option(value='') All statuses
                   each status in states
                     option(value=status selected=filter === status data-key=status)= human(status)
@@ -141,15 +164,24 @@ a.skip(href='#content' data-click='skip') Skip to content
           if resource.readonly
             p.register-note History is recorded through the operation forms. Open a record to see its relationships.
           if !records.length
-            .empty
-              h2 No records here yet.
-              p Create a record or adjust your filters to start a new chapter.
+            .empty-slip
+              if query || filter
+                p.empty-title= 'Nothing matches ' + [query && '“' + query + '”', filter && human(filter)].filter(Boolean).join(' · ') + '.'
+                p.muted Try another reference or clear the search to see the full register.
+                button.secondary(type='button' data-click='clearSearch') Clear search
+              else
+                p.empty-title No records here yet.
+                if resource.readonly
+                  p.muted Entries appear here as the operation forms are used.
+                else
+                  p.muted Create the first record to start this register.
+                  a.button(href='#/records/' + resource.id + '/new') + New record
           else
-            .table-scroll
+            .table-scroll(tabindex='0' role='region' aria-label=resource.label + ' table, scrolls horizontally')
               table
                 thead
                   tr
-                    th(scope='col') Reference
+                    th(scope='col') Ref
                     each field in columns
                       th(scope='col' data-key=field.name)= field.label
                     th(scope='col')
@@ -157,30 +189,83 @@ a.skip(href='#content' data-click='skip') Skip to content
                 tbody
                   each row in records
                     tr(data-key=row.id)
-                      td.reference= '#' + String(row.id).padStart(3, '0')
+                      th.reference(scope='row')
+                        a(href='#/records/' + resource.id + '/' + row.id)= pad(row.id)
                       each field in columns
                         td(data-key=field.name)
-                          if field.name === 'status'
-                            span.badge= human(row.status)
+                          if chipField(field)
+                            +chip(row[field.name])
                           else
-                            span= display(row, field)
-                      td
-                        a.row-open(href='#/records/' + resource.id + '/' + row.id aria-label='Open record ' + row.id) Open ↗
+                            span.cell= display(row, field)
+                      td.open-cell
+                        a.row-open(href='#/records/' + resource.id + '/' + row.id aria-label='Open record ' + row.id) Open
           .pagination
             span= total ? (page * 25 + 1) + '–' + Math.min(page * 25 + 25, total) + ' of ' + total : '0 records'
             div
-              button.secondary(type='button' data-click='page' data-delta='-1' disabled=page === 0 || loading) Previous
-              button.secondary(type='button' data-click='page' data-delta='1' disabled=(page + 1) * 25 >= total || loading) Next
+              button.secondary(type='button' data-click='page' data-delta='-1' disabled=page === 0) Previous
+              button.secondary(type='button' data-click='page' data-delta='1' disabled=(page + 1) * 25 >= total) Next
       else if view === 'detail' && record
         .page-heading
           div
             a.text-link(href='#/records/' + resource.id)= '← ' + resource.label
-            p.eyebrow= resource.label + ' / #' + String(record.id).padStart(3, '0')
-            h1= record.name || resource.singular.replace(/([a-z])([A-Z])/g, '$1 $2') + ' #' + record.id
+            p.eyebrow= resource.label + ' / ' + pad(record.id)
+            h1= record.name || resource.singular.replace(/([a-z])([A-Z])/g, '$1 $2') + ' ' + pad(record.id)
+            if record.status
+              +chip(record.status)
           if !resource.readonly
-            a.button(href='#/records/' + resource.id + '/' + record.id + '/edit') Edit record
+            a.button.secondary(href='#/records/' + resource.id + '/' + record.id + '/edit') Edit record
+        if traveller
+          section.panel.traveller(aria-labelledby='route-title')
+            .section-heading
+              div
+                p.eyebrow= 'TRAVELLER · ' + ref(record.id)
+                h2#route-title Route card
+              p.traveller-meta
+                span= record.quantity + ' units'
+                span= 'Due ' + record.due_on
+            if traveller.cancelled
+              p.cancelled-note
+                span.chip-glyph(aria-hidden='true') ⊘
+                | This order was cancelled. Its reserved materials were released.
+            ol.route
+              each step in traveller.steps
+                li.route-step(data-key=step.id class='is-' + step.state aria-current=step.state === 'now' || step.state === 'stop' ? 'step' : null)
+                  span.route-num(aria-hidden='true')= step.state === 'done' ? '✓' : step.state === 'stop' ? '✕' : step.index
+                  span.route-label= step.label
+                  span.route-state= step.state === 'done' ? 'Complete' : step.state === 'now' ? 'Current' : step.state === 'stop' ? 'Blocked — failed inspection' : step.state === 'off' ? 'Cancelled' : 'Not started'
+            .traveller-grid
+              div
+                h3 Operations
+                if !traveller.operations.length
+                  p.muted No operations yet. A work order needs at least one before it can start.
+                    |
+                    a.text-link(href='#/records/operations/new') Add an operation
+                else
+                  ol.op-list
+                    each op in traveller.operations
+                      li.op(data-key=op.id class='is-' + op.status)
+                        span.op-pos= String(op.position).padStart(2, '0')
+                        span.op-body
+                          a(href='#/records/operations/' + op.id)= op.name
+                          small= op.station
+                        +chip(op.status)
+                        if op.next
+                          a.button.small(href='#/actions/' + op.next.id + '/' + op.id aria-label=op.next.label + ': ' + op.name)= op.next.label
+              div
+                h3 Quality gate log
+                if !traveller.checks.length
+                  p.muted No inspections recorded yet.
+                else
+                  ol.gate-log
+                    each check in traveller.checks
+                      li(data-key=check.id)
+                        +chip(check.result)
+                        span.gate-body
+                          span= check.notes || 'No notes recorded.'
+                          small= stamp(check.created_at) + ' UTC'
         .detail-grid
           section.panel
+            h2.sr-only Record fields
             dl.record-fields
               each field in resource.fields
                 div(data-key=field.name)
@@ -188,44 +273,57 @@ a.skip(href='#content' data-click='skip') Skip to content
                   dd
                     if field.type === 'ref'
                       a.text-link(href='#/records/' + field.resource + '/' + record[field.name])= display(record, field)
+                    else if chipField(field) && record[field.name]
+                      +chip(record[field.name])
                     else
                       span= display(record, field) || '—'
-            p.register-note= 'Revision ' + record.version + ' · Last updated ' + record.updated_at.replace('T', ' ').slice(0,16) + ' UTC'
+            p.register-note= 'Revision ' + record.version + ' · Last updated ' + stamp(record.updated_at) + ' UTC'
             if !resource.readonly
               if confirmDelete
-                .delete-confirm
+                .delete-confirm(role='group' aria-label='Confirm deletion')
                   p Delete this record? Records with related history are protected.
-                  button.danger(type='button' data-click='remove' disabled=busy) Confirm deletion
-                  button.secondary(type='button' data-click='cancelDelete' disabled=busy) Keep record
+                  .delete-actions
+                    button.danger(type='button' data-click='remove' disabled=busy) Confirm deletion
+                    button.secondary(type='button' data-click='cancelDelete' disabled=busy) Keep record
               else
-                button.text-link(type='button' data-click='askDelete') Delete record
-          aside.panel
+                button.text-link.delete-link(type='button' data-click='askDelete') Delete record
+          aside.panel.next-steps
             p.eyebrow AVAILABLE OPERATIONS
             h2 The next step.
             if !relevantActions.length
-              p.muted No direct operation for this record. Related registers appear below.
+              p.muted No direct operation for this record in its current state. Related registers appear below.
             each item in relevantActions
               a.quick-action(href='#/actions/' + item.id + '/' + record.id data-key=item.id)
-                span= item.label
-                span ↗
+                span.qa-label= item.label
+                span.qa-arrow(aria-hidden='true') →
         each group in related
           section.panel.related(data-key=group.id)
             h2= group.label
-            each row in group.records
-              a.related-row(href='#/records/' + group.resource + '/' + row.id data-key=row.id)= label(group.resource, row.id) + ' ↗'
+            ul.related-list
+              each row in group.records
+                li(data-key=row.id)
+                  a.related-row(href='#/records/' + group.resource + '/' + row.id)
+                    span= label(group.resource, row.id)
+                    span(aria-hidden='true') →
+      else if waitingEdit
+        section.failed-panel(data-key='waiting')
+          p.eyebrow EDITOR
+          h1 This record could not be loaded for editing.
+          a.button(href='#/records/' + resource.id) Back to the register
       else if view === 'editor' || view === 'action'
         .page-heading
           div
             a.text-link(href=view === 'action' ? '#/' : '#/records/' + resource.id) ← Back to workspace
-            p.eyebrow= view === 'action' ? 'CARRY THE WORK FORWARD' : config.name + ' / EDITOR'
+            p.eyebrow= view === 'action' ? 'WORK INSTRUCTION' : config.name + ' / EDITOR'
             h1= view === 'action' ? action.label : (record ? 'Edit ' : 'New ') + resource.singular.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
             if view === 'action'
               p.muted= action.help
         .editor-layout
           form.panel.record-form(data-key=epoch data-submit=view === 'action' ? 'perform' : 'save')
+            p.form-sheet(aria-hidden='true')= view === 'action' ? 'OPERATION SLIP' : 'RECORD SHEET'
             each field in fields
               label.form-field(data-key=field.name)
-                span= field.label
+                span.field-label= field.label
                 if field.type === 'ref'
                   select(name=field.name required=true)
                     option(value='') Choose a record…
@@ -236,23 +334,25 @@ a.skip(href='#content' data-click='skip') Skip to content
                 else if field.type === 'enum'
                   select(name=field.name required=true)
                     each option in field.options
-                      option(value=option data-key=option)= human(option)
+                      option(value=option data-key=option selected=draft[field.name] === option)= human(option)
                 else if field.type === 'text'
                   textarea(name=field.name rows='4' maxlength='5000')= draft[field.name] || ''
                 else
-                  input(name=field.name type=field.type === 'integer' ? 'number' : field.type === 'date' ? 'date' : 'text' min=field.type === 'integer' ? '0' : null step=field.type === 'integer' ? '1' : null value=draft[field.name] required=!['address','description','notes','contact'].includes(field.name) maxlength='5000')
+                  input(name=field.name type=field.type === 'integer' ? 'number' : field.type === 'date' ? 'date' : 'text' inputmode=field.type === 'integer' ? 'numeric' : null min=field.type === 'integer' ? minFor(field) : null max=field.type === 'integer' ? '1000000' : null step=field.type === 'integer' ? '1' : null value=draft[field.name] required=!['address','description','notes','contact'].includes(field.name) maxlength=field.type === 'integer' || field.type === 'date' ? null : '5000')
             .form-footer
               button.button(type='submit' disabled=busy)= busy ? 'Saving…' : view === 'action' ? action.label : 'Save record'
               a.text-link(href=view === 'action' ? '#/' : '#/records/' + resource.id) Cancel
           aside.editor-note
             img(src=detail width='1536' height='1024' alt='' loading='lazy')
             p.eyebrow A CONSIDERED WORKSPACE
-            h2= config.number === 23 ? 'A place for every story.' : 'Make the next step count.'
+            h2 Make the next step count.
             p= view === 'action' ? 'Your changes are saved together. If a condition is not met, the operation leaves all related records unchanged.' : 'Connect this record to the people, places and materials around it. Related history stays linked as your workspace grows.'
             p.muted Local staff demo · all changes persist in this workspace.
       else
-        .empty
-          h1 Page not found.
+        section.failed-panel.missing(data-key='missing')
+          p.eyebrow ERROR 404 · NO SUCH STATION
+          h1 This page is not on the floor plan.
+          p.muted The link may be out of date, or the record was removed.
           a.button(href='#/') Return to the overview
     footer.site-footer
       span= config.name + ' / WORKSPACE ' + config.number

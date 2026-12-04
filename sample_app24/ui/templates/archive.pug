@@ -1,10 +1,10 @@
-section.archive-intro
+section.archive-intro(data-key='archive-intro')
   img(src=art['field-lab'] alt='Illustrative archaeological field laboratory at dusk' width='1536' height='1024')
   div
     p.eyebrow THE SEALED RECORD
     h1 Kept for the next question.
     p Archived interpretations preserve their original observations, object locations, photographs, graph and review. Later fieldwork opens a new reading.
-.archive-list
+.archive-list(data-key='archive-list')
   each snapshot in d.snapshots
     - const frozen = JSON.parse(snapshot.manifest)
     article.archive-record(data-key=snapshot.id)
@@ -30,7 +30,7 @@ section.archive-intro
           each point in frozen.evidence.locations
             p(data-key=point.id)= 'Find ' + point.find_id + ' / context ' + point.context_id + ' / ' + point.x + ', ' + point.y + ' m / ' + point.reason
   if !d.snapshots.length
-    .empty
+    .empty.sheet-empty
       p.eyebrow NOTHING SEALED YET
       h2 A considered record takes time.
       p Review an interpretation, then seal its current evidence in the archive.

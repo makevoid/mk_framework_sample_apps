@@ -1,15 +1,17 @@
 section.bracket-hero
   img(src=cup alt='Silver football cup with green ribbons under stadium lights' width='1536' height='1024')
   div
-    p.eyebrow THE ROAD TO SILVERWARE
+    p.eyebrow The road to silverware
     h1 The final four.
     p Two semifinals. One final. Everything on the line.
-    span.tag= knockout ? knockout.status : 'Not created'
-.bracket-layout
-  section.bracket-round
+    span.tag.stage-tag(class=knockout ? 'stage-' + knockout.status : '')= knockout ? ({ draft: 'Awaiting seeding', published: 'Seeded · ready to start', started: 'In progress', completed: 'Complete' }[knockout.status] || knockout.status) : 'Not created'
+.bracket-layout(class=slots.length ? 'is-seeded' : '')
+  section.bracket-round.semi-round
     .section-heading
-      h2 01 / Semifinals
-      span.eyebrow 1ST v 4TH · 2ND v 3RD
+      h2
+        span.round-no 01
+        | Semifinals
+      span.eyebrow 1st v 4th · 2nd v 3rd
     if slots.length
       each slot in slots.filter(item => item.round === 1)
         - const f = fixture(slot.fixture_id)
@@ -17,44 +19,53 @@ section.bracket-hero
           include fixture-card.pug
     else
       .bracket-placeholder
-        span SEED 01
-        strong League winner
-        span VS
-        strong Fourth place
-        span SEED 04
+        span.seed Seed 01
+        strong= standings[0] ? standings[0].name : 'League winner'
+        span.vs v
+        strong= standings[3] ? standings[3].name : 'Fourth place'
+        span.seed Seed 04
+        p Projected from the current table
       .bracket-placeholder
-        span SEED 02
-        strong League runner-up
-        span VS
-        strong Third place
-        span SEED 03
+        span.seed Seed 02
+        strong= standings[1] ? standings[1].name : 'League runner-up'
+        span.vs v
+        strong= standings[2] ? standings[2].name : 'Third place'
+        span.seed Seed 03
+        p Projected from the current table
+  .bracket-connector(aria-hidden='true')
+    span
+    span
   section.bracket-round.final-round
     .section-heading
-      h2 02 / The final
-      span.eyebrow ONE CHAMPION
+      h2
+        span.round-no 02
+        | The final
+      span.eyebrow One champion
     if slots.some(item => item.round === 2)
       each slot in slots.filter(item => item.round === 2)
         - const f = fixture(slot.fixture_id)
         if f
           include fixture-card.pug
-          if f.result && f.result.status === 'confirmed'
+          if f.result && f.result.status === 'confirmed' && team(f.result.winner_team_id)
             .champion
-              p.eyebrow YOUR CHAMPIONS
-              h2= team(f.result.winner_team_id).name
+              p.eyebrow Your champions
+              p.champion-name= team(f.result.winner_team_id).name
     else
       .bracket-placeholder.final-placeholder
-        span THE CHAMPIONSHIP MATCH
+        span.seed The championship match
         strong Winner of semifinal 1
-        span VS
+        span.vs v
         strong Winner of semifinal 2
         p Confirmed winners advance here.
 section.bracket-control
   div
-    p.eyebrow EARNED ON THE PITCH
+    p.eyebrow Earned on the pitch
     h2= slots.length ? 'The next round awaits.' : 'Who makes the cut?'
     p Every league result must be confirmed, disputes resolved, and remaining ties decided before seeding. Advancement runs once per round.
     if issues.length
-      p.warning-text= issues.length + ' match decisions outstanding.'
+      p.warning-text
+        span(aria-hidden='true') ⚠ 
+        = issues.length + (issues.length === 1 ? ' match decision outstanding.' : ' match decisions outstanding.')
   if slots.length < 3
     form.form-stack.advance-form(data-submit='operation' data-operation='advance' data-key='advance-' + epoch)
       input(type='hidden' name='id' value=c.id)

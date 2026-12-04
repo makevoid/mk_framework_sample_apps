@@ -1,55 +1,64 @@
-.neighborhood-hero
-  .hero-copy
-    p.eyebrow THE WILLOW QUARTER / SHARED POSSIBILITIES
-    h1 A neighborhood<br>we make <em>together.</em>
-    p= d.round.description
+section.notice-of-poll(aria-labelledby='poll-title')
+  .poll-copy
+    p.eyebrow Notice of poll · #{d.round.name}
+    h1#poll-title A neighborhood<br>we make <em>together.</em>
+    p.poll-lede= d.round.description
     .hero-action
-      a.button(href='#/ballot') Make your voice count ↗
-      span.status-pill(class=d.round.status)= d.round.status === 'voting' ? 'Voting is open' : d.round.status
-  .hero-model
-    img(src=art.neighborhood alt='A colorful architectural miniature of a fictional neighborhood with gardens and shared spaces' width='1536' height='1024' fetchpriority='high')
-    span.model-caption WILLOW QUARTER / AN ILLUSTRATED POSSIBILITY
-.budget-ribbon
-  .budget-amount
-    span.eyebrow ONE SHARED BUDGET
-    strong= money(rules ? rules.budget_cents : d.round.budget_cents)
-  .budget-context
-    h2 Small places. Shared possibilities.
-    p Approve the ideas you support. The count follows a clear, frozen order and funds what fits.
-  .round-stamp
-    span= number(eligible.length)
-    small ELIGIBLE IDEAS
+      a.button(href='#/ballot')= canVote ? 'Mark your ballot' : d.submitted ? 'See your ballot' : 'How voting works'
+      span.status-pill(class=d.round.status)= d.round.status === 'voting' ? 'Voting is open' : d.round.status === 'published' ? 'Result published' : d.round.status === 'closed' ? 'Voting closed' : 'Draft round'
+  figure.poll-model
+    img(src=art.neighborhood alt='' width='1536' height='1024' fetchpriority='high')
+    figcaption Willow Quarter · an illustrated possibility
+  dl.poll-facts
+    div
+      dt One shared budget
+      dd.figure= exact(rules ? rules.budget_cents : d.round.budget_cents)
+    div
+      dt Eligible ideas
+      dd.figure= eligible.length
+    div
+      dt How it is counted
+      dd Approval totals, then frozen priority; each idea is funded only if it fits.
 .section-heading.projects-heading
   div
-    p.eyebrow LOOK AROUND. IMAGINE WHAT COULD CHANGE.
+    p.eyebrow Look around · imagine what could change
     h2 The ideas on our doorstep.
-  form.project-search(data-submit='search')
+  form.project-search(data-submit='search' role='search')
     label.sr-only(for='project-search') Search project ideas
-    input#project-search(name='q' type='search' value=query placeholder='Find an idea or theme…')
+    input#project-search(name='q' type='search' value=query placeholder='Find an idea or theme…' maxlength='120')
     button.secondary(type='submit') Search
+if query
+  p.match-line= filtered.length + (filtered.length === 1 ? ' idea matches' : ' ideas match') + ' “' + query + '”'
 .project-grid
   if !filtered.length
-    .empty No matching ideas. Try another search or add a proposal from the round desk.
+    .state-panel.compact
+      p.state-title= query ? 'Nothing matches “' + query + '”.' : 'No ideas have been posted yet.'
+      p= query ? 'Try another word or theme.' : 'Proposals appear here once the round desk adds them.'
   each project in filtered
-    article.project-card(data-key=project.id)
-      a.project-image(href='#/project/' + project.id)
-        img(src=image(project.asset_key) alt=project.title + ', illustrative miniature' width='1536' height='1024' loading='lazy')
-        span.project-number= number(project.id)
-        span.project-theme= project.category
+    article.project-card(data-key=project.id class=approved(project.id) ? 'is-approved' : '')
+      a.project-image(href='#/project/' + project.id tabindex='-1' aria-hidden='true')
+        img(src=image(project.asset_key) alt='' width='1536' height='1024' loading='lazy')
       .project-content
-        .project-cost= project.cost ? money(project.cost.amount_cents) : 'Estimate pending'
-        a(href='#/project/' + project.id)
-          h3= project.title
-        p= project.description
+        .project-meta
+          span.project-number(aria-hidden='true')= number(project.id)
+          span.project-theme= project.category
+        h3
+          a(href='#/project/' + project.id)= project.title
+        p.project-text= project.description
+        .project-figures
+          span.figure-label Estimate
+          strong.figure= project.cost ? exact(project.cost.amount_cents) : 'Pending'
         .project-card-foot
-          a.text-button(href='#/project/' + project.id) Take a closer look ↗
           if canVote && project.eligibility && project.eligibility.decision === 'eligible'
-            button.approve(type='button' data-click='toggle' data-id=project.id class=choices.includes(project.id) ? 'chosen' : '' aria-pressed=choices.includes(project.id) ? 'true' : 'false' aria-label='Approve ' + project.title)= choices.includes(project.id) ? '✓ Approved' : '+ Approve'
+            label.approve-box
+              input(type='checkbox' data-controlled data-change='toggle' data-id=project.id checked=approved(project.id) aria-label='Approve ' + project.title)
+              span(aria-hidden='true') Approve
           else
-            span.small= project.eligibility && project.eligibility.decision === 'eligible' ? d.submitted ? 'Ballot preserved' : 'Eligible idea' : 'Not yet eligible'
+            span.eligibility-tag(class=project.eligibility && project.eligibility.decision === 'eligible' ? 'ok' : '')= project.eligibility && project.eligibility.decision === 'eligible' ? (d.submitted && approved(project.id) ? '✓ On your submitted ballot' : 'Eligible idea') : 'Not yet eligible'
+          a.text-button(href='#/project/' + project.id aria-label='Read more about ' + project.title) Read more
 if canVote
-  .ballot-dock
+  .ballot-dock(role='group' aria-label='Ballot summary')
     div
-      b= choices.length + ' ideas on your ballot'
-      span= changed ? 'Unsaved choices / review and save' : d.draft ? 'Draft saved / ready to review' : 'Approve as many or as few as you wish'
-    a.button(href='#/ballot') Review your ballot ↗
+      b= choices.length + (choices.length === 1 ? ' idea approved' : ' ideas approved')
+      span= changed ? 'Unsaved choices · review and save on your ballot' : d.draft ? 'Draft saved · ready to review' : 'Approve as many or as few as you wish'
+    a.button(href='#/ballot') Review ballot

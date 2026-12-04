@@ -7,49 +7,63 @@ section.desk-heading
     p= issue.theme
     a.text-link(href='#/pitch/new') + Bring a story to the desk
 section.issue-ribbon(aria-label='Issue progress')
-  span.issue-name= issue.name
-  span
-    b= stories.length
-    |  stories commissioned
-  span
-    b.red= pendingCount
-    |  awaiting review
-  span
-    b= filledCount + '/' + issue.page_count
-    |  pages placed
-  a(href='#/flatplan') Open the flatplan →
+  dl.press-meter
+    div
+      dt Commissioned
+      dd= stamp(stories.length)
+    div.is-attention
+      dt Awaiting proof
+      dd= stamp(pendingCount)
+    div
+      dt Pages set
+      dd= filledCount + '/' + issue.page_count
+  a.mini-plan(href='#/flatplan' aria-label='Open the flatplan: ' + filledCount + ' of ' + issue.page_count + ' pages placed')
+    span.mini-pages(aria-hidden='true')
+      each slot in slots
+        span.mini-page(data-key='mini-' + slot.id class=slot.revision_id ? 'is-set' : '')= slot.page_number
+    span.mini-label Open the flatplan →
 if stories.length
   - const lead = stories[0]
+  - const leadState = lead.blockers.length ? 'attention' : 'verified'
   .front-page
     article.lead-story
-      a.lead-photo(href='#/story/' + lead.id)
-        img(src=image(lead.media && lead.media.asset_key) alt=lead.media ? lead.media.name : 'Working waterfront at dawn' width='1536' height='1024' fetchpriority='high')
-        span.photo-index= 'STORY ' + stamp(lead.id)
+      a.lead-photo(href='#/story/' + lead.id tabindex='-1' aria-hidden='true')
+        img(src=image(lead.media && lead.media.asset_key) alt='' width='1536' height='1024' fetchpriority='high')
+        span.photo-index= 'GALLEY ' + stamp(lead.id) + ' · LEAD'
       .lead-copy
-        p.kicker= lead.section.name + ' / ' + lead.reporter
+        p.slug
+          span= lead.section.name
+          span= 'R' + lead.revision.number
+          span= lead.reporter
         h2
           a(href='#/story/' + lead.id)= lead.revision.title
         p= lead.revision.standfirst
         .story-baseline
-          span.status(class=lead.blockers.length ? 'attention' : 'verified')= lead.blockers.length ? lead.blockers.length + ' checks outstanding' : lead.revision.status
+          span.proof(class=leadState)
+            span.proof-glyph(aria-hidden='true')= proof(leadState)
+            = lead.blockers.length ? lead.blockers.length + ' checks outstanding' : lead.revision.status
           a.text-link(href='#/story/' + lead.id) Open reporting dossier ↗
-    aside.running-order
+    aside.running-order(aria-labelledby='galley-heading')
       .rule-heading
-        h2 In the running order
-        span= stamp(stories.length - 1)
-      each story in stories.slice(1)
-        article.running-story(data-key=story.id)
-          .running-meta
-            span= story.section.name
-            span= 'R' + story.revision.number
-          h3
-            a(href='#/story/' + story.id)= story.revision.title
-          p= story.reporter
-          .story-baseline
-            span.status(class=story.blockers.length ? 'attention' : 'verified')= story.blockers.length ? 'Needs review' : story.revision.status
-            a(href='#/story/' + story.id aria-label='Open ' + story.revision.title) ↗
+        h2#galley-heading Galley proofs
+        span.count-chip= stamp(stories.length - 1) + ' in the running order'
+      ol.galley-list
+        each story, index in stories.slice(1)
+          - const state = story.blockers.length ? 'attention' : 'verified'
+          li.running-story(data-key=story.id class='is-' + state)
+            p.slug(aria-hidden='true')
+              span= 'GALLEY ' + stamp(index + 2)
+              span= story.section.name
+              span= 'R' + story.revision.number
+            h3
+              a(href='#/story/' + story.id)= story.revision.title
+            p.running-byline= 'By ' + story.reporter + ' · ' + story.section.name + ', revision ' + story.revision.number
+            span.proof(class=state)
+              span.proof-glyph(aria-hidden='true')= proof(state)
+              = story.blockers.length ? story.blockers.length + (story.blockers.length === 1 ? ' check open' : ' checks open') : story.revision.status
 else
   .empty-desk
+    p.kicker AN EMPTY GALLEY
     h2 The running order is open.
     p Commission a pitch to begin reporting.
     a.button(href='#/pitch/new') Write a pitch
@@ -58,13 +72,18 @@ else
     .rule-heading
       h2 Notes from the desk
       span.kicker THE ACTIVITY RECORD
-    each event in (desk.activity || []).slice(0,5)
-      .activity-line(data-key=event.id)
-        time= date(event.created_at)
-        span= event.name
-        small= event.details
+    if (desk.activity || []).length
+      ol.activity-list
+        each event in (desk.activity || []).slice(0,5)
+          li.activity-line(data-key=event.id)
+            time(datetime=event.created_at)= date(event.created_at)
+            span= event.name
+            small= event.details
+    else
+      p.placeholder Nothing has been recorded yet.
   section.desk-invitation
     p.kicker NEXT UP
     h2 A little space for the unexpected.
-    p= pitches.filter(p => p.status === 'proposed').length + ' pitches are waiting for a decision. Make room for the next good story.'
+    - const waiting = pitches.filter(p => p.status === 'proposed').length
+    p= waiting === 1 ? '1 pitch is waiting for a decision. Make room for the next good story.' : waiting + ' pitches are waiting for a decision. Make room for the next good story.'
     a.text-link(href='#/pitches') Open the pitch book →

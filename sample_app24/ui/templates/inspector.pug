@@ -1,20 +1,48 @@
-aside.field-sheet
+aside.field-sheet(aria-label='Context recording sheet')
   if current
+    - const n = ctxNo(current)
     .sheet-top
-      span.eyebrow CONTEXT SHEET
-      span= 'REV / ' + count(current.version)
-    .context-type= current.kind
-    h2= current.name
-    p.observation= current.description
-    .dating-note
-      span.eyebrow DATING / CONFIDENCE
+      span.eyebrow CONTEXT RECORDING SHEET
+      span= 'REV ' + count(current.version)
+    .proforma
+      .cell.cell-no
+        span Context
+        strong= n.no
+      .cell
+        span Trench
+        strong= trenchName(current.trench_id)
+      .cell
+        span Type
+        strong.kind-tag(class='kind-' + current.kind)
+          i(aria-hidden='true')
+          | #{current.kind}
+      .cell
+        span Recorded
+        strong= date(current.created_at)
+    h2= n.label
+    .cell.cell-text
+      span Description
+      p.observation= current.description
+    .cell.cell-text.dating-note
+      span Dating / confidence
       p= current.dating
     .sheet-actions
-      button.text-button(type='button' data-click='edit' data-kind='context' data-id=current.id) Revise observation ↗
+      button.text-button(type='button' data-click='edit' data-kind='context' data-id=current.id) Revise observation
       a.text-button(href='#/context/' + current.id) View history ↗
+    .section-drawing
+      .drawing-head
+        span.eyebrow= 'SECTION · ' + trenchName(current.trench_id)
+        span.eyebrow(aria-hidden='true') LATEST ↑
+      .section-bands(role='img' aria-label=sectionSummary)
+        each layer, i in section
+          - const ln = ctxNo(layer)
+          .band(data-key=layer.id class=['kind-' + layer.kind, layer.id === current.id ? 'is-current' : ''] style='--i:' + i)
+            span.band-no= ln.no
+            span.band-name= ln.label
+        span.section-scale(aria-hidden='true')
     .photo-heading
       span.eyebrow PHOTOGRAPHIC EVIDENCE
-      button.text-button(type='button' data-click='edit' data-kind='photo') Attach +
+      button.text-button(type='button' data-click='edit' data-kind='photo' aria-label='Attach a photograph to ' + current.name) Attach +
     each photo in photos
       figure.field-photo(data-key=photo.id)
         img(src=image(photo.asset_key) alt=photo.caption width='1536' height='1024' loading='lazy')
@@ -22,11 +50,11 @@ aside.field-sheet
           span= photo.caption
           small= photo.credit
     if !photos.length
-      p.muted No photographs attached to this context.
+      p.placeholder No photographs attached to this context.
     .sheet-foot
-      span= 'CTX / ' + count(current.id)
-      span= date(current.created_at)
+      span= 'CTX ' + count(current.id)
+      span= date(current.updated_at || current.created_at)
   else
-    p.eyebrow CONTEXT SHEET / BLANK
+    p.eyebrow CONTEXT RECORDING SHEET · BLANK
     h2 An observation starts here.
-    p Record the material, its contacts, and what remains uncertain.
+    p.placeholder Record the material, its contacts, and what remains uncertain.

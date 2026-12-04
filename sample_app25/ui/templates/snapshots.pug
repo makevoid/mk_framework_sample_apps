@@ -1,13 +1,13 @@
 section.page-heading
   div
-    p.eyebrow PRESERVED RESEARCH
+    p.eyebrow Preserved research
     h1 Leave a record of the question.
     p A snapshot preserves the people, sources, claims, decisions and identities exactly as they stood.
   button(type='button' data-click='edit' data-kind='snapshot') Preserve this tree +
 .snapshot-banner
-  img(src=art['archive-table'] alt='Illustrative archival papers' width='1536' height='1024')
+  img(src=art['archive-table'] alt='' width='1536' height='1024')
   div
-    span.eyebrow IMMUTABLE CHECKPOINTS
+    span.eyebrow Immutable checkpoints
     h2 Research moves forward.
       br
       em Its history stays here.
@@ -17,7 +17,7 @@ section.page-heading
     article.snapshot(data-key=snapshot.id)
       span.snapshot-number= count(snapshot.id)
       div
-        p.eyebrow= date(snapshot.created_at) + ' / PRESERVED'
+        p.eyebrow= 'Preserved ' + date(snapshot.created_at)
         h2= snapshot.title
         p= snapshot.notes
         .snapshot-stats

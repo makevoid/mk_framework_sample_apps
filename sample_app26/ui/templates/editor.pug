@@ -1,13 +1,13 @@
 .modal
-  section.editor(role='dialog' aria-modal='true' aria-label=editor.title)
+  section.editor(role='dialog' aria-modal='true' aria-labelledby='editor-title')
     .editor-top
-      span.eyebrow PLAYTEST / THE NEXT ITERATION
-      button.text-button(type='button' data-click='close' disabled=busy aria-label='Close test form') Close ×
-    h2= editor.title
+      span.eyebrow Playtest · the next iteration
+      button.text-button(type='button' data-click='close' aria-disabled=busy ? 'true' : 'false' aria-label='Close form') Close ×
+    h2#editor-title= editor.title
     if editor.help
       p.editor-help= editor.help
     if error
-      .editor-error(role='status')= error
+      .editor-error(role='alert')= error
     form.test-form(data-submit='save' data-input='remember' data-change='remember' data-key=editor.kind + '-' + epoch)
       each field in editor.fields
         label(data-key=field.name class=field.type === 'textarea' ? 'wide' : '')
@@ -24,7 +24,7 @@
         .component-quantities.wide
           .section-heading
             h3= editor.kind === 'prototype' ? 'The pieces in the box' : 'The required supply'
-            small 0 = leave out
+            small 0 leaves it out
           each def in d.definitions
             .quantity-row(data-key=def.id)
               div
@@ -47,4 +47,4 @@
             input(type='text' name='player_' + i value=form['player_' + i] || '' required maxlength='100' placeholder='Name at the table')
       .form-footer.wide
         span Every play leaves a trace.
-        button(type='submit' disabled=busy)= busy ? 'Recording…' : editor.kind === 'close-session' ? 'Close this session ↗' : 'Save to the workbench ↗'
+        button(type='submit' disabled=busy)= busy ? 'Recording…' : editor.kind === 'close-session' ? 'Close this session' : editor.action === 'freeze_prototype' ? 'Freeze this prototype' : 'Save to the record'

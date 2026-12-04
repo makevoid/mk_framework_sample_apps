@@ -20,7 +20,7 @@ section.issue-opening
       span PAGES / ONE STORY PER PAGE
       input(type='number' name='page_count' min='1' max='24' value=draft.page_count required)
     p Page count is fixed when the issue opens. Begin with 1–24 pages.
-    button.button(type='submit' disabled=busy) Open the issue ↗
+    button.button(type='submit' aria-disabled=String(busy)) Open the issue ↗
 section.section-desk
   .rule-heading
     h2 Editorial sections
@@ -37,4 +37,4 @@ section.section-desk
     label
       span Editorial remit
       input(name='description' value=form('section').description || '' maxlength='5000')
-    button(type='submit' disabled=busy) Add section +
+    button(type='submit' aria-disabled=String(busy)) Add section +

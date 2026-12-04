@@ -1,9 +1,9 @@
 section.hero
-  img(src=ground alt='Floodlights over a community football ground at dusk' width='1536' height='1024' fetchpriority='high')
+  img(src=ground alt='' width='1536' height='1024' fetchpriority='high')
   .hero-content
     p.eyebrow
-      span.live-dot
-      | THE SUNDAY LEAGUE, ALL WEEK LONG
+      span.live-dot(aria-hidden='true')
+      | The Sunday league, all week long
     h1 Every game.
       br
       em Everything to play for.
@@ -11,28 +11,28 @@ section.hero
       br
       | Your clubs. Your competition. Your Matchday.
     a.button.primary(href='#/fixtures') Find your next fixture ↗
-  .hero-stamp
-    span MATCHDAY PROGRAMME
+  .hero-stamp(aria-hidden='true')
+    span Matchday programme
     b= c.season
-    span EST. FOR THE FANS
+    span Est. for the fans
 section.season-strip(aria-label='Season progress')
   div
     strong= String(teams.length).padStart(2,'0')
-    span CLUBS IN THE MIX
+    span Clubs in the mix
   div
     strong= String(fixtures.length).padStart(2,'0')
-    span FIXTURES
+    span Fixtures
   div
     strong= String(confirmed).padStart(2,'0')
-    span RESULTS CONFIRMED
+    span Results confirmed
   a(href='#/bracket')
     strong 04
-    span PLACES IN THE FINAL FOUR ↗
+    span Places in the final four ↗
 .home-grid
   section
     .section-heading
       div
-        p.eyebrow THE NEXT WHISTLE
+        p.eyebrow The next whistle
         h2 Coming up
       a.text-link(href='#/fixtures') All fixtures ↗
     if upcoming.length
@@ -45,27 +45,27 @@ section.season-strip(aria-label='Season progress')
         a.text-link(href='#/operations') Open league office ↗
     if issues.length
       .attention-card
-        span.attention-icon !
+        span.attention-icon(aria-hidden='true') !
         div
-          p.eyebrow IN THE REFEREE’S NOTEBOOK
+          p.eyebrow In the referee’s notebook
           h3= issues.length + (issues.length === 1 ? ' match needs a decision' : ' matches need a decision')
           p Resolve score reviews and schedule conflicts to keep the season moving.
           a.text-link(href='#/match/' + issues[0].id) Open the match record →
   aside
     .section-heading
       div
-        p.eyebrow THE CHASE IS ON
+        p.eyebrow The chase is on
         h2 Top of the table
       a.text-link(href='#/standings') Full table ↗
     .mini-table
-      .mini-head
-        span CLUB
+      .mini-head(aria-hidden='true')
+        span Club
         span P
-        span PTS
+        span Pts
       each row in standings.slice(0,5)
-        a.mini-row(data-key=row.id href='#/team/' + row.id)
+        a.mini-row(data-key=row.id href='#/team/' + row.id aria-label=row.rank + '. ' + row.name + ', ' + row.played + ' played, ' + row.points + ' points' class=row.rank <= 4 ? 'qualifying' : '')
           span.club-label
-            small= row.rank
+            small= String(row.rank).padStart(2,'0')
             span.crest(style='--club:' + row.color)= row.code
             strong= row.name
           span= row.played
@@ -74,7 +74,7 @@ section.season-strip(aria-label='Season progress')
     a.cup-teaser(href='#/bracket')
       img(src=cup alt='' width='1536' height='1024' loading='lazy')
       div
-        p.eyebrow THE ROAD TO SILVERWARE
+        p.eyebrow The road to silverware
         h3 Four clubs.
           br
           | One champion.
@@ -82,7 +82,7 @@ section.season-strip(aria-label='Season progress')
 section.recent-section
   .section-heading
     div
-      p.eyebrow IN THE BOOKS
+      p.eyebrow In the books
       h2 The latest results
     a.text-link(href='#/fixtures') Match centre ↗
   .result-grid

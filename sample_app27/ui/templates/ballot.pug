@@ -1,60 +1,87 @@
 .page-heading
   div
-    p.eyebrow YOUR PART IN A SHARED PLACE
-    h1 A little say.<br>A shared possibility.
-    p Approval means support, not a spending promise. Choose any number of eligible ideas; the allocation count decides what fits.
-  span.status-pill(class=d.round.status)= d.round.status
+    p.eyebrow Your part in a shared place
+    h1 A little say.<br><em>A shared possibility.</em>
+    p Approval means support, not a spending promise. Approve any number of eligible ideas; the count decides what fits.
+  span.status-pill(class=d.round.status)= d.round.status === 'voting' ? 'Voting is open' : d.round.status === 'published' ? 'Result published' : d.round.status === 'closed' ? 'Voting closed' : 'Draft round'
 if !d.user
   .signin-panel
-    img(src=art['pocket-garden'] alt='A miniature community pocket garden' width='1536' height='1024')
+    img(src=art['pocket-garden'] alt='' width='1536' height='1024')
     div
       h2 There is a place for your voice.
       p Sign in to a fictional participant account, save a draft and submit one approval ballot for this round.
-      button(type='button' data-click='edit' data-kind='login') Sign in ↗
-      button.text-button(type='button' data-click='edit' data-kind='signup') Create a local participant account
+      .button-row
+        button(type='button' data-click='edit' data-kind='login') Sign in
+        button.text-button(type='button' data-click='edit' data-kind='signup') Create a local participant account
 else if facilitator
-  .empty
-    h2 You are at the facilitator desk.
+  .state-panel.compact
+    p.state-title You are at the facilitator desk.
     p Participant accounts submit ballots. Sign out and use the neighbor demo account to try the voting experience.
 else
   .ballot-layout
-    section.ballot-sheet
-      .section-heading
-        h2= d.submitted ? 'Your submitted choices' : 'Your approval choices'
-        span.eyebrow= number(selectedProjects.length) + ' IDEAS'
-      if !selectedProjects.length
-        .empty-ballot
-          span ◌
-          h3 Room for your choices.
-          p An empty approval ballot is allowed. You can also explore the ideas and add the ones you support.
-      each project in selectedProjects
-        article.ballot-choice(data-key=project.id)
-          img(src=image(project.asset_key) alt='' width='1536' height='1024')
-          div
-            small= project.category
-            h3= project.title
-            p= project.cost ? money(project.cost.amount_cents) : ''
-          if canVote
-            button.text-button(type='button' data-click='toggle' data-id=project.id aria-label='Remove ' + project.title) Remove ×
-          else
-            span.ballot-check ✓
-      .choice-total
-        span Combined cost of your supported ideas
-        strong= money(selectedCost)
-      p.small This is not a personal budget limit. An approval ballot may support projects whose combined cost exceeds the round budget.
-    aside.ballot-summary
-      p.eyebrow= d.submitted ? 'PRESERVED / THANK YOU' : 'REVIEW BEFORE YOU SUBMIT'
-      h2= d.submitted ? 'Your voice is in the record.' : 'One account. One ballot.'
-      p= d.submitted ? 'Your original choices stay unchanged. The count uses the frozen costs and tie order.' : 'Save your draft, review the ideas and submit when you are ready. Submitted choices cannot be edited.'
+    section.ballot-paper(aria-labelledby='ballot-title' class=d.submitted ? 'is-submitted' : '')
+      .ballot-stub(aria-hidden='true')
+        span Round #{number(d.round.id)}
+        span= d.submitted ? 'Ballot ' + number(d.submitted.id) : 'Draft'
+        span Common Ground
+      .ballot-body
+        header.ballot-head
+          p.eyebrow Approval ballot · #{d.round.name}
+          h2#ballot-title= d.submitted ? 'Your submitted ballot' : canVote ? 'Mark every idea you approve' : 'Your ballot'
+          p.ballot-instruction= d.submitted ? 'These are your choices exactly as submitted. They cannot be changed.' : canVote ? 'Tick the box beside each idea you support. You may approve as many or as few as you like, or none at all.' : 'This round is not accepting ballots right now.'
+        if d.submitted
+          .ballot-stamp(class=stampBallot ? 'fresh' : '' aria-hidden='true')
+            span Received
+            small= date(d.submitted.created_at)
+        fieldset.ballot-options
+          legend.sr-only= canVote ? 'Approve ideas' : 'Your recorded choices'
+          each project, i in eligible
+            .ballot-option(data-key=project.id class=approved(project.id) ? 'marked' : '')
+              span.option-no(aria-hidden='true')= i + 1
+              img(src=image(project.asset_key) alt='' width='1536' height='1024' loading='lazy')
+              .option-text
+                span.option-theme= project.category
+                if canVote
+                  label.option-title(for='approve-' + project.id)= project.title
+                else
+                  span.option-title= project.title
+                span.option-cost.figure= project.cost ? exact(project.cost.amount_cents) : 'Estimate pending'
+              if canVote
+                span.option-box
+                  input(id='approve-' + project.id type='checkbox' data-controlled data-change='toggle' data-id=project.id checked=approved(project.id))
+              else
+                span.option-mark(class=approved(project.id) ? 'yes' : 'no')
+                  span.mark-glyph(aria-hidden='true')= approved(project.id) ? '✓' : '—'
+                  span= approved(project.id) ? 'Approved' : 'Not approved'
+          if !eligible.length
+            p.placeholder No eligible ideas are on this ballot yet.
+        .choice-total
+          span
+            | Approved
+            b.figure= ' ' + selectedProjects.length + ' of ' + eligible.length
+          span
+            | Combined cost
+            b.figure= ' ' + exact(selectedCost)
+        p.fine-print This is not a personal budget limit. An approval ballot may support ideas whose combined cost exceeds the round budget.
+    aside.ballot-summary(aria-labelledby='summary-title')
+      p.eyebrow= d.submitted ? 'Preserved · thank you' : 'Review before you submit'
+      h2#summary-title= d.submitted ? 'Your voice is in the record.' : 'One account. One ballot.'
+      ol.ballot-steps
+        li(class=d.draft || d.submitted ? 'done' : 'current')
+          b Mark
+          span Tick the ideas you approve.
+        li(class=d.submitted ? 'done' : d.draft && !changed ? 'current' : '')
+          b Save
+          span= changed ? 'You have unsaved changes.' : d.draft || d.submitted ? 'Draft saved.' : 'Save a draft to review.'
+        li(class=d.submitted ? 'done' : '')
+          b Submit
+          span= d.submitted ? 'Submitted ' + date(d.submitted.created_at) + '.' : 'Final; cannot be edited.'
       if d.submitted
-        .submission-receipt
-          span= 'BALLOT / ' + number(d.submitted.id)
-          strong= date(d.submitted.created_at)
-          small= selectedProjects.length + ' approval choices'
-        a.button(href='#/allocation') Follow the budget ↗
+        a.button(href='#/allocation') See the results board
       else if canVote
-        button.secondary(type='button' data-click='saveBallot' disabled=busy)= changed || !d.draft ? 'Save this ballot draft' : 'Draft saved ✓'
-        button(type='button' data-click='edit' data-kind='submit' disabled=changed || !d.draft) Submit approval ballot ↗
+        button.secondary(type='button' data-click='saveBallot' aria-disabled=busy ? 'true' : 'false')= changed || !d.draft ? 'Save ballot draft' : 'Draft saved ✓'
+        button(type='button' data-click='edit' data-kind='submit' disabled=changed || !d.draft aria-describedby='submit-hint') Submit ballot
+        p.hint#submit-hint= changed || !d.draft ? 'Save your draft first; you submit exactly what is saved.' : selectedProjects.length + ' approvals will be submitted.'
         a.text-button(href='#/') Keep exploring the ideas
       else
-        p The round is not accepting ballots. Your saved draft has not been submitted.
+        p.hint The round is not accepting ballots. A saved draft has not been submitted.

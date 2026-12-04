@@ -1,74 +1,98 @@
 .page-heading
   div
-    p.eyebrow EVERY EURO HAS A REASON
-    h1 Follow the budget.<br>Understand the choices.
-    p Approval totals first. Frozen priority breaks ties. Fund each idea if it fits, then continue down the list.
+    p.eyebrow Every euro has a reason
+    h1 The results board.<br><em>Every step in the open.</em>
+    p Approval totals first. Frozen priority breaks ties. Each idea is funded if it fits the remaining budget, then the count moves down the list.
   if facilitator && (d.round.status === 'closed' || d.round.status === 'published')
-    button(type='button' data-click='edit' data-kind='count') Run a reproducible count ↗
+    button(type='button' data-click='edit' data-kind='count') Run a reproducible count
 if !count
-  .awaiting-count
-    img(src=art.neighborhood alt='Illustrative miniature neighborhood' width='1536' height='1024')
-    h2= d.round.status === 'voting' ? 'The conversation is still open.' : 'A count, when the round is ready.'
+  .state-panel.awaiting-count
+    img(src=art.neighborhood alt='' width='1536' height='1024')
+    p.eyebrow Results board · nothing posted
+    h2.state-title= d.round.status === 'voting' ? 'The ballot box is still open.' : 'A count, when the round is ready.'
     p= facilitator ? 'Close voting, then run a count. Each step will explain what fits and what is skipped.' : 'The allocation appears here when a facilitator publishes a reviewed result.'
     if facilitator
-      a.button.secondary(href='#/facilitator') Open the round desk ↗
+      a.button.secondary(href='#/facilitator') Open the round desk
 else
-  .count-controls
-    label(for='count-select')= facilitator ? 'Inspect a count run' : 'Inspect a published count'
-    select#count-select(data-controlled data-change='selectCount')
-      each run in d.counts
-        option(data-key=run.id value=run.id selected=count.id === run.id)= 'Count ' + number(run.id) + ' / ' + date(run.created_at)
-    if facilitator
-      button(type='button' data-click='edit' data-kind='publish' data-id=count.id disabled=d.results.some(r => r.count_id === count.id))= d.results.some(r => r.count_id === count.id) ? 'Result preserved ✓' : 'Review & publish ↗'
-  .allocation-budget
-    .allocation-totals
+  section.results-board(aria-labelledby='board-title')
+    .board-head
       div
-        span.eyebrow AVAILABLE
-        strong= money(rules.budget_cents)
+        p.board-kicker Willow Quarter · count #{number(count.id)}
+        h2#board-title= d.round.name
+      .count-controls
+        label(for='count-select')= facilitator ? 'Inspect a count run' : 'Inspect a count'
+        select#count-select(data-controlled data-change='selectCount')
+          each run in d.counts
+            option(data-key=run.id value=run.id selected=count.id === run.id)= 'Count ' + number(run.id) + ' · ' + when(run.created_at)
+        if facilitator
+          - const sealed = d.results.some(r => r.count_id === count.id)
+          button(type='button' data-click='edit' data-kind='publish' data-id=count.id disabled=sealed)= sealed ? 'Result preserved ✓' : 'Review & publish'
+    dl.board-totals
       div
-        span.eyebrow ALLOCATED
-        strong= money(rules.budget_cents - count.remaining_cents)
+        dt Available
+        dd.figure= exact(rules.budget_cents)
       div
-        span.eyebrow REMAINING
-        strong= money(count.remaining_cents)
-    .budget-segments(aria-label='Allocated project costs as a share of the total budget')
-      each entry in allocations.filter(a => a.funded)
-        .budget-segment(data-key=entry.id style='width:' + entry.cost_cents / rules.budget_cents * 100 + '%' title=projectName(entry.project_id) + ' / ' + money(entry.cost_cents))
-          span= number(entry.project_id)
-    .allocation-legend
-      each entry in allocations.filter(a => a.funded)
-        span(data-key=entry.id)= number(entry.project_id) + ' / ' + projectName(entry.project_id)
+        dt Allocated
+        dd.figure= exact(rules.budget_cents - count.remaining_cents)
+        dd.pct= share(rules.budget_cents - count.remaining_cents, rules.budget_cents) + ' of budget'
+      div
+        dt Unallocated
+        dd.figure= exact(count.remaining_cents)
+        dd.pct= share(count.remaining_cents, rules.budget_cents) + ' of budget'
+    .budget-bar(role='img' aria-label='Budget split: ' + allocations.filter(a => a.funded).map(a => projectName(a.project_id) + ' ' + share(a.cost_cents, rules.budget_cents)).join(', ') + (count.remaining_cents ? ', unallocated ' + share(count.remaining_cents, rules.budget_cents) : ''))
+      each entry, i in allocations.filter(a => a.funded)
+        span.budget-segment(data-key=entry.id style='--w:' + (entry.cost_cents / rules.budget_cents * 100) + '%;--i:' + i title=projectName(entry.project_id) + ' · ' + exact(entry.cost_cents))
+          span= number(entry.rank)
       if count.remaining_cents
-        span= money(count.remaining_cents) + ' unallocated'
+        span.budget-segment.rest(style='--w:' + (count.remaining_cents / rules.budget_cents * 100) + '%')
+    ul.board-legend
+      each entry, i in allocations.filter(a => a.funded)
+        li(data-key=entry.id style='--i:' + i)
+          span.swatch(aria-hidden='true')
+          span= number(entry.rank) + ' · ' + projectName(entry.project_id)
+      if count.remaining_cents
+        li.rest
+          span.swatch(aria-hidden='true')
+          span Unallocated
   .section-heading
     h2 The count, step by step.
-    span.eyebrow= 'COUNT / ' + number(count.id)
-  .allocation-ledger
+    span.eyebrow= allocations.length + ' ideas · count ' + number(count.id)
+  ol.count-steps
     each entry in allocations
-      article.allocation-row(data-key=entry.id class=entry.funded ? 'funded' : 'skipped')
-        .allocation-rank
-          span= number(entry.rank)
-          small IN ORDER
-        img(src=projectArt(entry.project_id) alt='' width='1536' height='1024')
-        .allocation-project
-          .section-heading
+      li.count-step(data-key=entry.id class=entry.funded ? 'funded' : 'skipped')
+        .step-rank
+          span.sr-only Step
+          span.figure= number(entry.rank)
+        img(src=projectArt(entry.project_id) alt='' width='1536' height='1024' loading='lazy')
+        .step-main
+          .step-title
             h3= projectName(entry.project_id)
-            span.funding-status= entry.funded ? '✓ Funded' : '↳ Skipped'
-          .approval-count
-            b= entry.approvals
-            span approval votes
+            span.funding-status= entry.funded ? '✓ Funded' : '↷ Skipped'
+          .approvals
+            span.approval-bar(aria-hidden='true' style='--v:' + entry.approvals / maxApprovals)
+            span
+              b.figure= entry.approvals
+              = entry.approvals === 1 ? ' approval' : ' approvals'
             if tie(entry)
-              small= 'Tie → frozen priority ' + (rules.tie_order.indexOf(entry.project_id) + 1)
-          p= entry.reason
+              span.tie-note= 'Tie → frozen priority ' + (rules.tie_order.indexOf(entry.project_id) + 1)
+          .cost-share
+            span.cost-bar(aria-hidden='true' style='--v:' + entry.cost_cents / rules.budget_cents)
+            span.figure= share(entry.cost_cents, rules.budget_cents) + ' of budget'
+          p.step-reason= entry.reason
           details
             summary See the budget arithmetic
             .arithmetic
-              span= money(entry.before_cents) + ' available'
-              span= 'Project cost ' + money(entry.cost_cents)
-              strong= money(entry.after_cents) + ' remains'
+              span.figure= exact(entry.before_cents)
+              span available
+              span.figure= '− ' + exact(entry.funded ? entry.cost_cents : 0)
+              span= entry.funded ? 'project cost' : 'nothing spent (skipped)'
+              strong.figure= exact(entry.after_cents)
+              strong remains
             if !entry.funded
-              p.small Skipping this idea does not consume budget. A later, smaller project can still fit.
-        .allocation-cost= money(entry.cost_cents)
+              p.fine-print Skipping this idea does not consume budget. A later, smaller idea can still fit.
+        .step-money
+          span.figure= exact(entry.cost_cents)
+          small= 'Left after: ' + exact(entry.after_cents)
   .algorithm-note
-    span ◒
-    p This is a documented simple approval rule, not an optimal-packing solver. Eligible projects with zero approvals stay in the ranking. The same frozen inputs produce the same allocation.
+    span(aria-hidden='true') ◒
+    p This is a documented simple approval rule, not an optimal-packing solver. Eligible ideas with zero approvals stay in the ranking. The same frozen inputs always produce the same allocation.

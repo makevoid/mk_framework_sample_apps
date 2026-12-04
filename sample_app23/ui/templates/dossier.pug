@@ -1,20 +1,43 @@
 a.back-link(href='#/fixtures') ← Fixtures & results
-section.match-banner
+section.match-banner(class='is-' + statusKind(f))
   img(src=ball alt='' width='1536' height='1024')
   .match-banner-copy
-    p.eyebrow= d.stage.name + ' / MATCHWEEK ' + String(f.round).padStart(2,'0')
-    h1= f.home.name + ' vs ' + f.away.name
-    p= date(f.starts_at) + ' · ' + time(f.starts_at) + ' UTC · ' + f.venue.name
-    span.status(class=result && result.status === 'disputed' ? 'warning' : '')= statusLabel(f)
+    p.eyebrow= d.stage.name + ' · ' + roundName(f)
+    h1.sr-only= f.home.name + ' vs ' + f.away.name
+    .match-board(aria-hidden='true')
+      .board-side
+        span.crest(style='--club:' + f.home.color)= f.home.code
+        strong= f.home.name
+      .board-score
+        if result
+          span.digit= result.home_score
+          span.sep :
+          span.digit= result.away_score
+        else
+          span.kickoff= time(f.starts_at)
+      .board-side.away
+        span.crest(style='--club:' + f.away.color)= f.away.code
+        strong= f.away.name
     if result
-      .big-score= result.home_score + ' — ' + result.away_score
-    else
-      .big-score= time(f.starts_at)
+      p.sr-only= 'Score: ' + f.home.name + ' ' + result.home_score + ', ' + f.away.name + ' ' + result.away_score
+    .match-facts
+      span.status(class='status-' + statusKind(f))= statusLabel(f)
+      span= date(f.starts_at) + ' · ' + time(f.starts_at) + ' UTC'
+      span= f.venue.name
+    if result && result.status === 'disputed'
+      p.dispute-flag
+        span.icon-flag(aria-hidden='true') ⚑
+        | This score is disputed and doesn’t count towards the table until a league official resolves it.
 .match-layout
   section
     .section-heading
       h2 The match sheet
-      span.tag= ['draft','scheduled'].includes(f.status) ? 'SELECT YOUR LINEUPS' : 'LINEUPS LOCKED'
+      if ['draft','scheduled'].includes(f.status)
+        span.tag Select your lineups
+      else
+        span.lock-chip
+          span.icon-lock(aria-hidden='true')
+          | Lineups locked
     .lineup-grid
       each side in [f.home, f.away]
         .lineup-team(data-key=side.id)
@@ -32,7 +55,7 @@ section.match-banner
                   input(type='hidden' name='id' value=f.id)
                   input(type='hidden' name='version' value=f.version)
                   input(type='hidden' name='membership_id' value=member.id)
-                  button.small(type='submit' disabled=busy aria-label=(selected(member.id) ? 'Remove ' : 'Select ') + member.player.name)= selected(member.id) ? '✓ In XI' : '+ Select'
+                  button.small(type='submit' aria-disabled=String(busy) aria-label=(selected(member.id) ? 'Remove ' : 'Select ') + member.player.name)= selected(member.id) ? '✓ In XI' : '+ Select'
               else
                 span.tag= selected(member.id) ? 'Played' : 'Not selected'
           if !d.memberships.some(m => m.team_id === side.id)
@@ -63,14 +86,14 @@ section.match-banner
           button(type='submit' disabled=busy) Save schedule
     .section-heading
       h2 Result history
-      span.eyebrow THE OFFICIAL RECORD
+      span.eyebrow The official record
     if !d.results.length
       p.muted No score submitted yet. Start the match to record the result.
     each entry in d.results
       article.history-entry(data-key=entry.id)
         .history-title
           strong= entry.home_score + ' : ' + entry.away_score
-          span.status(class=entry.status === 'disputed' ? 'warning' : '')= entry.status
+          span.status(class='status-' + entry.status)= ({ confirmed: 'Confirmed', pending: 'Awaiting confirmation', disputed: 'Disputed', superseded: 'Corrected' }[entry.status] || entry.status)
         p= 'Submitted by ' + entry.submitted_by + ' · ' + date(entry.created_at)
         if entry.winner_team_id && entry.home_score === entry.away_score
           p= 'Shootout winner: ' + team(entry.winner_team_id).name
@@ -79,7 +102,7 @@ section.match-banner
         each decision in d.decisions.filter(item => item.result_submission_id === entry.id)
           p.decision(data-key=decision.id)= decision.reviewer + ': ' + decision.reason
   aside.match-actions
-    p.eyebrow THE REFEREE’S NOTEBOOK
+    p.eyebrow The referee’s notebook
     h2 Next decision
     if f.status === 'started'
       form.form-stack.result-form(data-submit='operation' data-operation='submit_result' data-key='result-' + epoch)

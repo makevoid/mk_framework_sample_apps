@@ -1,143 +1,208 @@
 a.skip(href='#main' data-click='skip') Skip to field workspace
 .app-shell
   header.masthead
-    a.brand(href='#/')
-      span.brand-mark ⌗
-      | digsite
-      sup FIELD SYSTEM / 24
+    a.brand(href='#/' aria-label='Digsite, trench plan')
+      span.brand-pole(aria-hidden='true')
+      span.brand-word digsite
+      span.brand-sub(aria-hidden='true') FIELD RECORDING SYSTEM · 24
     .expedition
-      span.status-dot
-      span LOCAL EXPEDITION
+      span.status-dot(aria-hidden='true')
+      span Local expedition
     a.collection(href='/samples.html') Collection ↗
   nav.navigation(aria-label='Excavation workspace')
     a(href='#/' aria-current=view === 'plan' ? 'page' : null)
-      span 01
+      span.tab-no(aria-hidden='true') 01
       | Trench plan
     a(href='#/matrix' aria-current=view === 'matrix' ? 'page' : null)
-      span 02
+      span.tab-no(aria-hidden='true') 02
       | Stratigraphy
     a(href='#/finds' aria-current=view === 'finds' ? 'page' : null)
-      span 03
-      | Find cabinet
+      span.tab-no(aria-hidden='true') 03
+      | Finds register
     a(href='#/readings' aria-current=view === 'readings' ? 'page' : null)
-      span 04
+      span.tab-no(aria-hidden='true') 04
       | Interpretations
     a(href='#/archive' aria-current=view === 'archive' ? 'page' : null)
-      span 05
+      span.tab-no(aria-hidden='true') 05
       | Archive
   main#main(tabindex='-1' aria-busy=String(loading || busy))
-    if error
-      .error(role='alert')
-        strong This change needs another look.
+    .notices(role='status' data-key='notices')
+      if notice
+        p.notice= notice
+    if error && !editor
+      .error(role='alert' data-key='alert')
+        strong= loadFailed ? 'The field record could not be opened.' : 'This change needs another look.'
         p= error
-        button.text-button(type='button' data-click='retry') Reload the current field record
-    if notice
-      .notice(role='status')= notice
+        .error-actions
+          if loadFailed
+            button(type='button' data-click='retry') Retry loading
+          else
+            button.text-button(type='button' data-click='dismiss') Dismiss
     if loading
-      .empty(role='status') Opening the field record…
+      .loading-sheet(data-key='loading')
+        span.pole-spinner(aria-hidden='true')
+        p Opening the field record…
+    else if loadFailed
+      section.empty.sheet-empty(data-key='failed')
+        p.eyebrow RECORD UNAVAILABLE
+        h1 The site hut is locked.
+        p Nothing has been changed. Retry once the field record is reachable again.
+        button(type='button' data-click='retry') Retry loading
     else
-      .site-bar
-        label
-          span SITE / LOCAL COORDINATES
-          select(data-controlled aria-label='Current excavation' data-change='chooseSite')
+      .site-bar(data-key='site-bar')
+        label.site-pick
+          span Site
+          select(data-controlled data-change='chooseSite')
             if !d.sites.length
-              option No excavations yet
+              option(value='') No excavations yet
             each site in d.sites
               option(value=site.id selected=d.site && d.site.id === site.id data-key=site.id)= site.name
-        button.text-button(type='button' data-click='edit' data-kind='site') + New site
         if d.site
-          span.site-datum 100 × 70 m / LOCAL DATUM
-          button.text-button(type='button' data-click='edit' data-kind='site' data-id=d.site.id) Site notes ↗
+          span.site-datum(aria-hidden='true')
+            span= 'SITE ' + count(d.site.id)
+            span 100 × 70 m grid
+            span Local datum
+          button.text-button(type='button' data-click='edit' data-kind='site' data-id=d.site.id) Site notes
+        button.text-button(type='button' data-click='edit' data-kind='site') + New site
       if !d.site
-        section.empty
+        section.empty.sheet-empty(data-key='no-site')
+          span.empty-pole(aria-hidden='true')
           p.eyebrow A RECORD BEGINS WITH A PLACE
           h1 Beneath the surface.
           p Open an excavation, set out a trench, and record your first observation.
           button(type='button' data-click='edit' data-kind='site') Open an excavation +
       else if view === 'plan'
-        section.title-strip
+        section.title-strip.plan-title(data-key='plan-title')
           div
             p.eyebrow FIELDWORK / THE LIVING RECORD
             h1 Read the ground.
-          p Every layer is an observation.
-            br
-            | Every connection is an argument.
-          .counts
-            strong= count(trenches.length)
-            span TRENCHES
-            strong= count(contexts.length)
-            span CONTEXTS
-        .survey-layout
-          section.survey
+              em= d.site.name
+          dl.counts
+            div
+              dt Trenches
+              dd= count(trenches.length)
+            div
+              dt Contexts
+              dd= count(contexts.length)
+            div
+              dt Finds
+              dd= count((d.finds || []).length)
+            div
+              dt Contacts
+              dd= count((d.links || []).length)
+        .survey-layout(data-key='survey')
+          section.survey.sheet(aria-labelledby='plan-heading')
             .panel-heading
-              h2 Excavation plan
+              div
+                p.eyebrow DRAWING 01 / PLAN · 1:500
+                h2#plan-heading Excavation plan
               .button-row
-                button.text-button(type='button' data-click='draw' aria-pressed=String(draw))= draw ? 'Cancel drawing' : 'Draw trench +'
+                button.text-button(type='button' data-click='draw' aria-pressed=String(draw)) Draw trench
                 button.text-button(type='button' data-click='edit' data-kind='trench') Enter dimensions
-            .map-caption
-              span= draw ? (anchor ? 'Select the opposite corner.' : 'Select the first corner on the grid.') : 'SITE GRID / metres · select a context below'
-              span N ↑
-            .site-map(data-click='gridClick' class=draw ? 'drawing' : '')
-              img.map-ground(src=art['excavation-aerial'] alt='' width='1536' height='1024')
-              .map-grid
-              each trench in trenches
-                .trench(style=box(trench) data-key=trench.id)
-                  span.trench-label= trench.name
-                  small= trench.width + ' × ' + trench.height + ' m'
-              each find in d.finds
-                - const point = location(find.id)
-                if point
-                  span.find-dot(style=dot(point) title=find.name data-key=find.id)= count(find.id)
-              if anchor
-                span.anchor(style=dot(anchor)) +
-              .map-scale 0 ━━━━━ 10 m
-            .survey-legend
+            p.map-caption(aria-live='polite')= draw ? (anchor ? 'Select the opposite corner on the grid.' : 'Select the first corner on the grid. Or use Enter dimensions.') : 'Site grid in metres, east × south from the north-west origin.'
+            .plan-frame
+              .axis.axis-x(aria-hidden='true')
+                each tick in [0, 20, 40, 60, 80, 100]
+                  span(style='left:' + tick + '%' data-key='x' + tick)= tick
+              .axis.axis-y(aria-hidden='true')
+                each tick in [0, 10, 20, 30, 40, 50, 60, 70]
+                  span(style='top:' + (tick / 70 * 100) + '%' data-key='y' + tick)= tick
+              .site-map(data-click='gridClick' class=draw ? 'drawing' : '' role='img' aria-label=mapSummary)
+                img.map-ground(src=art['excavation-aerial'] alt='' width='1536' height='1024')
+                .map-grid
+                each trench in trenches
+                  .trench(style=box(trench) data-key=trench.id class=current && current.trench_id === trench.id ? 'is-current' : '')
+                    span.trench-label= trench.name
+                    small= trench.width + ' × ' + trench.height + ' m'
+                each find in d.finds
+                  - const point = location(find.id)
+                  if point
+                    span.find-dot(style=dot(point) title=find.name data-key=find.id)= find.id
+                if anchor
+                  span.anchor(style=dot(anchor)) +
+                span.north(aria-hidden='true') N
+                span.map-scale(aria-hidden='true')
+                  i
+                  i
+                  i
+                  i
+                  b 0–20 m
+            .survey-legend(aria-hidden='true')
               span
                 i.swatch
                 | Excavated area
               span
                 i.round
-                | Recovered object
-              span Fictional field plan
-            .context-tabs(aria-label='Context selection')
-              each context in contexts
-                button(type='button' data-key=context.id data-click='selectContext' data-id=context.id aria-pressed=current && current.id === context.id)= context.name
-              if !contexts.length
-                p No contexts recorded yet. Set out a trench, then add a context.
-            .panel-bottom
+                | Find spot (F number)
+              span Fictional field plan · aerial is illustrative
+          include inspector.pug
+        section.stack-panel.sheet(aria-labelledby='stack-heading' data-key='stack')
+          .panel-heading
+            div
+              p.eyebrow CONTEXT REGISTER / LATEST FIRST
+              h2#stack-heading Layer stack
+            .panel-actions
               button(type='button' data-click='edit' data-kind='context' disabled=!trenches.length) Record context +
               a.text-button(href='#/matrix') Trace the stratigraphy ↗
-          include inspector.pug
-        .trench-register
-          each trench in trenches
-            article(data-key=trench.id)
-              span.eyebrow= 'TRENCH / ' + count(trench.id)
-              h3= trench.name
-              p= 'Origin ' + trench.x + ', ' + trench.y + ' m · ' + trench.width + ' × ' + trench.height + ' m'
-              button.text-button(type='button' data-click='edit' data-kind='trench' data-id=trench.id) Adjust geometry ↗
-              if !contexts.some(c => c.trench_id === trench.id)
-                button.text-button(type='button' data-click='deleteEmpty' data-resource='trenches' data-id=trench.id data-version=trench.version disabled=busy) Delete empty trench
-        if !trenches.length
-          button.text-button(type='button' data-click='deleteEmpty' data-resource='sites' data-id=d.site.id data-version=d.site.version disabled=busy) Delete this empty site
+          if contexts.length
+            .layer-stack(role='group' aria-label='Choose a context to show on the recording sheet')
+              each context in stack
+                - const n = ctxNo(context)
+                button.layer(type='button' data-key=context.id data-click='selectContext' data-id=context.id aria-pressed=String(Boolean(current && current.id === context.id)) class='kind-' + context.kind)
+                  span.layer-chip(aria-hidden='true')
+                  span.ctx-box(aria-hidden='true')= n.no
+                  span.layer-name= n.label
+                  span.layer-meta= context.kind + ' · ' + trenchName(context.trench_id)
+            p.legend-note Swatches show the context type, not a recorded soil colour.
+          else
+            p.placeholder No contexts recorded yet. Set out a trench, then record a context.
+        section.trench-register(aria-labelledby='register-heading' data-key='register')
+          h2#register-heading.section-label Trench register
+          .register-grid
+            each trench, i in trenches
+              article(data-key=trench.id style='--i:' + Math.min(i, 8))
+                span.eyebrow= 'TRENCH ' + count(trench.id)
+                h3= trench.name
+                dl.geo
+                  div
+                    dt Origin
+                    dd= trench.x + ' E, ' + trench.y + ' S'
+                  div
+                    dt Size
+                    dd= trench.width + ' × ' + trench.height + ' m'
+                  div
+                    dt Contexts
+                    dd= contexts.filter(c => c.trench_id === trench.id).length
+                .row-actions
+                  button.text-button(type='button' data-click='edit' data-kind='trench' data-id=trench.id aria-label='Adjust geometry of ' + trench.name) Adjust geometry
+                  if !contexts.some(c => c.trench_id === trench.id)
+                    button.text-button.danger(type='button' data-click='deleteEmpty' data-resource='trenches' data-id=trench.id data-version=trench.version aria-disabled=String(busy) aria-label='Delete empty ' + trench.name) Delete empty trench
+            if !trenches.length
+              .placeholder-card
+                p No trenches yet. Draw one on the plan or enter its dimensions.
+                button.text-button.danger(type='button' data-click='deleteEmpty' data-resource='sites' data-id=d.site.id data-version=d.site.version aria-disabled=String(busy)) Delete this empty site
       else if view === 'context'
-        .title-strip
+        section.title-strip.context-title(data-key='context-title')
+          if current
+            span.ctx-hero(aria-hidden='true')= ctxNo(current).no
           div
-            p.eyebrow THE CONTEXT RECORD
-            h1= current ? current.name : 'No contexts yet'
-          a.text-button(href='#/') ← Return to the trench plan
-        .context-detail
+            p.eyebrow= 'CONTEXT RECORD · ' + (current ? trenchName(current.trench_id) : '')
+            h1= current ? ctxNo(current).label : 'No contexts yet'
+          a.text-button(href='#/') ← Back to the trench plan
+        .context-detail(data-key='context-detail')
           include inspector.pug
-          section.revision-ledger
+          section.revision-ledger(aria-labelledby='history-heading')
             p.eyebrow APPEND-ONLY FIELD NOTES
-            h2 Observation history
-            each revision in revisionList
-              article.revision(data-key=revision.id)
-                span.revision-number= 'v' + revision.number
-                div
-                  h3= revision.name
-                  p= revision.description
-                  p.dating= revision.dating
-                  small= revision.reason + ' / ' + date(revision.created_at)
+            h2#history-heading Observation history
+            ol.revisions
+              each revision in revisionList
+                li.revision(data-key=revision.id)
+                  span.revision-number= 'REV ' + revision.number
+                  div
+                    h3= revision.name
+                    p= revision.description
+                    p.dating= revision.dating
+                    small= revision.reason + ' · ' + date(revision.created_at)
       else if view === 'matrix'
         include matrix.pug
       else if view === 'finds'
@@ -147,11 +212,17 @@ a.skip(href='#main' data-click='skip') Skip to field workspace
       else if view === 'archive'
         include archive.pug
       else
-        .empty
+        section.empty.sheet-empty(data-key='missing')
+          span.empty-pole(aria-hidden='true')
+          p.eyebrow SHEET NOT FOUND
           h1 This field sheet is missing.
-          a(href='#/') Return to the trench plan
+          p The page or context you asked for is not in this record.
+          a.button-link(href='#/') Return to the trench plan
     if editor
       include editor.pug
   footer
-    span DIGSITE / A LIVING FIELD RECORD
-    span Fictional excavation · Local workspace · Generated illustrative photography
+    .footer-scale(aria-hidden='true')
+    div
+      p.footer-tag Kept for the next question.
+      p DIGSITE · A LIVING FIELD RECORD
+    p Fictional excavation · Local workspace · Generated illustrative photography

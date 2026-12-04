@@ -10,10 +10,10 @@ const typed = input => Object.fromEntries(Object.entries(input).map(([key, value
 
 export default class Edition extends MkFrame.Component {
   constructor(options = {}) {
-    super({ ...options, template, state: { view: 'desk', loading: true, busy: false, error: '', notice: '', desk: { editions: [], sections: [] }, dossier: null, sources: [], total: 0, query: '', offset: 0, source: null, publication: null, drafts: {}, epoch: 0, confirmDelete: false } });
+    super({ ...options, template, state: { view: 'desk', loading: true, busy: false, error: '', notice: '', desk: { editions: [], sections: [] }, dossier: null, sources: [], total: 0, query: '', offset: 0, source: null, publication: null, drafts: {}, epoch: 0, confirmDelete: false, loadFailed: false } });
     this.api = new MkFrame.API.Resource({ baseURL: import.meta.env.VITE_SAMPLE_APP22_API_BASE_URL || '/api/backend22' });
     this.router = new MkFrame.Router({ notFound: () => this.setState({ view: 'missing', loading: false }) });
-    this.router.onError = error => this.fail(error);
+    this.router.onError = error => this.fail(error, true);
     this.onError = this.router.onError;
     this.router.route('/', ctx => this.open('desk', ctx));
     this.router.route('/flatplan', ctx => this.open('flatplan', ctx));
@@ -35,7 +35,7 @@ export default class Edition extends MkFrame.Component {
   async open(view, context = {}) {
     this.context = context;
     const { signal, params = {} } = context;
-    this.setState({ view, loading: true, error: '', notice: '', drafts: {}, confirmDelete: false });
+    this.setState({ view, loading: true, loadFailed: false, error: '', notice: '', drafts: {}, confirmDelete: false });
     const desk = await this.api.request('GET', '/desk', { signal, query: this.issueId ? { edition_id: this.issueId } : {} });
     if (signal?.aborted) return;
     this.issueId = desk.edition?.id;
@@ -61,12 +61,26 @@ export default class Edition extends MkFrame.Component {
         next.desk = await this.api.request('GET', '/desk', { signal, query: { edition_id: this.issueId } });
       }
     }
-    if (!signal?.aborted) this.setState({ ...next, loading: false, epoch: this.state.epoch + 1 });
+    if (signal?.aborted) return;
+    this.setState({ ...next, loading: false, epoch: this.state.epoch + 1 });
+    // Morphing the `selected` attribute does not move a live select's value, so keep the issue picker in step.
+    const picker = this.root?.querySelector('#issue-choice');
+    if (picker && this.issueId) picker.value = String(this.issueId);
+    // A new route starts at the top with focus on main; same-route refreshes keep their place.
+    const path = location.hash || '#/';
+    if (this.lastPath && this.lastPath !== path) {
+      window.scrollTo(0, 0);
+      this.root?.querySelector('main')?.focus({ preventScroll: true });
+    }
+    this.lastPath = path;
   }
-  fail(error) {
+  // loadFailed: the route's records never arrived, so its view must not render with stale or blank data.
+  // Write failures keep the form (and its drafts) on screen and offer no Retry, which would re-run the route.
+  fail(error, loadFailed = false) {
     if (error.name === 'AbortError') return;
     const details = Object.entries(error.data?.details || {}).map(([name, messages]) => `${name}: ${[].concat(messages).join(', ')}`).join(' · ');
-    this.setState({ loading: false, error: [error.message, details].filter(Boolean).join(' — ') });
+    this.setState({ loading: false, loadFailed, error: [error.message, details].filter(Boolean).join(' — ') });
+    if (!loadFailed) this.root?.querySelector('.error-banner')?.scrollIntoView({ block: 'nearest' });
   }
   async mutate(callback) {
     if (this.state.busy) return;
@@ -92,6 +106,7 @@ export default class Edition extends MkFrame.Component {
       readyStories: (desk.stories || []).filter(s => s.revision.status === 'approved' && !s.blockers.length),
       pendingCount: (desk.stories || []).filter(s => s.blockers.length || s.revision.status !== 'approved').length,
       filledCount: (desk.slots || []).filter(s => s.revision_id).length,
+      proof: state => ({ verified: '✓', rejected: '✗', stale: '↻', unreviewed: '?', approved: '✓', cleared: '✓', denied: '✗', attention: '!', draft: '¶', published: '■', planning: '¶' }[state] || '·'),
       claimLabel: state => ({ verified: 'Verified', rejected: 'Needs reporting', stale: 'Evidence changed', unreviewed: 'Awaiting review' }[state]),
     };
   }

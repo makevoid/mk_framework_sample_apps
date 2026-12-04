@@ -1,14 +1,14 @@
 .page-heading
   div
-    p.eyebrow THE SEASON, MATCH BY MATCH
+    p.eyebrow The season, match by match
     h1 Fixtures & results
   a.button(href='#/operations') Manage the schedule ↗
 .filters
-  label Matchweek
+  label Round
     select(name='round' data-change='filter')
-      option(value='all' selected=round === 'all') Every matchweek
+      option(value='all' selected=round === 'all') Every round
       each week in rounds
-        option(data-key=week.id value=week.id selected=round === String(week.id))= week.name
+        option(data-key=week.id value=week.id selected=round === week.id)= week.name
   label Match status
     select(name='status' data-change='filter')
       option(value='all' selected=status === 'all') All matches
@@ -16,17 +16,24 @@
       option(value='started' selected=status === 'started') In play
       option(value='confirmed' selected=status === 'confirmed') Full time
       option(value='pending' selected=status === 'pending') Awaiting confirmation
-      option(value='disputed' selected=status === 'disputed') Under review
+      option(value='disputed' selected=status === 'disputed') Score disputed
       option(value='draft' selected=status === 'draft') Draft
-  form.search(data-submit='search')
+  form.search(data-submit='search' role='search')
     label Search clubs or grounds
       input(name='query' type='search' value=query placeholder='Find your club…')
     button(type='submit') Search
-p.list-caption= filtered.length + ' matches · All kickoff times in UTC'
-.fixture-grid
-  each f in filtered
-    include fixture-card.pug
+p.list-caption(role='status')= filtered.length + (filtered.length === 1 ? ' match' : ' matches') + (query ? ' for “' + query + '”' : '') + ' · All kickoff times in UTC'
+each group in groups
+  section.round-block(data-key='round-' + group.id aria-labelledby='round-' + group.id class=group.kind === 'knockout' ? 'is-knockout' : '')
+    header.round-head
+      h2(id='round-' + group.id)= group.name
+      span.round-date= date(group.fixtures[0].starts_at)
+      span.round-count= group.fixtures.length + (group.fixtures.length === 1 ? ' game' : ' games')
+    .fixture-grid
+      each f in group.fixtures
+        include fixture-card.pug
 if !filtered.length
   .empty
-    h2 No matches in this selection.
-    p Try another matchweek or status, or generate the season in the league office.
+    p.eyebrow No result
+    h2= query ? 'Nothing matches “' + query + '”.' : 'No matches in this selection.'
+    p Try another round or status, or generate the season in the league office.

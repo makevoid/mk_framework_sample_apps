@@ -1,52 +1,82 @@
 .page-heading
   div
-    p.eyebrow EVERY POINT COUNTS
+    p.eyebrow Every point counts
     h1 The league table
   span.tag= c.season
-.table-wrap
-  table.standings
-    caption= c.name + ' · confirmed results only'
-    thead
-      tr
-        th(scope='col') POS
-        th(scope='col') CLUB
-        th(scope='col') P
-        th(scope='col') W
-        th(scope='col') D
-        th(scope='col') L
-        th(scope='col') GF
-        th(scope='col') GA
-        th(scope='col') GD
-        th(scope='col') PTS
-        th(scope='col') LAST 5
-    tbody
-      each row in standings
-        tr(data-key=row.id class=row.rank <= 4 ? 'qualifying' : '')
-          td.rank= String(row.rank).padStart(2,'0')
-          th(scope='row')
-            a.club-label(href='#/team/' + row.id)
-              span.crest(style='--club:' + row.color)= row.code
-              span= row.name
+.scoreboard
+  .scoreboard-top(aria-hidden='true')
+    span.lamp
+    span= c.name
+    span.lamp
+  .table-wrap(role='region' aria-labelledby='standings-caption' tabindex='0')
+    table.standings
+      caption#standings-caption= c.name + ' · confirmed results only'
+      thead
+        tr
+          th.col-rank(scope='col')
+            abbr(title='Position') Pos
+          th.col-club(scope='col') Club
+          th(scope='col')
+            abbr(title='Played') P
+          th(scope='col')
+            abbr(title='Won') W
+          th(scope='col')
+            abbr(title='Drawn') D
+          th(scope='col')
+            abbr(title='Lost') L
+          th(scope='col')
+            abbr(title='Goals for') GF
+          th(scope='col')
+            abbr(title='Goals against') GA
+          th(scope='col')
+            abbr(title='Goal difference') GD
+          th.col-pts(scope='col')
+            abbr(title='Points') Pts
+          th.col-form(scope='col') Last 5
+      tbody
+        each row in standings
+          tr(data-key=row.id class=[row.rank <= 4 ? 'qualifying' : '', row.rank === 4 ? 'cutline' : ''])
+            td.col-rank
+              span.rank= String(row.rank).padStart(2,'0')
+              if row.rank <= 4
+                span.sr-only  (qualifies for the final four)
+            th.col-club(scope='row')
+              a.club-label(href='#/team/' + row.id)
+                span.crest(style='--club:' + row.color aria-hidden='true')= row.code
+                span.club-name= row.name
               if row.tied
-                small.tied(aria-label='Tied on points, goal difference and goals scored') TIE
-          td= row.played
-          td= row.won
-          td= row.drawn
-          td= row.lost
-          td= row.gf
-          td= row.ga
-          td= row.gd > 0 ? '+' + row.gd : row.gd
-          td.points= row.points
-          td
-            .form-dots
-              each outcome, index in row.form
-                span(data-key=index class='form-' + outcome title=outcome === 'W' ? 'Win' : outcome === 'D' ? 'Draw' : 'Loss')= outcome
+                span.tied
+                  span(aria-hidden='true') =
+                  |  Tied
+            td= row.played
+            td= row.won
+            td= row.drawn
+            td= row.lost
+            td= row.gf
+            td= row.ga
+            td.gd(class=row.gd > 0 ? 'up' : row.gd < 0 ? 'down' : '')= signed(row.gd)
+            td.col-pts
+              b.points= row.points
+            td.col-form
+              span.form-dots
+                if !row.form.length
+                  span.muted —
+                each outcome, index in row.form
+                  span(data-key='form-' + index class='form-' + outcome title=outcome === 'W' ? 'Win' : outcome === 'D' ? 'Draw' : 'Loss')
+                    span(aria-hidden='true')= outcome
+                    span.sr-only= outcome === 'W' ? 'Win ' : outcome === 'D' ? 'Draw ' : 'Loss '
 .table-legend
   span
-    i.qualifier-dot
+    i.qualifier-dot(aria-hidden='true')
     | Top four → knockout semifinals
+  if standings.some(r => r.tied)
+    span
+      span.tied
+        span(aria-hidden='true') =
+        |  Tied
+      |  Level on points, goal difference and goals scored
   span= 'Win ' + c.win_points + ' pts · Draw ' + c.draw_points + ' pt · Loss 0 pts'
 .rules-note
-  h3 The rules of the race
+  h2 The rules of the race
   p Ranked by points, goal difference, then goals scored. Remaining ties need a recorded league-office decision before the bracket can be seeded. Disputed and unconfirmed scores do not count.
   a.text-link(href='#/operations') Open decisions & competition rules ↗

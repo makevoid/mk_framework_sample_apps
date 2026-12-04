@@ -220,7 +220,7 @@ input[type=file]{padding:8px}
 
 /* Page headings */
 .page-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin:44px 0 32px;padding-bottom:24px;border-bottom:1px solid var(--line)}
-.page-heading>div{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:720px}
+.page-heading>div:first-child{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:720px}
 .page-heading h1{font:400 clamp(38px,4.6vw,64px)/1.05 var(--serif);letter-spacing:-.03em;overflow-wrap:anywhere;text-wrap:balance}
 
 /* Collections — plate boxes */
@@ -356,6 +356,8 @@ input[type=file]{padding:8px}
   .facts{grid-template-columns:1fr}
   .page-heading{margin:28px 0 24px}
   .page-heading>.primary{width:100%}
+  .page-heading>.actions{width:100%;flex-wrap:nowrap}
+  .page-heading>.actions>*{flex:1}
   .collections-grid{grid-template-columns:1fr}
   .box>a{min-height:0;padding:24px}
   .saved-card{grid-template-columns:1fr;gap:18px}

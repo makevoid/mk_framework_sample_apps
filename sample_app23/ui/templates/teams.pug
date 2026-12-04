@@ -1,20 +1,31 @@
-.page-heading
+if selectedTeam
+  a.back-link(href='#/teams') ← All clubs
+.page-heading(class=selectedTeam ? 'team-heading' : '' style=selectedTeam ? '--club:' + selectedTeam.color : null)
   div
-    p.eyebrow= locked ? 'ROSTERS LOCKED · THE SEASON IS UNDERWAY' : 'THE PEOPLE WHO MAKE THE GAME'
-    h1= selectedTeam ? selectedTeam.name : 'Clubs & players'
+    if selectedTeam
+      span.crest.large(aria-hidden='true')= selectedTeam.code
+    div
+      p.eyebrow= selectedTeam ? (selectedTeam.home || 'Local football club') : 'The people who make the game'
+      h1= selectedTeam ? selectedTeam.name : 'Clubs & players'
   .button-group
     if !locked
       a.button(href='#/new/players') + Add player
       a.button(href='#/new/memberships') + Register player
     if c.status === 'planning'
       a.button.primary(href='#/new/teams') + Enter a club
+if locked
+  .lock-banner
+    span.icon-lock(aria-hidden='true')
+    div
+      strong Rosters locked — the season is underway.
+      p Registrations and shirt numbers are frozen while a stage is in play. Players can still be viewed.
 if view === 'teams'
   .club-grid
     each club in teams
       article.club-card(data-key=club.id style='--club:' + club.color)
-        a(href='#/team/' + club.id)
+        a(href='#/team/' + club.id aria-label=club.name + ', ' + memberships.filter(m => m.team_id === club.id).length + ' registered players')
           span.crest.large= club.code
-          p.eyebrow= club.home || 'LOCAL FOOTBALL CLUB'
+          p.eyebrow= club.home || 'Local football club'
           h2= club.name
           p= memberships.filter(m => m.team_id === club.id).length + ' registered players'
           span.text-link Club profile →
@@ -37,11 +48,34 @@ if view === 'teams'
       if !players.length
         p No players yet. Add people, then register them to a club with a shirt number.
 else if selectedTeam
+  - const rec = standings.find(r => r.id === selectedTeam.id)
+  if rec
+    dl.team-record
+      div
+        dt Position
+        dd= String(rec.rank).padStart(2,'0')
+      div
+        dt Played
+        dd= rec.played
+      div
+        dt W · D · L
+        dd= rec.won + '·' + rec.drawn + '·' + rec.lost
+      div
+        dt Goal difference
+        dd= signed(rec.gd)
+      div.pts
+        dt Points
+        dd= rec.points
   .team-profile
     section
       .section-heading
         h2 The squad
-        span.tag= selectedTeam.code
+        if locked
+          span.lock-chip
+            span.icon-lock(aria-hidden='true')
+            | Locked
+        else
+          span.tag Open for registration
       each member in memberships.filter(m => m.team_id === selectedTeam.id)
         .player-row(data-key=member.id)
           span.shirt= member.shirt_number

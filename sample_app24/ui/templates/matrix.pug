@@ -1,55 +1,64 @@
-section.title-strip
+section.title-strip(data-key='matrix-title')
   div
-    p.eyebrow STRATIGRAPHY / RELATIVE ORDER
+    p.eyebrow DRAWING 02 / HARRIS MATRIX
     h1 Make the layers speak.
-  p Above means later.
-    br
-    | Equivalence joins an observed horizon.
+      em Above means later.
+  p Equivalence joins one observed horizon across trenches. Independent columns have no asserted order.
   button(type='button' data-click='edit' data-kind='link' disabled=contexts.length < 2) Connect layers +
-.matrix-layout
-  section.matrix-panel
+.matrix-layout(data-key='matrix-layout')
+  section.matrix-panel.sheet(aria-labelledby='matrix-heading')
     .panel-heading
-      h2 Stratigraphic matrix
-      span.eyebrow LATER ↓ EARLIER
-    .matrix-canvas(tabindex='0' aria-label='Stratigraphic matrix; scroll horizontally for additional contexts' style='height:' + graphHeight + 'px')
+      div
+        p.eyebrow RELATIVE SEQUENCE
+        h2#matrix-heading Stratigraphic matrix
+      span.eyebrow(aria-hidden='true') LATER ↓ EARLIER
+    p.sr-only= matrixSummary
+    .matrix-canvas(tabindex='0' role='region' aria-label='Stratigraphic matrix drawing; scroll for more contexts' style='height:' + graphHeight + 'px')
       .graph-surface(style='height:' + graphHeight + 'px;min-width:' + graphWidth + 'px')
         svg.matrix-lines(viewBox='0 0 1000 ' + graphHeight preserveAspectRatio='none' aria-hidden='true')
           each link in links
-            line(data-key=link.id x1=link.from.x * 10 y1=link.from.y + 28 x2=link.to.x * 10 y2=link.to.y - 15)
+            path(data-key=link.id d='M' + (link.from.x * 10) + ' ' + (link.from.y + 26) + ' V' + ((link.from.y + link.to.y) / 2) + ' H' + (link.to.x * 10) + ' V' + (link.to.y - 26) vector-effect='non-scaling-stroke')
         each group in groups
-          .matrix-node(data-key=group.id style='left:' + group.x + '%;top:' + group.y + 'px')
+          .matrix-node(data-key=group.id style='left:' + group.x + '%;top:' + group.y + 'px' class=group.contexts.length > 1 ? 'is-group' : '')
             each id in group.contexts
-              a(href='#/context/' + id data-key=id)= name(id)
+              a(href='#/context/' + id data-key=id)
+                span.node-no= ctxNo(byId(id)).no
+                span.node-name= ctxNo(byId(id)).label
             if group.contexts.length > 1
-              small ACCEPTED EQUIVALENCE
+              small Accepted equivalence
         if !groups.length
-          .empty Record contexts to build the matrix.
-    .matrix-note Independent columns have no observed relative order. Connections show accepted observations; they do not establish absolute dates.
-  aside.equivalence-desk
+          .placeholder.matrix-empty Record contexts to build the matrix.
+    .matrix-note
+      span.legend-box(aria-hidden='true')
+      | One box per context. Lines record observed contacts; they do not establish absolute dates.
+  aside.equivalence-desk(aria-labelledby='eq-heading')
     p.eyebrow THE UNRESOLVED GROUND
-    h2 Same horizon?
+    h2#eq-heading Same horizon?
     p Keep a possible equivalence separate until its evidence is reviewed.
     button(type='button' data-click='edit' data-kind='equivalence' disabled=contexts.length < 2) Propose equivalence +
     each proposal in d.proposals
       article.proposal(data-key=proposal.id)
         span.badge(class=proposal.status)= proposal.status
-        h3= name(proposal.left_id)
-        span.equivalent-sign ≍
-        h3= name(proposal.right_id)
+        h3
+          span= name(proposal.left_id)
+          span.equivalent-sign(aria-label='possibly equivalent to') ≍
+          span= name(proposal.right_id)
         p= proposal.reason
         if proposal.status === 'pending'
-          button.text-button(type='button' data-click='edit' data-kind='review-equivalence' data-id=proposal.id) Review evidence ↗
+          button.text-button(type='button' data-click='edit' data-kind='review-equivalence' data-id=proposal.id aria-label='Review evidence for ' + name(proposal.left_id) + ' and ' + name(proposal.right_id)) Review evidence
         else
           - const review = d.reviews.find(r => r.target_type === 'equivalence' && r.target_id === proposal.id)
           if review
             small= review.reviewer + ' — ' + review.notes
     if !d.proposals.length
-      p.muted No equivalence proposals yet.
-section.relationship-ledger
-  p.eyebrow THE OBSERVED CONTACTS
+      p.placeholder No equivalence proposals yet.
+section.relationship-ledger(aria-labelledby='contacts-heading' data-key='contacts')
+  h2#contacts-heading.section-label Observed contacts
   each link in d.links
     article(data-key=link.id)
       strong= name(link.upper_id)
       span.overlies overlies ↓
       strong= name(link.lower_id)
       p= link.notes
+  if !d.links.length
+    p.placeholder No contacts recorded yet.

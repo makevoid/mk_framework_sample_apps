@@ -12,14 +12,21 @@ const values = form => Object.fromEntries(new FormData(form));
 const dates = ['birth_earliest', 'birth_latest', 'death_earliest', 'death_latest', 'earliest', 'latest'];
 const typed = data => Object.fromEntries(Object.entries(data).map(([key, value]) => [key, dates.includes(key) ? (value === '' || value === null ? null : Number(value)) : /(^id$|_id$|^version$)/.test(key) ? Number(value) : value]));
 const field = (name, label, type = 'text', options = null, optional = false) => ({ name, label, type, options, optional });
+// Uncertain year bounds, written the way a genealogist would: exact, "c. 1852 (1850–54)", "after 1850", "before 1854".
+const short = (a, b) => String(a).slice(0, 2) === String(b).slice(0, 2) ? String(b).slice(2) : String(b);
+const circa = (first, last) => first == null && last == null ? 'unknown' : first === last ? String(first) : first == null ? `before ${last}` : last == null ? `after ${first}` : `c. ${Math.round((first + last) / 2)} (${first}–${short(first, last)})`;
+const spoken = (first, last) => first == null && last == null ? 'date unknown' : first === last ? `in ${first}` : first == null ? `no later than ${last}` : last == null ? `no earlier than ${first}` : `between ${first} and ${last}`;
+const exact = (first, last) => first != null && first === last;
+// Review states carry a glyph and a word, never colour alone.
+const MARKS = { accepted: ['✓', 'Accepted'], rejected: ['✕', 'Rejected'], proposed: ['?', 'Awaiting review'], merged: ['≍', 'Joined'], undone: ['↺', 'Separated'], supports: ['+', 'Supports'], contradicts: ['−', 'Contradicts'], stale: ['!', 'Evidence changed'] };
 
 export default class Kinship extends MkFrame.Component {
   constructor(options = {}) {
-    super({ ...options, template, state: { view: 'tree', loading: true, busy: false, error: '', notice: '', d: { trees: [] }, selected: null, claimId: null, editor: null, draft: {}, epoch: 0, query: '' } });
+    super({ ...options, template, state: { view: 'tree', loading: true, busy: false, error: '', loadFailed: false, notice: '', missing: '', d: { trees: [] }, selected: null, claimId: null, editor: null, draft: {}, epoch: 0, query: '' } });
     this.api = new KinshipAPI();
     this.treeId = Number(sessionStorage.getItem('kinship-tree')) || null;
-    this.router = new MkFrame.Router({ notFound: () => this.setState({ view: 'missing', loading: false }) });
-    this.router.onError = error => this.fail(error); this.onError = this.router.onError;
+    this.router = new MkFrame.Router({ notFound: () => this.setState({ view: 'missing', missing: '', loading: false, error: '', loadFailed: false }) });
+    this.router.onError = error => this.fail(error, true); this.onError = error => this.fail(error);
     for (const view of ['tree', 'timeline', 'sources', 'identities', 'snapshots']) this.router.route(view === 'tree' ? '/' : `/${view}`, ctx => this.open(view, ctx));
     this.router.route('/person/:id', ctx => this.open('person', ctx));
     this.router.route('/claim/:id', ctx => this.open('claim', ctx));
@@ -39,9 +46,16 @@ export default class Kinship extends MkFrame.Component {
   onUnmount() { this.root.removeEventListener('keydown', this.keyHandler); this.router.stop(); }
   render() { super.render(); this.root?.querySelectorAll('.masthead, .sidebar, footer, main > :not(.modal)').forEach(el => { el.inert = Boolean(this.state.editor); }); }
   async open(view, context = {}) {
-    this.setState({ view, loading: true, error: '', notice: '', editor: null, claimId: null });
+    const changed = this.opened && this.state.view !== view || this.opened && context.params?.id !== this.lastParam;
+    this.opened = true; this.lastParam = context.params?.id;
+    // A notice set just before navigating (save → detail) survives one route change.
+    const notice = this.flash || ''; this.flash = '';
+    this.setState({ view, loading: true, error: '', loadFailed: false, missing: '', notice, editor: null, claimId: null });
+    if (changed) { scrollTo(0, 0); this.root?.querySelector('main')?.focus({ preventScroll: true }); }
     if (['person', 'claim'].includes(view)) {
-      const { record } = await this.api.request('GET', `/${view === 'person' ? 'people' : 'relationship_claims'}/${context.params.id}`, { signal: context.signal });
+      let record;
+      try { ({ record } = await this.api.request('GET', `/${view === 'person' ? 'people' : 'relationship_claims'}/${context.params.id}`, { signal: context.signal })); }
+      catch (error) { if (error.status !== 404) throw error; await this.load(context.signal); return this.setState({ view: 'missing', missing: view }); }
       this.treeId = record.tree_id;
       this.setState(view === 'person' ? { selected: record.id } : { claimId: record.id });
     }
@@ -56,10 +70,11 @@ export default class Kinship extends MkFrame.Component {
     if (this.treeId) sessionStorage.setItem('kinship-tree', String(this.treeId)); else sessionStorage.removeItem('kinship-tree');
     this.setState({ d, loading: false, epoch: this.state.epoch + 1 });
   }
-  fail(error) {
+  // canRetry: only route loads may offer "Reload", which re-runs the route and would discard an open form.
+  fail(error, canRetry = false) {
     if (error.name === 'AbortError') return;
     const detail = Object.entries(error.data?.details || {}).map(([key, messages]) => `${key}: ${[].concat(messages).join(', ')}`).join(' · ');
-    this.setState({ error: [error.message, detail].filter(Boolean).join(' — '), loading: false });
+    this.setState({ error: [error.message || 'The archive could not be reached.', detail].filter(Boolean).join(' — '), loading: false, loadFailed: canRetry });
   }
   async mutate(callback) {
     if (this.state.busy) return;
@@ -113,6 +128,9 @@ export default class Kinship extends MkFrame.Component {
     });
     const edge = c => ({ ...c, from: nodes.find(n => n.id === d.identities[c.parent_id]), to: nodes.find(n => n.id === d.identities[c.child_id]) });
     const claims = d.claims || [], dossier = claims.find(c => c.id === claimId);
+    const years = people.flatMap(p => [p.birth_earliest, p.birth_latest, p.death_earliest, p.death_latest]).filter(y => y != null);
+    const scale = { from: Math.floor((Math.min(...years, 1900) - 5) / 10) * 10, to: Math.ceil((Math.max(...years, 1800) + 5) / 10) * 10 };
+    scale.ticks = Array.from({ length: Math.floor((scale.to - scale.from) / 20) + 1 }, (_, i) => scale.from + i * 20).filter(y => y <= scale.to).map(y => ({ y, at: ((y - scale.from) / (scale.to - scale.from) * 100).toFixed(1) }));
     const relatedIds = person ? nodes.find(n => n.members.includes(person.id))?.members || [person.id] : [];
     return { ...super.locals(), art, people, person, personName, nodes, claims, dossier,
       personClaims: claims.filter(c => relatedIds.includes(c.parent_id) || relatedIds.includes(c.child_id)),
@@ -121,7 +139,7 @@ export default class Kinship extends MkFrame.Component {
       graphHeight: Math.max(440, ...nodes.map(n => n.y + 160)),
       filteredPeople: people.filter(p => `${p.display_name} ${p.biography}`.toLowerCase().includes(query.toLowerCase())),
       names: (d.names || []).filter(n => relatedIds.includes(n.person_id)), relatedIds,
-      personEvents: (d.events || []).filter(e => d.participations.some(p => p.event_id === e.id && relatedIds.includes(p.person_id))),
+      personEvents: (d.events || []).map(e => ({ ...e, role: (d.participations || []).find(p => p.event_id === e.id && relatedIds.includes(p.person_id))?.role })).filter(e => e.role !== undefined).sort((a, b) => (a.earliest ?? a.latest ?? 9999) - (b.earliest ?? b.latest ?? 9999)),
       state: id => d.states?.[id], image: key => art[key] || mira,
       span: (first, last) => first == null && last == null ? 'Date unknown' : first === last ? String(first) : first == null ? `By ${last}` : last == null ? `After ${first}` : `${first}–${last}`,
       birth: p => p ? (p.birth_earliest === p.birth_latest && p.birth_earliest !== null ? String(p.birth_earliest) : `${p.birth_earliest || '?'}–${p.birth_latest || '?'}`) : '',
@@ -131,6 +149,18 @@ export default class Kinship extends MkFrame.Component {
       mergeFor: id => (d.merges || []).find(m => m.proposal_id === id),
       date: text => new Date(text).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
       count: n => String(n).padStart(2, '0'),
+      circa, spoken, exact, mark: status => MARKS[status] || ['·', status],
+      claimStatus: c => d.states?.[c.id]?.stale ? 'stale' : c.status,
+      lifespan: p => {
+        const pct = y => y == null ? null : Math.max(0, Math.min(100, (y - scale.from) / (scale.to - scale.from) * 100)).toFixed(1);
+        const b0 = pct(p.birth_earliest ?? p.birth_latest), b1 = pct(p.birth_latest ?? p.birth_earliest), d0 = pct(p.death_earliest ?? p.death_latest), d1 = pct(p.death_latest ?? p.death_earliest);
+        if (b0 == null) return null;
+        return `--b0:${b0}%;--b1:${b1}%;--d0:${d0 ?? Math.min(100, +b1 + 12)}%;--d1:${d1 ?? Math.min(100, +b1 + 12)}%`;
+      },
+      sortedEvents: (d.events || []).slice().sort((a, b) => (a.earliest ?? a.latest ?? 9999) - (b.earliest ?? b.latest ?? 9999)),
+      openDeath: p => p.death_earliest == null && p.death_latest == null,
+      scale,
+      places: [...new Set((d.events || []).map(e => e.place))].map(place => ({ place, events: d.events.filter(e => e.place === place) })),
     };
   }
   actions = {
@@ -147,11 +177,14 @@ export default class Kinship extends MkFrame.Component {
         const result = editor.action ? await this.api.act(editor.action, data) : await this.api.save(editor.resource, editor.id, data);
         if (editor.kind === 'tree') this.treeId = result.id;
         await this.load(); this.setState({ editor: null, draft: {}, notice: 'Preserved in your research archive.' });
+        if (this.trigger?.isConnected) this.trigger.focus();
+        if (['claim', 'person'].includes(editor.kind)) this.flash = 'Preserved in your research archive.';
         if (editor.kind === 'claim') this.router.navigate(`/claim/${result.record.id}`);
         if (editor.kind === 'person') this.router.navigate(`/person/${result.id}`);
       });
     },
-    search(event, form) { this.setState({ query: values(form).q }); },
+    search(event, form) { this.setState({ query: values(form).q.trim() }); },
+    clearSearch() { const input = this.root.querySelector('.person-search input'); if (input) { input.value = ''; input.focus(); } this.setState({ query: '' }); },
     remove(event, button) { return this.mutate(async () => { await this.api.request('DELETE', `/${button.dataset.resource}/${button.dataset.id}`, { data: { version: Number(button.dataset.version) } }); if (button.dataset.resource === 'research_trees') this.treeId = null; await this.load(); this.setState({ notice: 'Unused record removed.' }); }); },
   };
 }

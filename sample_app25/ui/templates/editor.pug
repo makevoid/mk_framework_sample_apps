@@ -1,7 +1,7 @@
 .modal
   section.editor(role='dialog' aria-modal='true' aria-label=editor.title)
     .editor-top
-      span.eyebrow KINSHIP / A NEW PIECE OF THE RECORD
+      span.eyebrow Kinship · a new piece of the record
       button.link-button(type='button' data-click='close' disabled=busy aria-label='Close research form') Close ×
     h2= editor.title
     if editor.kind === 'person' || editor.kind === 'event'
@@ -12,8 +12,9 @@
       p.editor-help Undo checks both original records and later dependent research. An unsafe reversal leaves the current identity intact.
     if editor.kind === 'review'
       p.editor-help Your decision preserves the exact evidence currently displayed, including contradictions. Later source changes are marked for reconsideration.
-    if error
-      .editor-error(role='status')= error
+    .editor-error(role='alert' data-key='editor-error' class=error ? 'has-error' : '')
+      if error
+        p= error
     form.research-form(data-submit='save' data-input='remember' data-change='remember' data-key=editor.kind + '-' + epoch)
       each field in editor.fields
         label(data-key=field.name class=field.type === 'textarea' ? 'wide' : '')
@@ -28,4 +29,5 @@
             input(name=field.name type=field.type value=form[field.name] === undefined || form[field.name] === null ? '' : form[field.name] required=!field.optional min=field.type === 'number' ? '1000' : null max=field.type === 'number' ? '2100' : null maxlength='500')
       .form-footer
         span Keep the uncertainty on record.
-        button(type='submit' disabled=busy)= busy ? 'Preserving…' : 'Save to the archive ↗'
+        button.secondary(type='button' data-click='close' disabled=busy) Cancel
+        button(type='submit' disabled=busy)= busy ? 'Preserving…' : 'Save to the archive'

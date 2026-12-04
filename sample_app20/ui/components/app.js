@@ -64,12 +64,12 @@ export default class App extends MkFrame.Component {
     if (!signal.aborted) this.setState({ user: session.user, catalog });
     return session.user;
   }
-  ready(patch) {
+  settle(patch) {
     this.setState({ ...patch, loading: false });
     if (this.scrollPending) { this.scrollPending = false; window.scrollTo(0, 0); this.root?.querySelector('main')?.focus({ preventScroll: true }); }
   }
-  allowed(user) { if (user) return true; this.ready({ view: 'login' }); return false; }
-  async loginPage({ signal }) { await this.setup('login', signal); if (!signal.aborted) this.ready({}); }
+  allowed(user) { if (user) return true; this.settle({ view: 'login' }); return false; }
+  async loginPage({ signal }) { await this.setup('login', signal); if (!signal.aborted) this.settle({}); }
   async mutate(work) { if (this.state.busy) return; const signal = this.router.abort.signal; this.setState({ busy: true, error: '', canRetry: false, notice: '' }); try { await work(signal); } catch (error) { if (!signal.aborted) this.fail(error); } finally { if (this.root) this.setState({ busy: false }); } }
   focusLater(selector) { const el = this.root?.querySelector(selector); el?.focus(); }
   async uploadFile(input, signal) {
@@ -78,9 +78,9 @@ export default class App extends MkFrame.Component {
     const data = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('Could not read the image.')); reader.readAsDataURL(file); });
     return (await this.request('POST', '/uploads', { data }, signal)).image_url;
   }
-  async home({ signal, query }) { const user = await this.setup('home', signal); const filters = { q: query.get('q') || '', location: query.get('location') || '', status: query.get('status') || '', offset: Number(query.get('offset') || 0), limit: 12 }; const result = user ? await this.api.request('GET', '/plants', { signal, query: filters }) : { plants: [], total: 0, locations: [], stats: { total: 0, water: 0, feed: 0, logs: 0 } }; if (!signal.aborted) this.ready({ ...result, filters }); }
-  async detail({ signal, params }) { if (!this.allowed(await this.setup('detail', signal))) return; const result = await this.request('GET', '/plants/' + params.id, undefined, signal); if (!signal.aborted) this.ready(result); }
-  async editor({ signal, params }) { if (!this.allowed(await this.setup('editor', signal))) return; const result = params.id === 'new' ? { plant: { name: '', species: '', location: '', light: 'bright_indirect', image_url: 'monstera', notes: '', water_every: 7, feed_every: 30, acquired_on: today(), archived: false } } : await this.request('GET', '/plants/' + params.id, undefined, signal); if (!signal.aborted) this.ready({ draft: result.plant, formKey: this.state.formKey + 1 }); }
+  async home({ signal, query }) { const user = await this.setup('home', signal); const filters = { q: query.get('q') || '', location: query.get('location') || '', status: query.get('status') || '', offset: Number(query.get('offset') || 0), limit: 12 }; const result = user ? await this.api.request('GET', '/plants', { signal, query: filters }) : { plants: [], total: 0, locations: [], stats: { total: 0, water: 0, feed: 0, logs: 0 } }; if (!signal.aborted) this.settle({ ...result, filters }); }
+  async detail({ signal, params }) { if (!this.allowed(await this.setup('detail', signal))) return; const result = await this.request('GET', '/plants/' + params.id, undefined, signal); if (!signal.aborted) this.settle(result); }
+  async editor({ signal, params }) { if (!this.allowed(await this.setup('editor', signal))) return; const result = params.id === 'new' ? { plant: { name: '', species: '', location: '', light: 'bright_indirect', image_url: 'monstera', notes: '', water_every: 7, feed_every: 30, acquired_on: today(), archived: false } } : await this.request('GET', '/plants/' + params.id, undefined, signal); if (!signal.aborted) this.settle({ draft: result.plant, formKey: this.state.formKey + 1 }); }
 
   actions = {
     skip(event) { event.preventDefault(); this.root.querySelector('main').focus(); },

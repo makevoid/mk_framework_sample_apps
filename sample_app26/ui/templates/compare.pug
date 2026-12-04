@@ -1,36 +1,43 @@
 .page-heading
   div
-    p.eyebrow FROM PLAY TO PERSPECTIVE
+    p.eyebrow § 5 · From play to perspective
     h1 Different versions. Clearer questions.
-    p Results stay separate by exact prototype and frozen setup. Small samples are observations, not proof.
-  a.button.secondary(href='#/sessions') Back to the table ↗
+    p.lede Results stay separate by exact prototype and frozen setup. Small samples are observations, not proof.
+  a.button.secondary(href='#/sessions') The session notebook
 .comparison-note
-  span ◈
-  p Each panel shows the sum of player scores for its closed sessions. Different scoring systems use separate scales. Latest amendments are included; original results remain in each session.
+  +die(4)
+  p Each panel totals player scores for its closed sessions. Different scoring systems use separate scales. Latest amendments are included; original results remain in each session.
 if !d.comparisons.length
-  .empty Close a complete session to begin a version-specific comparison.
-.comparison-grid
-  each comparison in d.comparisons
-    article.comparison(data-key=comparison.prototype_id + '-' + comparison.scenario_key)
-      .section-heading
-        span.eyebrow= 'PROTOTYPE / ' + count(comparison.prototype_id)
-        span.sample-size= 'n = ' + comparison.sample_size
-      h2= prototypeName(comparison.prototype_id)
-      p= comparison.rules.title
-      span.pill= comparison.rules.scoring_label
-      .comparison-metric
-        strong= Number(comparison.mean_total.toFixed(1))
-        span Mean session total
-      .score-bars
-        each total, i in comparison.totals
-          a.score-bar(href='#/session/' + comparison.session_ids[i] data-key=comparison.session_ids[i])
-            span= 'S' + count(comparison.session_ids[i])
-            .bar-track
-              .bar(style='width:' + Math.max(3, Math.abs(total) / Math.max(1, ...comparison.totals.map(n => Math.abs(n))) * 100) + '%')
-            b= total
-      .comparison-facts
-        p= comparison.scenario.title + ' / setup v' + comparison.scenario.version
-        small= comparison.scenario.seat_count + ' players · observed range ' + comparison.minimum + '–' + comparison.maximum
-        details
-          summary Frozen scoring instructions
-          p= comparison.rules.text
+  .state-panel.small-empty
+    +die(1)
+    h2 No results yet.
+    p Close a complete session to begin a version-specific comparison.
+    a.button.secondary(href='#/sessions') Open a session
+else
+  .comparison-grid
+    each comparison in d.comparisons
+      - const peak = Math.max(1, ...comparison.totals.map(n => Math.abs(n)))
+      article.comparison(data-key=comparison.prototype_id + '-' + comparison.scenario_key)
+        .section-heading
+          span.eyebrow= 'Prototype P' + count(comparison.prototype_id)
+          span.sample-size= 'n = ' + comparison.sample_size
+        h2= prototypeName(comparison.prototype_id)
+        p= comparison.rules.title
+        +seal('Frozen rules')
+        .comparison-metric
+          strong= Number(comparison.mean_total.toFixed(1))
+          span= 'Mean session total, ' + comparison.rules.scoring_label
+        ul.score-bars(role='list' aria-label='Session totals')
+          each total, i in comparison.totals
+            li(data-key=comparison.session_ids[i])
+              a.score-bar(href='#/session/' + comparison.session_ids[i] aria-label='Session ' + comparison.session_ids[i] + ': total ' + total)
+                span(aria-hidden='true')= 'S' + count(comparison.session_ids[i])
+                span.bar-track(aria-hidden='true')
+                  span.bar(class=total < 0 ? 'negative' : '' style='--v:' + Math.max(.03, Math.abs(total) / peak))
+                b(aria-hidden='true')= total
+        .comparison-facts
+          p= comparison.scenario.title + ' · setup v' + comparison.scenario.version
+          small= comparison.scenario.seat_count + ' players · observed range ' + comparison.minimum + ' to ' + comparison.maximum
+          details
+            summary Frozen scoring instructions
+            p= comparison.rules.text
