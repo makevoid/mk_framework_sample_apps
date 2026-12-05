@@ -1,7 +1,7 @@
 .page-heading
   div
-    p.eyebrow 05 / WHAT THE GARDEN REMEMBERS
-    h1 Different seasons.<br><span>Common roots.</span>
+    p.eyebrow SHEET 05 / SEASON RECORD
+    h1 Different seasons.<br><em>Common roots.</em>
     p A preserved record of who grew where, what followed what, and how the garden changed.
   if planning
     button.secondary(type='button' data-click='edit' data-kind='season' data-id=d.season.id) Edit season name ↗
@@ -10,7 +10,7 @@
     p.eyebrow= d.previous ? d.previous.season.year + ' / PREVIOUS PUBLISHED SEASON' : 'PREVIOUS PUBLISHED SEASON'
     h2= d.previous ? d.previous.season.name : 'A first beginning.'
     if d.previous
-      .mini-map(style='--columns:' + d.previous.garden.width role='img' aria-label='Previous published allocation')
+      .mini-map(style='--columns:' + d.previous.garden.width role='img' aria-label=d.previous.season.year + ' published plan. ' + mapSummary(d.previous.cells, id => previousAt(id) && previousAt(id).assignment, a => (d.previous.households.find(h => h.id === a.household_id) || {}).name))
         each patch in d.previous.cells
           - const prior = previousAt(patch.id)
           span(data-key=patch.id class=patch.kind === 'path' ? 'path' : prior ? prior.household.color : 'empty')= prior ? number(prior.household.id) : patch.kind === 'path' ? '·' : '+'
@@ -19,7 +19,7 @@
   .season-map-card
     p.eyebrow= d.season ? d.season.year + (planning ? ' / CURRENT ARRANGEMENT' : ' / PUBLISHED & PRESERVED') : 'YOUR NEXT SEASON'
     h2= d.season ? d.season.name : 'Still to be written.'
-    .mini-map(style='--columns:' + (frozen ? frozen.garden.width : d.garden.width) role='img' aria-label='Selected season allocation')
+    .mini-map(style='--columns:' + (frozen ? frozen.garden.width : d.garden.width) role='img' aria-label=(d.season ? d.season.year + ' ' : '') + (planning ? 'working plan. ' : 'published plan. ') + mapSummary(cells, assignmentAt, a => household(a.household_id).name))
       each patch in cells
         - const current = assignmentAt(patch.id)
         span(data-key=patch.id class=patch.kind === 'path' ? 'path' : current ? household(current.household_id).color : 'empty')= current ? number(current.household_id) : patch.kind === 'path' ? '·' : '+'
@@ -36,7 +36,7 @@
           span= change.prior.family.name
         else
           span No previous plot
-        b →
+        b(aria-hidden='true') →
         if change.now
           img(src=image(change.now.asset_key) alt='' width='1024' height='1024')
           span= change.now.name
@@ -59,6 +59,6 @@
           summary Preservation reference
           code= record.fingerprint
           p.small Complete garden, cells, households, requests, allocation, crop plans and succession rules preserved together.
-      button.secondary(type='button' data-click='archive' data-id=record.season_id) Open season ↗
+      button.secondary(type='button' data-click='archive' data-id=record.season_id aria-label='Open ' + record.title) Open season ↗
 if !d.snapshots.length
   .empty-state Your first publication will begin this garden’s archive.

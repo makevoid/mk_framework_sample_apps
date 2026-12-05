@@ -1,53 +1,77 @@
 a.skip(href='#main' data-click='skip') Skip to the water network
 .aqueduct-shell
   header.topbar
-    a.brand(href='#/')
-      span.brand-mark ≋
-      span aqueduct
-    span.brand-note A LITTLE WORLD<br>IN FLOW.
+    a.brand(href='#/' aria-label='Aqueduct, the network')
+      span.brand-arch(aria-hidden='true')
+        span
+      span.brand-word aqueduct
+    span.brand-note(aria-hidden='true') A SURVEY FOLIO OF<br>LITTLE WORLDS IN FLOW
     .network-control
-      label.sr-only(for='network-select') Current network
+      label(for='network-select') World
       select#network-select(data-change='network' data-controlled value=d.network ? d.network.id : '')
         if !d.networks.length
           option(value='') Choose a network
         each network in d.networks
           option(value=network.id data-key=network.id selected=d.network && d.network.id === network.id)= network.name
-    button.text-button(type='button' data-click='edit' data-kind='network') New world +
+    button.text-button.new-world(type='button' data-click='edit' data-kind='network') New world +
     a.collection-link(href='/samples.html') All samples ↗
   nav.tabs(aria-label='Aqueduct workspaces')
-    each item in [{id:'network',name:'The network',glyph:'⌁'},{id:'places',name:'Places & needs',glyph:'⌂'},{id:'channels',name:'Channels',glyph:'⇢'},{id:'experiments',name:'Possibilities',glyph:'⑂'},{id:'ledger',name:'Every drop',glyph:'≡'},{id:'compare',name:'Side by side',glyph:'↔'}]
+    each item in [{id:'network',name:'The network',glyph:'I'},{id:'places',name:'Places & needs',glyph:'II'},{id:'channels',name:'Channels',glyph:'III'},{id:'experiments',name:'Possibilities',glyph:'IV'},{id:'ledger',name:'Every drop',glyph:'V'},{id:'compare',name:'Side by side',glyph:'VI'}]
       a(href=item.id === 'network' ? '#/' : '#/' + item.id data-key=item.id class=view === item.id ? 'active' : '' aria-current=view === item.id ? 'page' : null)
-        span= item.glyph
+        span.tab-numeral(aria-hidden='true')= item.glyph
         span= item.name
-  main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
+  main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false' class='view-' + view)
+    .live-region(role='status' data-key='notices')
+      if notice && !loading && !loadFailed
+        p.notice
+          span.notice-mark(aria-hidden='true') ✓
+          span= notice
     if loading
-      .loading Loading this little world…
-    else if error && !editor
-      .error-panel(role='alert')
-        h1 A pause in the flow.
-        p= error
-        button(type='button' data-click='retry') Reload the network
+      .state-panel.loading-panel
+        .loading-line(aria-hidden='true')
+        p.eyebrow Surveying the valley
+        h1 Loading this little world…
+    else if loadFailed
+      .state-panel.error-panel(role='alert')
+        img(src=art.dry alt='' width='1536' height='1024')
+        div
+          p.eyebrow The channel ran dry
+          h1 A pause in the flow.
+          p= error
+          button(type='button' data-click='retry') Try loading again
     else if view === 'missing'
-      .empty-state
-        h1 A path not on this map.
-        a.button(href='#/') Return to the network
+      .state-panel.missing-panel
+        img(src=art.canal alt='' width='1024' height='1024')
+        div
+          p.eyebrow Plate not found / 404
+          h1 A path not<br><em>on this map.</em>
+          p This page or saved run isn’t part of the folio.
+          a.button(href='#/') Return to the network
     else
-      if notice
-        p.notice(role='status')= notice
+      if error && !editor
+        .action-alert(role='alert')
+          span.alert-mark(aria-hidden='true') !
+          p= error
+          button.text-button(type='button' data-click='dismiss') Dismiss
       if !d.network || !d.revision
         .welcome
-          img(src=art.valley alt='An architectural miniature of an imaginary canal valley' width='1536' height='1024')
-          div
-            p.eyebrow A LITTLE WATER. A WORLD OF POSSIBILITY.
-            h1 It starts with<br>a little <em>imagination.</em>
+          figure.welcome-art
+            img(src=art.valley alt='' width='1536' height='1024')
+            figcaption
+              span Tav. 0
+              span An imaginary canal valley
+          div.welcome-copy
+            p.eyebrow A little water. A world of possibility.
+            h1 It starts with a little <em>imagination.</em>
             p Make a fictional place, connect its water, and see what happens downstream.
-            button(type='button' data-click='edit' data-kind=d.network ? 'revision' : 'network')= d.network ? 'Begin a network plan +' : 'Create a little world +'
-            if d.network && !d.revisions.length
-              button.text-button(type='button' data-click='remove' data-resource='networks' data-id=d.network.id data-version=d.network.version) Remove unused world
+            .welcome-actions
+              button(type='button' data-click='edit' data-kind=d.network ? 'revision' : 'network')= d.network ? 'Begin a network plan +' : 'Create a little world +'
+              if d.network && !d.revisions.length
+                button.text-button(type='button' data-click='remove' data-resource='networks' data-id=d.network.id data-version=d.network.version) Remove unused world
       else
         .context-bar
           .context-control
-            label(for='context-select') THE POSSIBILITY ON YOUR DESK
+            label(for='context-select') On your desk
             select#context-select(value=context data-controlled data-change='context')
               optgroup(label='Editable scenarios')
                 each revision in d.revisions
@@ -56,7 +80,9 @@ a.skip(href='#main' data-click='skip') Skip to the water network
                 optgroup(label='Saved runs / frozen scenarios')
                   each run in d.runs
                     option(value='run:' + run.id data-key='run-' + run.id selected=d.run && d.run.id === run.id)= run.title
-          span.context-status= d.run ? '● Frozen inputs / ' + d.run.status : '○ Editable scenario'
+          span.context-status(class=d.run ? 'frozen' : 'editable')
+            span.status-dot(aria-hidden='true')
+            = d.run ? 'Frozen run · ' + d.run.status : 'Editable plan'
           button.text-button(type='button' data-click='edit' data-kind='revision') Blank scenario +
         if view === 'network'
           include network.pug
@@ -72,9 +98,21 @@ a.skip(href='#main' data-click='skip') Skip to the water network
           include compare.pug
     if editor
       include editor.pug
-  footer
-    a.brand(href='#/')
-      span.brand-mark ≋
-      span aqueduct
-    p Fictional water. Real curiosity.<br>A resource sandbox, made for possibilities.
-    span.eyebrow NO PRESSURE PHYSICS.<br>JUST A LITTLE WORLD IN FLOW.
+  footer.site-footer
+    .footer-inner
+      a.brand(href='#/' aria-label='Aqueduct, the network')
+        span.brand-arch(aria-hidden='true')
+          span
+        span.brand-word aqueduct
+      p.footer-line Fictional water. <em>Real curiosity.</em>
+      ul.footer-legend(aria-label='Map legend')
+        li
+          i.key-water(aria-hidden='true')
+          | Water received
+        li
+          i.key-full(aria-hidden='true')
+          | Channel at capacity
+        li
+          i.key-short(aria-hidden='true')
+          | Unmet demand
+      p.colophon No pressure physics, live sensors or real infrastructure. Whole units, discrete turns. Built with MK Framework and MkFrame.

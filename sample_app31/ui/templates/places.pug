@@ -1,7 +1,9 @@
 .page-heading
   div
-    p.eyebrow SOURCES, STORAGE & THE PLACES THEY SERVE
-    h1 A little world,<br><em>piece by piece.</em>
+    p.eyebrow
+      span.plate-no Tav. II
+      | Sources, storage & the places they serve
+    h1 A little world, <em>piece by piece.</em>
     p Every place has a role. Give it room, set its needs and connect it to the story.
   if editable
     button(type='button' data-click='edit' data-kind='node') Place a node +
@@ -9,8 +11,8 @@
   each place in nodes
     article.place-card(data-key=place.id)
       .place-art
-        span.eyebrow= place.kind.toUpperCase()
-        img(src=place.image alt='Miniature illustration of ' + place.name width='1024' height='1024')
+        span.kind-chip= place.kind
+        img(src=place.image alt='' width='1024' height='1024')
       .place-copy
         h2= place.name
         p= place.description || 'A ' + place.kind + ' in this fictional water network.'
@@ -26,8 +28,8 @@
           p.small= place.kind === 'source' ? 'Inflow is entered with each turn.' : place.kind === 'junction' ? 'Channels choose the downstream order.' : 'Configure this place before starting a run.'
         if editable
           .card-actions
-            button.text-button(type='button' data-click='edit' data-kind='node' data-id=place.id) Edit place ↗
-            button.text-button(type='button' data-click='remove' data-resource='water_nodes' data-id=place.id data-version=place.version) Remove
+            button.text-button(type='button' data-click='edit' data-kind='node' data-id=place.id aria-label='Edit ' + place.name) Edit place ↗
+            button.text-button(type='button' data-click='remove' data-resource='water_nodes' data-id=place.id data-version=place.version aria-label='Remove ' + place.name) Remove
           if place.kind === 'reservoir'
             button.secondary(type='button' data-click='edit' data-kind='reservoir' data-node=place.id data-id=place.reservoir ? place.reservoir.id : null)= place.reservoir ? 'Adjust storage' : 'Configure storage +'
           if place.kind === 'consumer'
@@ -37,5 +39,5 @@
           if place.demand
             button.text-button.remove-config(type='button' data-click='remove' data-resource='demand_profiles' data-id=place.demand.id data-version=place.demand.version) Remove demand definition
 if !nodes.length
-  .empty-state No places yet. Add a source, a reservoir or junction, and the consumers they serve.
+  .empty-state.dashed No places yet. Add a source, a reservoir or junction, and the consumers they serve.
 p.boundary-note Locations are positions on a fictional diagram. Units are abstract water quantities; no real infrastructure is connected.

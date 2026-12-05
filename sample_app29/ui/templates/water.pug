@@ -1,81 +1,126 @@
 .page-heading
   div
-    p.eyebrow 04 / EVERY DROP HAS A PLACE
-    h1 A little water.<br><span>A shared promise.</span>
-    p Reserve what your patch needs. Record what you use.<br>Return what’s left for someone else to grow with.
+    p.eyebrow SHEET 04 / WATER LEDGER
+    h1 A little water.<br><em>A shared promise.</em>
+    p Reserve what your patch needs. Record what you use. Return what’s left for someone else to grow with.
   if d.season
     button(type='button' data-click='edit' data-kind='quota') Add a weekly allowance +
 if water
   .water-toolbar
     div
-      label(for='week-select') SIMULATION WEEK
+      label(for='week-select') Simulation week
       select#week-select(data-controlled data-change='week')
         each item in d.water
           option(data-key=item.quota.id value=item.quota.id selected=item.quota.id === water.quota.id)= 'Week ' + item.quota.week
-    span= liters(water.quota.budget_liters) + ' L shared allowance'
+    span.allowance
+      b.num= liters(water.quota.budget_liters) + ' L'
+      |  shared allowance
     button.text-button(type='button' data-click='edit' data-kind='quota' data-id=water.quota.id) Adjust allowance ↗
   .water-layout
-    .water-tank
-      p.eyebrow STILL HERE TO SHARE
-      .water-amount(class=liters(water.available).length > 7 ? 'large' : '')
-        strong= liters(water.available)
+    section.meter-card(aria-labelledby='meter-title')
+      .meter-head
+        p.eyebrow#meter-title= 'METER · WEEK ' + water.quota.week
+        span.eyebrow STILL HERE TO SHARE
+      .water-amount
+        strong.num= liters(water.available)
         span L
-      p of #{liters(water.quota.budget_liters)} liters available
-      .water-gauge(role='img' aria-label=water.used + ' liters used, ' + water.held + ' liters held, ' + water.available + ' liters available')
-        span.used(style='width:' + water.used / water.quota.budget_liters * 100 + '%')
-        span.held(style='width:' + water.held / water.quota.budget_liters * 100 + '%')
-      .water-metrics
-        div
-          b= liters(water.used) + ' L'
-          span Used
-        div
-          b= liters(water.held) + ' L'
-          span Held for plots
-        div
-          b= liters(water.released) + ' L'
-          span Returned so far
+      p.of-total
+        | of
+        b.num= ' ' + liters(water.quota.budget_liters) + ' L '
+        | available this week
+      .water-gauge(role='img' aria-label=liters(water.used) + ' liters used, ' + liters(water.held) + ' liters held and ' + liters(water.available) + ' liters available of ' + liters(water.quota.budget_liters))
+        .gauge-track
+          span.used(style='width:' + pct(water.used, water.quota.budget_liters))
+          span.held(style='width:' + pct(water.held, water.quota.budget_liters))
+        .gauge-scale(aria-hidden='true')
+          span 0
+          span.num= liters(Math.round(water.quota.budget_liters / 2))
+          span.num= liters(water.quota.budget_liters)
+      dl.water-metrics
+        div.m-used
+          dt
+            i(aria-hidden='true')
+            | Used
+          dd.num= liters(water.used) + ' L'
+        div.m-held
+          dt
+            i(aria-hidden='true')
+            | Held for plots
+          dd.num= liters(water.held) + ' L'
+        div.m-free
+          dt
+            i(aria-hidden='true')
+            | Available
+          dd.num= liters(water.available) + ' L'
+        div.m-back
+          dt
+            i(aria-hidden='true')
+            | Returned so far
+          dd.num= liters(water.released) + ' L'
       if !planning
         button(type='button' data-click='edit' data-kind='reserve' data-id=water.quota.id) Reserve water for a patch ↗
       else
         p.small Publish this season’s garden plan before reserving water.
-    .water-picture
-      img(src=art.pottingTable alt='An olive watering can on a sunny community potting table' width='1536' height='1024')
-      span SHARE THE SHADE.<br>SHARE THE WATER.<br>SHARE THE GOOD.
+    figure.plate.water-picture
+      img(src=art.pottingTable alt='' width='1536' height='1024')
+      figcaption PLATE · THE SHARED WATERING CAN
   .section-heading
     div
       p.eyebrow THE WATERING ROTA
       h2 A clear account of every liter.
-  .reservation-list
+  if water.reservations.length
+    .ledger-head(aria-hidden='true')
+      span Ref.
+      span Plot
+      span Reserved
+      span Used · returned · held
+      span Still held
+      span
+  .reservation-list(role='list')
     each reservation in water.reservations
-      article.reservation(data-key=reservation.id)
-        div
-          p.eyebrow= 'RESERVATION / ' + number(reservation.id)
-          h3= plotName(reservation.assignment_id)
-          p= reservation.notes
-        .reservation-count
-          strong= liters(reservation.held) + ' L'
-          span still held
-        .reservation-detail
-          span= liters(reservation.used) + ' L used'
-          span= liters(reservation.released) + ' L returned'
+      article.reservation(data-key=reservation.id role='listitem' aria-labelledby='res-' + reservation.id)
+        p.res-ref.num= 'R-' + number(reservation.id)
+        div.res-plot
+          h3(id='res-' + reservation.id)= plotName(reservation.assignment_id)
+          if reservation.notes
+            p= reservation.notes
+        p.res-total
+          span.sr-only Reserved
+          b.num= liters(reservation.liters) + ' L'
+        .res-bar
+          span.usage-bar(aria-hidden='true')
+            i.used(style='width:' + pct(reservation.used, reservation.liters))
+            i.back(style='width:' + pct(reservation.released, reservation.liters))
+            i.held(style='width:' + pct(reservation.held, reservation.liters))
+          span.res-split.num= liters(reservation.used) + ' used · ' + liters(reservation.released) + ' returned · ' + liters(reservation.held) + ' held'
+        p.res-held
+          span.sr-only Still held
+          b.num= liters(reservation.held) + ' L'
         .reservation-actions
-          button.secondary(type='button' data-click='edit' data-kind='use' data-id=reservation.id disabled=!reservation.held) Log use ↗
-          button.text-button(type='button' data-click='edit' data-kind='release' data-id=reservation.id disabled=!reservation.held) Return unused
-    if !water.reservations.length
-      .empty-state No water reserved yet. The full allowance is ready to share.
+          button.secondary(type='button' data-click='edit' data-kind='use' data-id=reservation.id disabled=!reservation.held aria-label='Log use for ' + plotName(reservation.assignment_id)) Log use
+          button.text-button(type='button' data-click='edit' data-kind='release' data-id=reservation.id disabled=!reservation.held aria-label='Return unused water from ' + plotName(reservation.assignment_id)) Return unused
+  if !water.reservations.length
+    .empty-state.compact
+      span.stake(aria-hidden='true')
+      p No water reserved yet. The full allowance is ready to share.
   .section-heading
     div
       p.eyebrow THE PRESERVED LEDGER
       h2 Used with care. Returned with thanks.
-  .usage-list
-    each entry in (d.usage || []).filter(e => water.reservations.some(r => r.id === e.reservation_id))
-      article.usage-row(data-key=entry.id)
-        span(class=entry.kind)= entry.kind === 'used' ? '↓ Used' : '↗ Returned'
-        strong= liters(entry.liters) + ' L'
-        p= entry.notes
-        small= 'Reservation ' + entry.reservation_id
+  - const entries = (d.usage || []).filter(e => water.reservations.some(r => r.id === e.reservation_id))
+  ol.usage-list
+    each entry in entries
+      li.usage-row(data-key=entry.id class=entry.kind)
+        span.usage-kind= entry.kind === 'used' ? 'Used' : 'Returned'
+        span.usage-note
+          | #{entry.notes}
+          small= 'Reservation R-' + number(entry.reservation_id)
+        strong.num= (entry.kind === 'used' ? '−' : '+') + liters(entry.liters) + ' L'
+  if !entries.length
+    p.small.ledger-empty No entries for this week yet.
   p.disclaimer Entries are permanent. Returned liters rejoin the allowance; used water stays spent. Weeks are manually numbered planning periods.
 else
   .empty-state
+    span.stake(aria-hidden='true')
     h2 A watering can, ready to share.
     p Add a season and a weekly allowance to begin the water ledger.

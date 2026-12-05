@@ -1,13 +1,14 @@
 .modal
-  section.editor(role='dialog' aria-modal='true' aria-label=editor.title)
+  section.editor(role='dialog' aria-modal='true' aria-labelledby='editor-title')
     .editor-top
-      span.eyebrow A MARK IN THE MANUSCRIPT
-      button.text-button(type='button' data-click='close' disabled=busy aria-label='Close atlas form') Close ×
-    h2= editor.title
+      span.eyebrow A dispatch for the atlas
+      button.ghost(type='button' data-click='close' disabled=busy) Close ×
+    h2#editor-title= editor.title
     if editor.help
       p.editor-help= editor.help
-    if error
-      .editor-error(role='status')= error
+    .editor-alert(role='alert' data-key='editor-alert')
+      if error
+        p.editor-error= error
     form.hexworld-form(data-submit='save' data-input='remember' data-change='remember' data-key=editor.kind + '-' + epoch)
       each field in editor.fields
         label(data-key=field.name class=field.type === 'textarea' ? 'wide' : '')
@@ -19,7 +20,7 @@
               each option in field.options
                 option(data-key=option.id value=option.id selected=String(form[field.name]) === String(option.id))= option.name
           else
-            input(name=field.name type=field.type value=form[field.name] === undefined ? '' : form[field.name] required min=field.type === 'number' ? '0' : null step=field.type === 'number' ? '1' : null maxlength='300')
+            input(name=field.name type=field.type value=form[field.name] === undefined ? '' : form[field.name] required min=field.min === null ? null : field.min max=field.max === null ? null : field.max step=field.type === 'number' ? '1' : null maxlength='300')
       if ['territory','event','proposal'].includes(editor.kind)
         fieldset.hex-picker.wide
           legend= editor.kind === 'event' ? 'Where did it happen? / optional' : 'Choose the proposed land hexes'
@@ -35,5 +36,5 @@
                 small= faction ? faction.name : terrain.terrain
           p.small The selection grid uses axial columns and rows. Diagonal neighbors connect upward-right and downward-left, as shown on the main hex map.
       .form-footer.wide
-        span The world remembers its stories.
+        button.ghost(type='button' data-click='close' disabled=busy) Cancel
         button(type='submit' disabled=busy)= busy ? 'Recording…' : 'Record in the atlas ↗'

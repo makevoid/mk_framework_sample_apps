@@ -15,7 +15,7 @@ if d.visit
         strong= clock(d.visit.start_minute)
         span →
         strong= clock(d.visit.end_minute)
-      .duration-track
+      .duration-track(aria-hidden='true')
         span(style='width:' + (vd.effort ? vd.effort.active_minutes / (d.visit.end_minute-d.visit.start_minute) * 100 : 0) + '%')
       .track-label
         span= ((vd.effort && vd.effort.active_minutes) || 0) + ' active minutes recorded'
@@ -26,7 +26,7 @@ if d.visit
         p= d.visit.notes || 'No additional visit notes.'
       .card-actions
         button.text-button(type='button' data-click='edit' data-kind='visit' data-id=d.visit.id) Correct visit ↗
-        button.text-button(type='button' data-click='remove' data-resource='visits' data-id=d.visit.id data-version=d.visit.version) Remove unused visit
+        button.text-button(type='button' data-click='remove' data-resource='visits' data-id=d.visit.id data-version=d.visit.version aria-label='Remove the visit ' + d.visit.title) Remove unused visit
     .effort-card
       .section-heading.compact
         div
@@ -50,11 +50,11 @@ if d.visit
         .coverage
           span.eyebrow ACTUALLY SURVEYED / #{JSON.parse(vd.effort.covered_sites).length} PLACES
           each s in vd.locations
-            .coverage-row
-              span.coverage-dot(class=JSON.parse(vd.effort.covered_sites).includes(s.id) ? 'covered' : '')
+            .coverage-row(data-key='cov-' + s.id)
+              span.coverage-dot(aria-hidden='true' class=JSON.parse(vd.effort.covered_sites).includes(s.id) ? 'covered' : '')
               strong= s.name
               span= JSON.parse(vd.effort.covered_sites).includes(s.id) ? 'Covered' : 'Not covered'
-        p.small= vd.effort.weather + ' · ' + vd.effort.notes
+        p.small= vd.effort.weather + (vd.effort.notes ? ' · ' + vd.effort.notes : '')
         p.small Corrections appear in new summaries. Earlier saved effort remains preserved.
         button.text-button.effort-remove(type='button' data-click='remove' data-resource='effort_records' data-id=vd.effort.id data-version=vd.effort.version) Remove effort record
       else
@@ -65,20 +65,22 @@ if d.visit
     div
       span.eyebrow SOURCE RECORDS / #{encounters.length}
       h2 The visit, encounter by encounter.
-    button.secondary(type='button' data-click='edit' data-kind='combine' disabled=encounters.length < 2) Link duplicate reports
-    button(type='button' data-click='edit' data-kind='encounter') + Encounter
+    .heading-buttons
+      button.secondary(type='button' data-click='edit' data-kind='combine' disabled=encounters.length < 2) Link duplicate reports
+      button(type='button' data-click='edit' data-kind='encounter') + Encounter
+  +timeline(timeline)
   .encounter-rows
     each e in encounters
       article.encounter-row(data-key=e.id)
-        a.row-image(href='#/encounter/' + e.id)
+        a.row-image(href='#/encounter/' + e.id tabindex='-1' aria-hidden='true')
           img(src=e.image alt='' width='1536' height='1024' loading='lazy')
         span.row-time= clock(e.occurred_minute)
         a.row-title(href='#/encounter/' + e.id)
           strong= e.title
-          span= (e.identification.taxon && e.identification.taxon.common_name) || (e.identification.stale ? 'Needs a new review' : 'Identification open')
+          span(class=e.identification.taxon ? 'accepted' : 'open')= (e.identification.taxon && e.identification.taxon.common_name) || (e.identification.stale ? 'Needs a new review' : 'Identification open')
         span.row-count= e.count === null ? 'Unknown count' : format(e.count) + ' observed'
-        span.pill= e.omitted ? 'Linked duplicate' : 'Source record'
-        button.text-button(type='button' data-click='edit' data-kind='encounter' data-id=e.id) Edit
+        span.pill(class=e.omitted ? 'linked' : '')= e.omitted ? 'Linked duplicate' : 'Source record'
+        button.text-button(type='button' data-click='edit' data-kind='encounter' data-id=e.id aria-label='Edit ' + e.title) Edit
     if !encounters.length
       p.inline-empty No encounters recorded on this visit yet.
   if vd.duplicate_groups.length
@@ -93,7 +95,7 @@ if d.visit
             strong= 'Sources ' + g.members.join(' + ') + ' → canonical ' + g.canonical_encounter_id
             p= g.reason
           if g.status === 'active'
-            button.secondary(type='button' data-click='reverse' data-id=g.id data-version=g.version) Reverse decision
+            button.secondary(type='button' data-click='reverse' data-id=g.id data-version=g.version aria-label='Reverse duplicate group ' + g.id) Reverse decision
 else
   .inline-empty
     h2 Make the first visit.
@@ -107,8 +109,8 @@ section.visit-archive
     button.text-button(type='button' data-click='edit' data-kind='visit') + Another visit
   .archive-grid
     each v in d.visits
-      a.archive-card(href='#/visit/' + v.id class=v.id === (d.visit && d.visit.id) ? 'selected' : '')
+      a.archive-card(href='#/visit/' + v.id data-key='visit-' + v.id class=v.id === (d.visit && d.visit.id) ? 'selected' : '' aria-current=v.id === (d.visit && d.visit.id) ? 'true' : null)
         span.eyebrow= v.date + ' / ' + v.season
         h3= v.title
-        span= v.kind === 'survey' ? (protocol(v.protocol_id) && protocol(v.protocol_id).name) : 'Casual sighting · kept separate'
+        span= v.kind === 'survey' ? ((protocol(v.protocol_id) && protocol(v.protocol_id).name) || 'Survey') : 'Casual sighting · kept separate'
         strong= clock(v.start_minute) + '—' + clock(v.end_minute)

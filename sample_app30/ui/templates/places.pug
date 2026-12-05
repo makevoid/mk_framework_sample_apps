@@ -8,15 +8,15 @@
 .place-grid
   each place in map.settlements
     article.place-card(data-key=place.id)
-      img(src=image(place.kind) alt=place.name + ', a fictional ' + place.kind width='1536' height='1024')
+      img(src=image(place.kind) alt='' width='1536' height='1024')
       .place-copy
         p.eyebrow= place.kind + ' / HEX ' + cellName(place.cell_id)
         h2= place.name
         p= place.description
         if editable
           .card-actions
-            button.text-button(type='button' data-click='edit' data-kind='settlement' data-id=place.id) Edit field note ↗
-            button.text-button(type='button' data-click='remove' data-resource='settlements' data-id=place.id data-version=place.version disabled=busy) Remove
+            button.text-button(type='button' data-click='edit' data-kind='settlement' data-id=place.id aria-label='Edit ' + place.name) Edit field note ↗
+            button.text-button(type='button' data-click='remove' data-resource='settlements' data-id=place.id data-version=place.version aria-disabled=String(busy) aria-label='Remove ' + place.name) Remove
 if !map.settlements.length
   .empty-state No settlements yet. Choose a land hex and give it a name.
 .connection-columns
@@ -29,13 +29,13 @@ if !map.settlements.length
         button.secondary(type='button' data-click='edit' data-kind='road') Add road +
     each road in map.road_segments
       article.connection-row(data-key=road.id)
-        span.connection-icon ⋯
+        span.connection-icon(aria-hidden='true') ⋯
         div
           h3= road.name
           p= cellName(road.from_cell_id) + ' ↔ ' + cellName(road.to_cell_id)
         if editable
-          button.text-button(type='button' data-click='edit' data-kind='road' data-id=road.id) Edit
-          button.text-button(type='button' data-click='remove' data-resource='road_segments' data-id=road.id data-version=road.version disabled=busy) Remove
+          button.text-button(type='button' data-click='edit' data-kind='road' data-id=road.id aria-label='Edit road segment ' + cellName(road.from_cell_id) + ' to ' + cellName(road.to_cell_id)) Edit
+          button.text-button(type='button' data-click='remove' data-resource='road_segments' data-id=road.id data-version=road.version aria-disabled=String(busy) aria-label='Remove road segment ' + cellName(road.from_cell_id) + ' to ' + cellName(road.to_cell_id)) Remove
   section
     .section-heading
       div
@@ -45,11 +45,11 @@ if !map.settlements.length
         button.secondary(type='button' data-click='edit' data-kind='river') Add river +
     each river in map.river_segments
       article.connection-row(data-key=river.id)
-        span.connection-icon.river ≋
+        span.connection-icon.river(aria-hidden='true') ≋
         div
           h3= river.name
           p= cellName(river.from_cell_id) + ' → ' + cellName(river.to_cell_id)
         if editable
-          button.text-button(type='button' data-click='edit' data-kind='river' data-id=river.id) Edit
-          button.text-button(type='button' data-click='remove' data-resource='river_segments' data-id=river.id data-version=river.version disabled=busy) Remove
+          button.text-button(type='button' data-click='edit' data-kind='river' data-id=river.id aria-label='Edit river segment ' + cellName(river.from_cell_id) + ' to ' + cellName(river.to_cell_id)) Edit
+          button.text-button(type='button' data-click='remove' data-resource='river_segments' data-id=river.id data-version=river.version aria-disabled=String(busy) aria-label='Remove river segment ' + cellName(river.from_cell_id) + ' to ' + cellName(river.to_cell_id)) Remove
 p.boundary-note Geographic rules describe this fictional atlas. They do not simulate physical water flow or real-world travel.

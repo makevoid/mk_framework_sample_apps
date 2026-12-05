@@ -1,62 +1,90 @@
 .hexworld-shell
-  a.skip(href='#main' data-click='skip') Skip to the atlas
+  a.skip(href='#main' data-click='skip') Skip to the war table
   nav.rail(aria-label='Atlas chapters')
-    a.rail-brand(href='#/' aria-label='Hexworld atlas') ⬡
-    each item in [{path:'/',view:'atlas',name:'Atlas',icon:'◈'},{path:'/places',view:'places',name:'Places',icon:'⌂'},{path:'/factions',view:'factions',name:'Factions',icon:'⚑'},{path:'/chronicle',view:'chronicle',name:'Chronicle',icon:'◷'},{path:'/proposals',view:'proposals',name:'Proposals',icon:'⌁'},{path:'/compare',view:'compare',name:'Compare',icon:'⑂'}]
-      a(data-key=item.view href='#' + item.path class=view === item.view ? 'active' : '')
-        b= item.icon
-        span= item.name
-    a.rail-collection(href='/samples.html') ALL<br>WORLDS ↗
+    a.rail-brand(href='#/' aria-label='Hexworld war table')
+      span.brand-hex(aria-hidden='true')
+    .rail-links
+      each item in [{path:'/',view:'atlas',name:'Table',icon:'◈'},{path:'/places',view:'places',name:'Places',icon:'⌂'},{path:'/factions',view:'factions',name:'Factions',icon:'⚑'},{path:'/chronicle',view:'chronicle',name:'Chronicle',icon:'◷'},{path:'/proposals',view:'proposals',name:'Proposals',icon:'⌁'},{path:'/compare',view:'compare',name:'Compare',icon:'⑂'}]
+        a(data-key=item.view href='#' + item.path class=view === item.view ? 'active' : '' aria-current=view === item.view ? 'page' : null)
+          b(aria-hidden='true')= item.icon
+          span= item.name
+    a.rail-collection(href='/samples.html') All apps ↗
   .atlas-workspace
     header.topbar
-      a.brand(href='#/') hexworld
-      span.brand-note AN ATLAS OF<br>IMAGINED PLACES
+      a.brand(href='#/')
+        span.brand-name Hexworld
+        span.brand-note The campaign atlas
       .world-control
-        label.sr-only(for='world-select') Current world
+        label(for='world-select') World
         select#world-select(data-controlled data-change='world')
           if !d.worlds.length
             option No worlds yet
           each world in d.worlds
             option(data-key=world.id value=world.id selected=d.world && d.world.id === world.id)= world.name
-      button.text-button(type='button' data-click='edit' data-kind='world') New world +
+      button.ghost(type='button' data-click='edit' data-kind='world') New world +
     main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
+      .notices(role='status' data-key='notices')
+        if notice && !loading
+          p.notice= notice
+      .alerts(role='alert' data-key='alerts')
+        if error && !editor && !loadFailed && !loading
+          .alert-banner
+            p= error
+            button.ghost.dark(type='button' data-click='dismiss') Dismiss
       if loading
-        .empty-state Unfolding the atlas…
-      else if error && !editor
-        .error(role='alert')
+        .state-panel.is-loading(data-key='loading')
+          span.state-hex(aria-hidden='true')
+          p.eyebrow Unfolding the atlas
+          h1 Laying out the war table…
+      else if loadFailed
+        .state-panel.is-failed(data-key='failed')
+          span.state-hex(aria-hidden='true') !
+          p.eyebrow The map room is locked
+          h1 The atlas could not be unrolled.
           p= error
-          button(type='button' data-click='retry') Reload the current atlas
+          button(type='button' data-click='retry') Try again
       else if view === 'missing'
-        .empty-state This page is beyond the charted world.
+        .state-panel.is-missing(data-key='missing')
+          img.state-art(src=art.atlas alt='' width='1536' height='1024')
+          p.eyebrow Off the edge of the map
+          h1 Here be no records.
+          p This page lies beyond the charted world.
+          a.button(href='#/') Return to the war table
       else if !d.world
-        .welcome
-          img(src=art.atlas alt='An illustrated fictional peninsula with mountains, forests and waterways' width='1536' height='1024')
-          p.eyebrow EVERY WORLD STARTS WITH A MARK
-          h1 Somewhere,<br>yet unwritten.
-          p Give an imagined place its geography, its people and a history of its own.
-          button(type='button' data-click='edit' data-kind='world') Unfold a new world ↗
+        .welcome(data-key='welcome')
+          .welcome-art
+            img(src=art.atlas alt='' width='1536' height='1024')
+          .welcome-copy
+            p.eyebrow Every campaign starts with a mark
+            h1 Somewhere,
+              em yet unwritten.
+            p Give an imagined place its geography, its people and a history of its own. Lay out a hex board of up to 8 × 8 and play its eras forward.
+            button(type='button' data-click='edit' data-kind='world') Unfold a new world ↗
       else
-        if notice
-          .notice(role='status')= notice
-        .draft-toolbar
+        .draft-toolbar(data-key='toolbar')
           .draft-select
-            label(for='draft-select') CURRENT MANUSCRIPT
+            label(for='draft-select') Manuscript
             select#draft-select(data-controlled data-change='draft')
               if !d.drafts.length
                 option No drafts yet
               each draft in d.drafts
-                option(data-key=draft.id value=draft.id selected=d.draft && d.draft.id === draft.id)= draft.title + ' / ' + draft.year
+                option(data-key=draft.id value=draft.id selected=d.draft && d.draft.id === draft.id)= draft.title + ' / Year ' + draft.year
           if d.draft
-            span.era-status= d.draft.status === 'published' ? '● Era preserved' : '○ Unwritten history'
-          button.text-button(type='button' data-click='edit' data-kind='draft') New blank atlas +
+            span.era-status(class=d.draft.status === 'published' ? 'sealed' : 'open')= d.draft.status === 'published' ? 'Era preserved' : 'Open draft'
+          button.ghost(type='button' data-click='edit' data-kind='draft') New blank atlas +
         if !d.draft
-          .welcome.blank-atlas
-            img(src=art.atlas alt='A richly illustrated fictional landscape ready for its own history' width='1536' height='1024')
-            h1 A world awaiting<br>its first chapter.
-            p Begin a draft with a blank grassland grid. Paint every piece of geography yourself.
-            button(type='button' data-click='edit' data-kind='draft') Begin a manuscript +
-            if !d.factions.length
-              button.text-button(type='button' data-click='remove' data-resource='worlds' data-id=d.world.id data-version=d.world.version) Remove unused world
+          .welcome.blank-atlas(data-key='blank')
+            .welcome-art
+              img(src=art.atlas alt='' width='1536' height='1024')
+            .welcome-copy
+              p.eyebrow #{d.world.name} / no manuscript yet
+              h1 A world awaiting
+                em its first chapter.
+              p Begin a draft with a blank grassland board, then paint every piece of geography yourself.
+              .welcome-actions
+                button(type='button' data-click='edit' data-kind='draft') Begin a manuscript +
+                if !d.factions.length
+                  button.ghost(type='button' data-click='remove' data-resource='worlds' data-id=d.world.id data-version=d.world.version aria-disabled=String(busy)) Remove unused world
         else
           if view === 'atlas'
             include atlas.pug
@@ -73,5 +101,11 @@
       if editor
         include editor.pug
     footer
-      span HEXWORLD / A FICTIONAL WORLD, CAREFULLY KEPT.
-      p Manual geography. Imagined history. A world of your own.
+      .footer-key(aria-label='Terrain key' role='group')
+        each name in terrains
+          span(data-key=name)
+            img(src=art[name] alt='' width='1024' height='1024' loading='lazy')
+            span= name
+      .footer-copy
+        p.footer-tag Manual geography. Imagined history.
+        span.eyebrow Hexworld / a fictional world, carefully kept

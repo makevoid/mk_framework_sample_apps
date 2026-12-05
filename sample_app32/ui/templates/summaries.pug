@@ -18,7 +18,7 @@ if snapshot
         option(value='0') No comparison
         each s in compareOptions
           option(value=s.id selected=s.id===(d.comparison && d.comparison.second.id))= s.title
-    span.pill Preserved · Immutable
+    span.pill.survey Preserved · Immutable
   .summary-banner
     img(src=art.dawn alt='' width='1536' height='1024')
     .summary-banner-copy

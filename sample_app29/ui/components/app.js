@@ -19,10 +19,10 @@ const typed = data => Object.fromEntries(Object.entries(data).filter(([k]) => !k
 const cellIds = assignment => JSON.parse(assignment.cells);
 export default class Plotshare extends MkFrame.Component {
   constructor(options = {}) {
-    super({ ...options, template, state: { view: 'plan', loading: true, busy: false, error: '', notice: '', d: { gardens: [] }, cellId: null, quotaId: null, editor: null, draft: {}, epoch: 0 } });
+    super({ ...options, template, state: { view: 'plan', loading: true, busy: false, error: '', failed: false, actionError: '', notice: '', d: { gardens: [] }, cellId: null, quotaId: null, editor: null, draft: {}, epoch: 0 } });
     this.api = new PlotshareAPI(); this.gardenId = Number(sessionStorage.getItem('plotshare-garden')) || null; this.seasonId = Number(sessionStorage.getItem('plotshare-season')) || null; this.draftId = null;
     this.router = new MkFrame.Router({ notFound: () => this.setState({ view: 'missing', loading: false }) });
-    this.router.onError = error => this.fail(error); this.onError = this.router.onError;
+    this.router.onError = error => this.fail(error, true); this.onError = this.router.onError;
     for (const view of ['plan', 'neighbors', 'crops', 'water', 'seasons', 'garden']) this.router.route(view === 'plan' ? '/' : `/${view}`, ctx => this.open(view, ctx));
     this.router.route('/plot/:id', ctx => this.open('plan', ctx));
   }
@@ -38,9 +38,14 @@ export default class Plotshare extends MkFrame.Component {
     this.root.addEventListener('keydown', this.keys); this.router.start();
   }
   onUnmount() { this.root.removeEventListener('keydown', this.keys); this.router.stop(); }
-  render() { super.render(); this.root?.querySelectorAll('header, nav, footer, main > :not(.modal)').forEach(el => { el.inert = Boolean(this.state.editor); }); }
+  render() {
+    super.render(); this.root?.querySelectorAll('header, nav, footer, main > :not(.modal)').forEach(el => { el.inert = Boolean(this.state.editor); });
+    // Keep the current tab visible in the horizontally scrolling mobile nav.
+    const nav = this.root?.querySelector('.main-nav'), active = nav?.querySelector('a.active');
+    if (active && this.shownView !== this.state.view) { this.shownView = this.state.view; nav.scrollLeft = Math.max(0, active.offsetLeft - 24); }
+  }
   async open(view, ctx = {}) {
-    this.setState({ view, loading: true, editor: null, error: '', notice: '' });
+    this.setState({ view, loading: true, editor: null, error: '', failed: false, actionError: '', notice: '' });
     if (ctx.params?.id) {
       const { record: plot } = await this.api.request('GET', `/plot_assignments/${ctx.params.id}`, { signal: ctx.signal });
       const { record: draft } = await this.api.request('GET', `/allocation_drafts/${plot.draft_id}`, { signal: ctx.signal });
@@ -56,10 +61,16 @@ export default class Plotshare extends MkFrame.Component {
     if (signal?.aborted) return;
     this.gardenId = d.garden?.id; this.seasonId = d.season?.id; this.draftId = d.draft?.id;
     for (const [key, id] of [['garden', this.gardenId], ['season', this.seasonId]]) { if (id) sessionStorage.setItem(`plotshare-${key}`, id); else sessionStorage.removeItem(`plotshare-${key}`); }
-    this.setState({ d, loading: false, epoch: this.state.epoch + 1 });
+    this.setState({ d, loading: false, failed: false, epoch: this.state.epoch + 1 });
   }
-  fail(error) { if (error.name === 'AbortError') return; const detail = Object.entries(error.data?.details || {}).map(([k, v]) => `${k}: ${[].concat(v).join(', ')}`).join(' · '); this.setState({ error: [error.message, detail].filter(Boolean).join(' — '), loading: false }); }
-  async mutate(callback) { if (this.state.busy) return; this.setState({ busy: true, error: '', notice: '' }); try { await callback(); } catch (error) { this.fail(error); } finally { this.setState({ busy: false }); } }
+  fail(error, isLoad = false) {
+    if (error.name === 'AbortError') return;
+    const detail = Object.entries(error.data?.details || {}).map(([k, v]) => `${k}: ${[].concat(v).join(', ')}`).join(' · '), message = [error.message, detail].filter(Boolean).join(' — ');
+    if (isLoad || this.state.loading) this.setState({ error: message, failed: true, loading: false });
+    else if (this.state.editor) this.setState({ error: message });
+    else this.setState({ actionError: message });
+  }
+  async mutate(callback) { if (this.state.busy) return; this.setState({ busy: true, error: '', actionError: '', notice: '' }); try { await callback(); } catch (error) { this.fail(error); } finally { this.setState({ busy: false }); } }
   snapshot() { const s = this.state.d.snapshots?.find(s => s.season_id === this.seasonId); return s ? { ...s, data: JSON.parse(s.manifest) } : null; }
   editorFor(kind, id, assignmentId, householdId) {
     const d = this.state.d;
@@ -106,7 +117,10 @@ export default class Plotshare extends MkFrame.Component {
     const conflicts = assignment ? (d.rotation_rules || []).flatMap(rule => previousPlots.filter(p => p.family.id === rule.from_family_id && cellIds(p.assignment).some(id => cellIds(assignment).includes(id))).map(p => ({ ...rule, previous: p.family.name }))) : [];
     return { ...super.locals(), art, snapshot, frozen, cells, households, assignments, plans, families, cell, assignment, plan, family, water, conflicts, previousPlots,
       planning: d.season?.status === 'planning', household, assignmentAt, previousAt, cellIds, form: editor ? { ...editor.defaults, ...this.state.draft } : {},
-      image: key => art[key] || leafy, number: n => String(n).padStart(2, '0'), liters: n => Number(n || 0).toLocaleString('en-GB'),
+      limits: { width: [2, 8], height: [2, 8], year: [2000, 2100], week: [1, 52], budget_liters: [1, 1000000], liters: [1, 1000000], min_cells: [1, 64], max_cells: [1, 64] },
+      image: key => art[key] || leafy, coord: c => String.fromCharCode(65 + c.x) + (c.y + 1),
+      mapSummary: (list, owner, who) => { const plots = new Map(); let paths = 0, free = 0; for (const c of list) { if (c.kind === 'path') { paths += 1; continue; } const o = owner(c.id); if (!o) { free += 1; continue; } const name = who(o); plots.set(name, (plots.get(name) || 0) + 1); } return [...plots].map(([name, n]) => `${name}: ${n} squares`).concat(`${free} available beds`, `${paths} shared path squares`).join('; ') + '.'; },
+      pct: (n, total) => total ? Math.max(0, Math.min(100, n / total * 100)).toFixed(2) + '%' : '0%', number: n => String(n).padStart(2, '0'), liters: n => Number(n || 0).toLocaleString('en-GB'),
       familyName: id => (d.families || []).find(f => f.id === id)?.name || `Family ${id}`,
       familyFor: a => families.find(f => f.id === plans.find(p => p.assignment_id === a.id)?.family_id),
       plotName: id => assignments.find(a => a.id === id)?.title || `Plot ${id}`,
@@ -117,6 +131,7 @@ export default class Plotshare extends MkFrame.Component {
   actions = {
     skip(event) { event.preventDefault(); this.root.querySelector('main').focus(); },
     retry() { return this.router.handleNavigation(); },
+    dismiss() { this.setState({ actionError: '' }); },
     garden(event, select) { this.gardenId = Number(select.value); this.seasonId = null; this.draftId = null; this.setState({ cellId: null, quotaId: null }); return this.router.navigate('/'); },
     season(event, select) { this.seasonId = Number(select.value); this.draftId = null; this.setState({ cellId: null, quotaId: null }); return this.open(this.state.view); },
     allocation(event, select) { this.draftId = Number(select.value); this.setState({ cellId: null }); return this.open('plan'); },

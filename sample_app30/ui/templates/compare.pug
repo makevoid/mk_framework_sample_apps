@@ -8,7 +8,7 @@ if counterpart
     div
       span.eyebrow THIS MANUSCRIPT
       strong= d.draft.title
-    span.vs ↔
+    span.vs(aria-hidden='true') ↔
     div
       label(for='compare-select') AN ALTERNATE PUBLISHED FUTURE
       select#compare-select(data-controlled data-change='comparison')
@@ -34,7 +34,7 @@ if counterpart
         div
           b= difference.first
           span= difference.firstTerrain
-        span →
+        span(aria-hidden='true') →
         div
           b= difference.second
           span= difference.secondTerrain
@@ -55,7 +55,7 @@ if counterpart
           p= event.description
 else
   .empty-comparison
-    img(src=art.atlas alt='An imaginary peninsula awaiting alternate histories' width='1536' height='1024')
+    img(src=art.atlas alt='' width='1536' height='1024')
     h2 One map. More than one possibility.
     p Branch two manuscripts from the same published era, make different choices and preserve them. Their borders and terrain can then be compared here.
     a.button.secondary(href='#/chronicle') Explore the preserved shelf ↗

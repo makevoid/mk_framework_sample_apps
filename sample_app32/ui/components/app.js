@@ -17,7 +17,7 @@ import fieldMap from '../assets/field-map.webp';
 import dawn from '../assets/dawn.webp';
 const art = { nightjar, 'tawny-owl': tawnyOwl, 'barn-owl': barnOwl, 'reed-warbler': reedWarbler, fox, deer, 'nightjar-flight': flight, 'reed-detail': reeds, marsh, woodland, meadow, lakeside, fieldMap, dawn };
 const field = (name, label, type = 'text', required = true) => ({ name, label, type, required });
-const number = (name, label) => field(name, label, 'number');
+const number = (name, label, min, max) => ({ ...field(name, label, 'number'), min, max });
 const note = (name, label) => field(name, label, 'textarea', false);
 const select = (name, label, rows, blank = false) => ({ ...field(name, label, 'select'), options: [...(blank ? [{ id: '', name: 'None' }] : []), ...rows.map(r => ({ id: r.id, name: r.name || r.title || r.common_name }))] });
 const choices = values => values.map(v => ({ id: v, name: v.replaceAll('_', ' ') }));
@@ -29,11 +29,11 @@ const typed = data => Object.fromEntries(Object.entries(data).filter(([k])=> !k.
 const format = value => value === null || value === undefined ? 'Unknown' : new Intl.NumberFormat('en').format(value);
 export default class Nightjar extends MkFrame.Component {
   constructor(options = {}) {
-    super({ ...options, template, state: { view: 'atlas', d: { projects: [] }, loading: true, busy: false, error: '', notice: '', editor: null, draft: {}, epoch: 0, siteId: null, zoom: false } });
+    super({ ...options, template, state: { view: 'atlas', d: { projects: [] }, loading: true, busy: false, error: '', notice: '', editor: null, draft: {}, epoch: 0, siteId: null, zoom: false, loadFailed: false } });
     this.api = new NightjarAPI();
     try { this.query = JSON.parse(sessionStorage.getItem('nightjar-context') || '{}'); } catch { this.query = {}; }
     this.router = new MkFrame.Router({ notFound: () => this.setState({ view: 'missing', loading: false }) });
-    this.router.onError = error => this.fail(error); this.onError = this.router.onError;
+    this.router.onError = error => this.fail(error, true); this.onError = this.router.onError;
     for (const view of ['atlas','encounter','visits','places','summaries']) this.router.route(view === 'atlas' ? '/' : `/${view}`, ctx => this.open(view, ctx));
     this.router.route('/encounter/:id', ctx=>this.open('encounter',ctx,'encounters'));
     this.router.route('/visit/:id', ctx=>this.open('visits',ctx,'visits'));
@@ -53,7 +53,8 @@ export default class Nightjar extends MkFrame.Component {
   onUnmount() { this.root.removeEventListener('keydown',this.keys); this.router.stop(); }
   render() { super.render(); this.root?.querySelectorAll('header, nav, footer, main > :not(.modal)').forEach(el=>{ el.inert=Boolean(this.state.editor); }); }
   async open(view, ctx = {}, resource) {
-    this.setState({ view, loading: true, error: '', notice: '', editor: null });
+    this.setState({ view, loading: true, error: '', loadFailed: false, notice: this.flash || '', editor: null }); this.flash = '';
+    if (this.opened) this.toTop(); this.opened = true;
     if (ctx.params?.id) {
       const { record } = await this.api.request('GET',`/${resource}/${ctx.params.id}`,{signal:ctx.signal});
       if(resource==='encounters'){const v=await this.api.request('GET',`/visits/${record.visit_id}`,{signal:ctx.signal});this.query={project_id:v.record.project_id,visit_id:record.visit_id,encounter_id:record.id};}
@@ -68,8 +69,17 @@ export default class Nightjar extends MkFrame.Component {
     sessionStorage.setItem('nightjar-context',JSON.stringify(this.query));
     this.setState({d,loading:false});
   }
-  fail(error) { if(error.name!=='AbortError')this.setState({error:error.message,loading:false,busy:false}); }
-  async mutate(task) { if(this.state.busy)return;this.setState({busy:true,error:'',notice:''});try{await task();}catch(error){this.fail(error);}finally{this.setState({busy:false});} }
+  fail(error, loadError = false) { if(error.name==='AbortError')return;this.setState({error:error.message||'Something went wrong.',loading:false,busy:false,loadFailed:loadError||this.state.loadFailed});if(!loadError)requestAnimationFrame(()=>this.root?.querySelector('.error-box, .editor-error')?.scrollIntoView({block:'nearest'})); }
+  toTop() { window.scrollTo(0,0); requestAnimationFrame(()=>this.root?.querySelector('main')?.focus({preventScroll:true})); }
+  async mutate(task) { if(this.state.busy)return;this.setState({busy:true,error:'',notice:''});try{await task();}catch(error){this.fail(error,false);}finally{this.setState({busy:false});} }
+  timeline(visit,encounters) {
+    const start=visit.start_minute,end=visit.end_minute,span=Math.max(1,end-start),step=span<=60?10:span<=180?30:60,at=m=>((m-start)/span*100).toFixed(2);
+    const ticks=[];for(let m=Math.ceil(start/step)*step;m<=end;m+=step)ticks.push({m,pct:at(m),label:clock(m%1440)});
+    const sorted=[...encounters].sort((a,b)=>a.occurred_minute-b.occurred_minute);
+    const marks=sorted.map((e,i)=>({id:e.id,n:encounters.indexOf(e)+1,pct:at(e.occurred_minute),row:i%3,time:clock(e.occurred_minute),title:e.title,state:e.omitted?'linked':e.identification.taxon?'accepted':'open'}));
+    const list=marks.map(m=>`${m.time} ${m.title}${m.state==='linked'?' (linked duplicate)':m.state==='open'?' (identification open)':''}`).join('; ');
+    return {ticks,marks,start:clock(start),end:clock(end),summary:`Visit timeline from ${clock(start)} to ${clock(end)}, ${span} minutes. ${marks.length?`${marks.length} encounter${marks.length===1?'':'s'}: ${list}.`:'No encounters recorded yet.'}`};
+  }
   photoURL(photo) { return photo?.source_type==='upload'?`${this.api.baseURL}/photo_files/${photo.id}`:art[photo?.asset_key] || art['reed-detail']; }
   editorFor(kind,id) {
     const d=this.state.d, v=d.visit, e=d.encounter, vd=d.visit_data;
@@ -80,18 +90,18 @@ export default class Nightjar extends MkFrame.Component {
     const visitFields=[field('title','Visit title'),field('date','Date','date'),select('season','Season label',choices(['spring','summer','autumn','winter'])),field('start_minute','Arrival time','time'),field('end_minute','Departure time','time'),note('notes','Field notes')];
     const configs={
       project:{title:old?'About this field group.':'Every atlas begins outside.',help:'A private local workspace. Use fictional locations for the demonstration.',fields:[field('name','Field group name'),note('description','About this project')]},
-      site:{title:old?'A place worth returning to.':'Put a place on the map.',help:'Coordinates position a marker within this fictional local map, from 5 to 95. Existing visits retain their original place details.',fields:[field('name','Site name'),select('habitat','Habitat',choices(['marsh','woodland','meadow','lakeside'])),number('x','Across the map / 5–95'),number('y','Down the map / 5–95'),note('description','Place notes')]},
+      site:{title:old?'A place worth returning to.':'Put a place on the map.',help:'Coordinates position a marker within this fictional local map, from 5 to 95. Existing visits retain their original place details.',fields:[field('name','Site name'),select('habitat','Habitat',choices(['marsh','woodland','meadow','lakeside'])),number('x','Across the map / 5–95',5,95),number('y','Down the map / 5–95',5,95),note('description','Place notes')]},
       route:{title:old?'Revise the next walk.':'A line through the landscape.',help:'Choose 2–12 sites. The route follows their listed order. Existing visits preserve the route they used.',fields:[field('name','Route name'),check('site_ids','Sites on this route',d.sites||[]),note('description','Route notes')]},
       protocol:{title:'A repeatable way of looking.',help:'Protocols are permanent identities. Compare summaries using the exact same protocol; create a new one when the method changes.',fields:[field('name','Protocol name'),select('survey_method','Survey method',choices(['fixed','route'])),select('target_group','Target group',choices(['birds','mammals','all'])),note('description','Method and instructions')]},
       visit:{title:old?'Correct the visit record.':'Return with fresh eyes.',help:'Choose exactly one fixed site or route. Survey visits require a matching protocol; casual visits have none. Times share a calendar day and span at most 12 hours.',fields:[...(!old?[select('kind','Visit kind',choices(['survey','casual'])),select('protocol_id','Survey protocol',d.protocols||[],true),select('site_id','Fixed site',d.sites||[],true),select('route_id','Walking route',d.routes||[],true)]:[]),...visitFields]},
-      effort:{title:old?'Correct what went into the visit.':'Record the time spent looking.',help:'Active minutes exclude breaks. Record the observers and only the sites actually covered. Fixed-point visits have zero route distance. Saved summaries retain earlier effort.',fields:[number('active_minutes','Active observation / minutes'),number('observer_count','Observers'),number('distance_m','Route distance / meters'),check('covered_sites','Sites actually surveyed',vd?.locations||[]),select('weather','Weather',choices(['clear','overcast','rain'])),note('notes','Effort notes')]},
-      encounter:{title:old?'Keep the source record precise.':'Something caught your attention.',help:'Record what you observed. Leave count empty when it was not recorded; enter 0 only for an explicit zero. Changes make an earlier identification need review.',fields:[field('title','Encounter title'),select('site_id','Observed at',vd?.locations||[]),field('occurred_minute','Time within this visit','time'),field('count','Observed count / blank means unknown','number',false),note('notes','What did you notice?')]},
+      effort:{title:old?'Correct what went into the visit.':'Record the time spent looking.',help:'Active minutes exclude breaks. Record the observers and only the sites actually covered. Fixed-point visits have zero route distance. Saved summaries retain earlier effort.',fields:[number('active_minutes','Active observation / minutes',1,720),number('observer_count','Observers',1,20),number('distance_m','Route distance / meters',0,100000),check('covered_sites','Sites actually surveyed',vd?.locations||[]),select('weather','Weather',choices(['clear','overcast','rain'])),note('notes','Effort notes')]},
+      encounter:{title:old?'Keep the source record precise.':'Something caught your attention.',help:'Record what you observed. Leave count empty when it was not recorded; enter 0 only for an explicit zero. Changes make an earlier identification need review.',fields:[field('title','Encounter title'),select('site_id','Observed at',vd?.locations||[]),field('occurred_minute','Time within this visit','time'),{...field('count','Observed count / blank means unknown','number',false),min:0,max:100000},note('notes','What did you notice?')]},
       taxon:{title:'A name for the reference shelf.',help:'Labels are maintained by the field group. Illustrations help navigate this demo and do not identify observations automatically.',fields:[field('common_name','Common name'),field('latin_name','Scientific name / optional','text',false),select('group','Group',choices(['birds','mammals'])),select('asset_key','Reference illustration',choices(['nightjar','tawny-owl','barn-owl','reed-warbler','fox','deer'])),note('notes','Reference notes')]},
       proposal:{title:'Keep another possibility open.',help:'Add a candidate without replacing previous suggestions. A separate review decides the current identification.',fields:[select('taxon_id','Candidate identification',d.taxa||[]),select('confidence','Confidence',choices(['possible','likely'])),note('rationale','Why this candidate?')]},
       decide:{title:'Make the uncertainty explicit.',action:'decide',help:'Review the field note, all photos and competing candidates. Your decision is retained. New or changed evidence requires another review.',fields:[select('outcome','Review outcome',[{id:'accept',name:'Accept a candidate'},{id:'unresolved',name:'Leave unresolved'}]),select('proposal_id','Candidate to accept',(d.detail?.proposals||[]).map(p=>({id:p.id,name:d.taxa.find(t=>t.id===p.taxon_id)?.common_name||'Candidate'})),true),field('reviewer','Reviewer'),note('rationale','Review reasoning')]},
       combine:{title:'Two reports. One encounter.',action:'combine',help:'Select 2–20 reports from this visit and name the canonical source. Its identification and count contribute once. Every original note and photo stays available. This decision can be reversed.',fields:[check('members','Source reports',vd?.encounters||[]),select('canonical_encounter_id','Canonical source',vd?.encounters||[]),note('reason','Why are these the same encounter?')]},
       photo:{title:'Keep the evidence with the note.',help:'Upload a PNG, JPEG or WebP up to 5 MB. Earlier photographs stay in the record; a new photo makes any earlier identification need review.',fields:[field('caption','Photo caption'),field('photo_file','Choose photograph','file')]},
-      summarize:{title:'Preserve this season’s field record.',action:'summarize',help:'Freeze survey effort, source notes, current identifications and duplicate decisions. Only matching survey visits enter the summary. Unknown counts stay unknown; casual sightings remain separate.',fields:[field('title','Summary title'),select('protocol_id','Exact survey protocol',d.protocols||[]),number('year','Year'),select('season','Season',choices(['spring','summer','autumn','winter']))]},
+      summarize:{title:'Preserve this season’s field record.',action:'summarize',help:'Freeze survey effort, source notes, current identifications and duplicate decisions. Only matching survey visits enter the summary. Unknown counts stay unknown; casual sightings remain separate.',fields:[field('title','Summary title'),select('protocol_id','Exact survey protocol',d.protocols||[]),number('year','Year',2000,2100),select('season','Season',choices(['spring','summer','autumn','winter']))]},
     };
     if(kind==='site'&&!old)Object.assign(defaults,{habitat:'marsh',x:50,y:50});
     if(kind==='route'&&!old)defaults.site_ids='[]';
@@ -114,7 +124,8 @@ export default class Nightjar extends MkFrame.Component {
     const snapshot=d.snapshot||d.snapshots?.at(-1),saved=snapshot?JSON.parse(snapshot.manifest):null;
     const compareOptions=(d.snapshots||[]).filter(s=>s.id!==snapshot?.id&&s.protocol_id===snapshot?.protocol_id);
     const form=editor?{...editor.defaults,...this.state.draft}:{};
-    return {...super.locals(),art,format,clock,site,vd,detail,encounters,snapshot,saved,compareOptions,form,
+    const timeline=d.visit?this.timeline(d.visit,encounters):null;
+    return {...super.locals(),art,format,clock,site,vd,detail,encounters,snapshot,saved,compareOptions,form,timeline,loadFailed:this.state.loadFailed,
       photoURL:p=>this.photoURL(p),taxon:id=>d.taxa?.find(t=>t.id===id),protocol:id=>d.protocols?.find(p=>p.id===id),
       siteName:id=>vd?.locations.find(s=>s.id===id)?.name||d.sites?.find(s=>s.id===id)?.name||'Preserved site',
       checked:(name,id)=>{try{return JSON.parse(form[name]||'[]').includes(id);}catch{return false;}},
@@ -141,10 +152,11 @@ export default class Nightjar extends MkFrame.Component {
       if(e.kind==='visit'&&!e.id)this.query={project_id:this.state.d.project.id,visit_id:result.id};
       if(e.kind==='encounter'&&!e.id)this.query.encounter_id=result.id;
       if(e.kind==='summarize'){this.query.snapshot_id=result.record.id;delete this.query.compare_id;}
-      await this.load();this.setState({editor:null,draft:{},notice:e.kind==='summarize'?'Saved as a permanent field summary.':'Saved to the field record.'});
-      if(e.kind==='project'&&!e.id)this.router.navigate('/places');if(e.kind==='visit'&&!e.id)this.router.navigate('/visits');if(e.kind==='encounter'&&!e.id)this.router.navigate('/encounter');if(e.kind==='summarize')this.router.navigate('/summaries');
+      await this.load();const notice=e.kind==='summarize'?'Saved as a permanent field summary.':'Saved to the field record.';this.setState({editor:null,draft:{},notice});
+      const next=e.id?null:{project:'/places',visit:'/visits',encounter:'/encounter'}[e.kind]||(e.kind==='summarize'?'/summaries':null);
+      if(next&&location.hash!=='#'+next){this.flash=notice;this.router.navigate(next);}else this.trigger?.isConnected&&this.trigger.focus();
     });},
     reverse(event,button){return this.mutate(async()=>{await this.api.act('reverse',{id:Number(button.dataset.id),version:Number(button.dataset.version)});await this.load();this.setState({notice:'Duplicate decision reversed. Both sources contribute independently.'});});},
-    remove(event,button){return this.mutate(async()=>{const resource=button.dataset.resource;await this.api.request('DELETE',`/${resource}/${button.dataset.id}`,{data:{version:Number(button.dataset.version)}});if(resource==='projects')this.query={};if(resource==='visits'){delete this.query.visit_id;delete this.query.encounter_id;}if(resource==='encounters')delete this.query.encounter_id;await this.load();});},
+    remove(event,button){if(!window.confirm(`${button.getAttribute('aria-label')||button.textContent.trim()}? This cannot be undone.`))return;return this.mutate(async()=>{const resource=button.dataset.resource;await this.api.request('DELETE',`/${resource}/${button.dataset.id}`,{data:{version:Number(button.dataset.version)}});if(resource==='projects')this.query={};if(resource==='visits'){delete this.query.visit_id;delete this.query.encounter_id;}if(resource==='encounters')delete this.query.encounter_id;await this.load();this.setState({notice:'Removed from the field record.'});});},
   };
 }

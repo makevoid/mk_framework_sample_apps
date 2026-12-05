@@ -1,61 +1,80 @@
 .biome-shell
   a.skip(href='#main' data-click='skip') Skip to the ecosystem
   header.topbar
-    a.brand(href='#/')
-      span.brand-mark ✳
-      span biome
-      small A LITTLE WORLD OF WHAT-IFS
+    a.brand(href='#/' aria-label='Biome field station, the island')
+      span.brand-mark(aria-hidden='true')
+        i
+      span.brand-word biome
+      small FIELD STATION / TOY ECOLOGY
     .world-control
-      label.sr-only(for='world-select') Current world
-      select#world-select(data-controlled data-change='world')
+      label(for='world-select') World
+      select#world-select(data-controlled data-change='world' disabled=!d.worlds.length)
         if !d.worlds.length
           option No worlds yet
         each world in d.worlds
           option(data-key=world.id value=world.id selected=d.world && d.world.id === world.id)= world.name
-    button.text-button(type='button' data-click='edit' data-kind='world') New world +
+    button.ghost-button(type='button' data-click='edit' data-kind='world') New world +
     a.collection(href='/samples.html') Collection ↗
   .workspace
     nav.side-rail(aria-label='Ecosystem views')
-      a(href='#/' class=view === 'island' ? 'active' : '')
-        span ◈
+      a(href='#/' class=view === 'island' ? 'active' : '' aria-current=view === 'island' ? 'page' : null)
+        span(aria-hidden='true') 01
         b The island
-      a(href='#/nursery' class=view === 'nursery' ? 'active' : '')
-        span ▦
+      a(href='#/nursery' class=view === 'nursery' ? 'active' : '' aria-current=view === 'nursery' ? 'page' : null)
+        span(aria-hidden='true') 02
         b Habitat studio
-      a(href='#/species' class=view === 'species' ? 'active' : '')
-        span ✳
+      a(href='#/species' class=view === 'species' ? 'active' : '' aria-current=view === 'species' ? 'page' : null)
+        span(aria-hidden='true') 03
         b Inhabitants
-      a(href='#/experiments' class=view === 'experiments' ? 'active' : '')
-        span ⌘
+      a(href='#/experiments' class=view === 'experiments' ? 'active' : '' aria-current=view === 'experiments' ? 'page' : null)
+        span(aria-hidden='true') 04
         b Experiments
-      a(href='#/compare' class=view === 'compare' ? 'active' : '')
-        span ⌁
+      a(href='#/compare' class=view === 'compare' ? 'active' : '' aria-current=view === 'compare' ? 'page' : null)
+        span(aria-hidden='true') 05
         b Compare
-      a(href='#/ledger' class=view === 'ledger' ? 'active' : '')
-        span ≋
+      a(href='#/ledger' class=view === 'ledger' ? 'active' : '' aria-current=view === 'ledger' ? 'page' : null)
+        span(aria-hidden='true') 06
         b Event notebook
       .rail-note
         span TOY MODEL / V.01
-        p A place for curiosity,<br>not ecological prediction.
+        p A place for curiosity, not ecological prediction.
     main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
+      .notices(role='status' aria-live='polite' data-key='notices')
+        if notice && !loading && !loadFailed
+          p.notice= notice
       if loading
-        .empty Opening a little world…
-      else if error && !editor
-        .error(role='alert')
+        .state-panel.loading-panel
+          .quadrat-loader(aria-hidden='true')
+            each n in [0,1,2,3,4,5,6,7,8]
+              i(data-key='q' + n style='--i:' + n)
+          p.eyebrow SURVEYING
+          h2 Opening a little world…
+      else if loadFailed
+        .state-panel.failed-panel(role='alert')
+          img(src=art.stone alt='' width='1024' height='1024')
+          p.eyebrow THE FIELD STATION IS OFFLINE
+          h2 The records could not be opened.
           p= error
-          button(type='button' data-click='retry') Reload current records
+          button(type='button' data-click='retry') Try again
       else if view === 'missing'
-        .empty This path is outside the island.
+        .state-panel.missing-panel
+          img(src=art.island alt='' width='1536' height='1024')
+          p.eyebrow OFF THE SURVEY MAP
+          h1 This path is<br><em>outside the island.</em>
+          p The experiment or page you followed is not in this field station.
+          a.button(href='#/') Back to the island
       else if !d.world
-        .empty-world
-          img(src=art.terrarium alt='A luminous miniature ecosystem inside a sculptural terrarium' width='1536' height='1024')
+        .state-panel.empty-world
+          img(src=art.terrarium alt='' width='1536' height='1024')
           p.eyebrow EVERY WORLD BEGINS WITH A WHAT-IF
           h1 Make a little<br><em>somewhere.</em>
           p Create a small grid, imagine its inhabitants and set a rhythm for their lives.
           button(type='button' data-click='edit' data-kind='world') Begin a world +
       else
-        if notice
-          .notice(role='status')= notice
+        if error && !editor
+          .inline-alert(role='alert')
+            p= error
+            button.ghost-button(type='button' data-click='dismiss') Dismiss
         if view === 'island'
           include island.pug
         if view === 'nursery'
@@ -71,5 +90,10 @@
       if editor
         include editor.pug
   footer
-    span BIOME / FICTIONAL SPECIES. REAL CURIOSITY.
+    .footer-legend(aria-hidden='true')
+      each habitat in habitats
+        span(data-key='f-' + habitat)
+          i(class=habitat)
+          = habitat
+    span.colophon BIOME / FICTIONAL SPECIES. REAL CURIOSITY.
     p A bounded educational simulation. No prediction of real ecosystems.

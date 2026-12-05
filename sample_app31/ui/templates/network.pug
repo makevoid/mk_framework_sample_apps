@@ -1,12 +1,15 @@
 .network-heading
-  div
-    p.eyebrow THE WATER STUDIO / #{m.network.name.toUpperCase()}
-    h1 Every drop has<br>a <em>destination.</em>
-    p Shape the connections. Follow the water. Try another tomorrow.
+  .heading-copy
+    p.eyebrow
+      span.plate-no Tav. I
+      | The water studio / #{m.network.name}
+    h1 Every drop has a <em>destination.</em>
+    p.lede Shape the connections. Follow the water. Try another tomorrow.
   .heading-stat
-    span.eyebrow= d.run ? turnLabel.toUpperCase() : 'YOUR STARTING WATER'
+    span.eyebrow= d.run ? turnLabel : 'Your starting water'
     strong(class=totalStorage > 99999 ? 'large-amount' : '')= format(totalStorage)
-    span= 'of ' + format(totalCapacity) + ' units in storage'
+    span.stat-unit= 'of ' + format(totalCapacity) + ' units in storage'
+    span.level(aria-hidden='true' style='--v:' + (totalCapacity ? Math.min(1, totalStorage / totalCapacity) : 0))
   .heading-actions
     if editable
       button(type='button' data-click='edit' data-kind='start') Let it flow ↗
@@ -18,29 +21,29 @@
       button(type='button' data-click='edit' data-kind='branch') Try another possibility ↗
       a.text-button(href='#/compare') Compare saved runs
 .network-layout
-  .network-sheet
+  section.network-sheet(aria-labelledby='plate-title' class=d.run ? 'is-run' : 'is-plan')
     .sheet-top
-      span.live-dot
-      span= editable ? 'NETWORK PLAN' : 'FLOW REPLAY / ' + turnLabel.toUpperCase()
-      button.text-button(type='button' data-click='zoom' aria-pressed=zoom ? 'true' : 'false')= zoom ? 'Fit the map −' : 'Look closer +'
+      span.live-dot(aria-hidden='true')
+      h2#plate-title.sheet-title= editable ? 'Network plan' : 'Flow replay · ' + turnLabel
+      button.zoom-toggle(type='button' data-click='zoom' aria-pressed=zoom ? 'true' : 'false') Look closer
     .diagram-scroll(class=zoom ? 'enlarged' : '')
       .diagram
-        svg.channel-map(viewBox='0 0 1000 600' aria-label='Directed canal connections')
-          defs
-            marker#water-arrow(viewBox='0 0 10 10' refX='5' refY='5' markerWidth='3' markerHeight='3' orient='auto-start-reverse')
-              path(d='M 0 0 L 10 5 L 0 10 z' fill='#436ddb')
+        svg.channel-map(viewBox='0 0 1000 600' role='img' aria-labelledby='map-summary' preserveAspectRatio='none')
           each channel in channels
-            g.channel(data-key=channel.id)
-              path.channel-bed(d=channel.path fill='none')
-              path.channel-water(d=channel.path fill='none' class=channel.flow && channel.flow.sent === channel.capacity ? 'at-capacity' : '' stroke-width=channel.flow ? 2 + Math.min(7,channel.flow.received) : 3 marker-mid='url(#water-arrow)')
-              path(d='M -8 -5 L 5 0 L -8 5 Z' transform='translate(' + channel.mx + ' ' + channel.my + ') rotate(' + channel.angle + ')' fill=channel.flow && channel.flow.sent === channel.capacity ? '#ef7954' : '#436ddb')
-              rect(x=channel.mx - 36 y=channel.my + 12 width='72' height='24' rx='12' fill='#fafaf5')
-              text.flow-label(x=channel.mx y=channel.my + 28 text-anchor='middle')= channel.flow ? channel.flow.received + ' / ' + channel.capacity : channel.capacity + ' / turn'
+            g.channel(data-key=channel.id class=channel.flow && channel.flow.sent === channel.capacity ? 'at-capacity' : '')
+              path.channel-bed(d=channel.path fill='none' vector-effect='non-scaling-stroke')
+              path.channel-water(d=channel.path fill='none' vector-effect='non-scaling-stroke' style='--w:' + (channel.flow ? 3 + Math.min(7, channel.flow.received) : 3) + 'px' class=channel.flow && channel.flow.received ? 'flowing' : '')
+        p#map-summary.sr-only= mapSummary
+        each channel in channels
+          span.channel-tag(aria-hidden='true' data-key='tag-' + channel.id style='left:' + channel.mx / 10 + '%;top:' + channel.my / 6 + '%' class=channel.flow && channel.flow.sent === channel.capacity ? 'at-capacity' : '')
+            i(style='rotate:' + channel.angle + 'deg') ➤
+            = channel.flow ? channel.flow.received + ' / ' + channel.capacity : channel.capacity + ' / turn'
         each place in nodes
-          button.map-node(type='button' data-click='node' data-id=place.id data-key=place.id style='left:' + place.x + '%;top:' + place.y + '%' class=node && node.id === place.id ? 'selected' : '' aria-pressed=node && node.id === place.id ? 'true' : 'false')
-            img(src=place.image alt='' width='1024' height='1024')
+          button.map-node(type='button' data-click='node' data-id=place.id data-key=place.id style='left:' + place.x + '%;top:' + place.y + '%' class=(node && node.id === place.id ? 'selected ' : '') + 'kind-' + place.kind aria-pressed=node && node.id === place.id ? 'true' : 'false')
+            span.niche
+              img(src=place.image alt='' width='1024' height='1024')
             strong= place.name
-            span= place.kind === 'reservoir' ? format(place.level) + ' stored' : place.kind === 'consumer' ? place.ledger ? place.ledger.delivered + ' / ' + place.demand.units + ' received' : place.demand ? place.demand.units + ' needed / turn' : 'Demand not set' : place.kind === 'source' ? place.ledger ? place.ledger.inflow + ' enters' : 'Source inflow' : 'Flow junction'
+            span.node-reading= place.kind === 'reservoir' ? format(place.level) + ' stored' : place.kind === 'consumer' ? place.ledger ? place.ledger.delivered + ' / ' + (place.demand ? place.demand.units : 0) + ' received' : place.demand ? place.demand.units + ' needed / turn' : 'Demand not set' : place.kind === 'source' ? place.ledger ? place.ledger.inflow + ' enters' : 'Source inflow' : 'Flow junction'
             if place.ledger && place.ledger.shortage
               small.shortage-tag= place.ledger.shortage + ' unmet'
         if !nodes.length
@@ -49,54 +52,59 @@
             h2 A spring is a good start.
             p Add the first place in this network.
             button(type='button' data-click='edit' data-kind='node') Place a node +
-    .map-legend
+      .plate-scale(aria-hidden='true')
+        span
+        | 0 — 100 survey units
+    .map-legend(aria-hidden='true')
       span
-        i.blue
+        i.key-water
         | Water received
       span
-        i.orange
+        i.key-full
         | Channel at capacity
-      span Whole units / discrete turns
+      span.units-note Whole units / discrete turns
+      span.mobile-hint Look closer to read each channel’s flow
     if d.run
       .turn-console
         .turn-number
-          span.eyebrow TURN
+          span.eyebrow Turn
           strong= d.selected_turn ? String(d.selected_turn.number).padStart(2,'0') : '00'
         .turn-track
-          label(for='turn-slider')= d.selected_turn ? 'Replay the water, one turn at a time.' : 'Before any source input.'
-          input#turn-slider(type='range' min='0' max=d.run.turn value=d.selected_turn ? d.selected_turn.number : 0 data-controlled data-change='turn' disabled=!d.run.turn aria-label='Choose a saved turn')
-          .track-labels
-            span STARTING STORAGE
-            span= d.run.turn + ' SAVED TURNS'
+          label(for='turn-slider')= d.selected_turn ? 'Replay the water, one turn at a time' : 'Before any source input'
+          input#turn-slider(type='range' min='0' max=d.run.turn value=d.selected_turn ? d.selected_turn.number : 0 data-controlled data-change='turn' disabled=!d.run.turn aria-valuetext=turnLabel)
+          .track-labels(aria-hidden='true')
+            span Starting storage
+            span= d.run.turn + ' saved turns'
         if d.run.status === 'running'
           button(type='button' data-click='edit' data-kind='advance') Next turn ↗
         else
           span.finished-pill Run preserved
     else
       .drawing-actions
-        button.text-button(type='button' data-click='edit' data-kind='node') Place a node +
-        button.text-button(type='button' data-click='edit' data-kind='channel' disabled=nodes.length < 2) Connect a channel +
+        button.secondary(type='button' data-click='edit' data-kind='node') Place a node +
+        button.secondary(type='button' data-click='edit' data-kind='channel' disabled=nodes.length < 2) Connect a channel +
         span Select any place to take a closer look.
   if node
-    aside.node-inspector
+    aside.node-inspector(aria-labelledby='inspector-title')
       .inspector-top
-        span.eyebrow UP CLOSE / #{node.kind.toUpperCase()}
-        span.node-index= String(nodes.indexOf(node) + 1).padStart(2,'0')
-      img.inspector-art(src=node.image alt='Sculpted miniature illustration of ' + node.name width='1024' height='1024')
-      h2= node.name
-      p= node.description || (node.kind === 'reservoir' ? 'A little held back for the turns ahead. Outgoing channels draw first; the rest stays here.' : node.kind === 'source' ? 'Where the water begins. You choose what arrives at this source in each turn.' : node.kind === 'consumer' ? 'A place at the end of a channel. Its needs are counted, turn by turn.' : 'Water takes its next direction here, following the channel priorities.')
+        span.eyebrow= 'Up close / ' + node.kind
+        span.node-index(aria-hidden='true')= String(nodes.indexOf(node) + 1).padStart(2,'0')
+      .inspector-arch
+        img.inspector-art(src=node.image alt='' width='1024' height='1024')
+      h2#inspector-title= node.name
+      p.inspector-text= node.description || (node.kind === 'reservoir' ? 'A little held back for the turns ahead. Outgoing channels draw first; the rest stays here.' : node.kind === 'source' ? 'Where the water begins. You choose what arrives at this source in each turn.' : node.kind === 'consumer' ? 'A place at the end of a channel. Its needs are counted, turn by turn.' : 'Water takes its next direction here, following the channel priorities.')
       if node.reservoir
         .storage-gauge
           .gauge-heading
             strong= format(node.level)
             span= '/ ' + format(node.reservoir.capacity) + ' units'
-          .gauge-track
-            span(style='width:' + node.level / node.reservoir.capacity * 100 + '%')
-          span.eyebrow= d.run ? 'STORAGE AT THIS MOMENT' : 'INITIAL STORAGE'
+          .gauge-track(aria-hidden='true')
+            span(style='width:' + Math.min(100, node.level / node.reservoir.capacity * 100) + '%')
+          span.eyebrow= d.run ? 'Storage at this moment' : 'Initial storage'
       if node.demand
-        .demand-reading
+        .demand-reading(class=node.ledger && node.ledger.shortage ? 'short' : '')
           strong= node.ledger ? node.ledger.delivered : node.demand.units
-          span= node.ledger ? 'of ' + node.demand.units + ' needed / received' : 'units needed each turn'
+          span= node.ledger ? 'of ' + node.demand.units + ' needed, received' : 'units needed each turn'
           if node.ledger && node.ledger.shortage
             small= node.ledger.shortage + ' units unmet'
       if editable
@@ -107,19 +115,21 @@
           if node.kind === 'consumer'
             button.text-button(type='button' data-click='edit' data-kind='demand' data-node=node.id data-id=node.demand ? node.demand.id : null)= node.demand ? 'Adjust demand' : 'Configure demand +'
 if d.selected_turn
-  .balance-strip
-    div
-      span.eyebrow A BALANCED TURN
-      h2 Nothing lost<br>in the <em>counting.</em>
-    .balance-equation
-      each item in [{name:'Opening',key:'opening'},{name:'Inflow',key:'inflow'},{name:'Delivered',key:'delivered'},{name:'Loss',key:'lost'},{name:'Spill',key:'spilled'},{name:'Stored',key:'closing'}]
-        .balance-item(data-key=item.key class=d.selected_turn[item.key] > 99999 ? 'large-amount' : '')
+  section.balance-strip(aria-labelledby='balance-title')
+    .balance-intro
+      span.eyebrow A balanced turn
+      h2#balance-title Nothing lost in the <em>counting.</em>
+    .balance-equation(aria-hidden='true')
+      each item in [{name:'Opening',key:'opening',op:''},{name:'Inflow',key:'inflow',op:'+'},{name:'Delivered',key:'delivered',op:'='},{name:'Loss',key:'lost',op:'+'},{name:'Spill',key:'spilled',op:'+'},{name:'Stored',key:'closing',op:'+'}]
+        .balance-item(data-key=item.key class=(d.selected_turn[item.key] > 99999 ? 'large-amount ' : '') + (item.op === '=' ? 'after-equals' : ''))
+          if item.op
+            b.op= item.op
           span= item.name
           strong= format(d.selected_turn[item.key])
-      p Opening + inflow = delivered + loss + spill + stored.
+    p.balance-text= 'Opening ' + d.selected_turn.opening + ' + inflow ' + d.selected_turn.inflow + ' = delivered ' + d.selected_turn.delivered + ' + loss ' + d.selected_turn.lost + ' + spill ' + d.selected_turn.spilled + ' + stored ' + d.selected_turn.closing + '.'
 else if d.errors.length
-  .review-note
-    span ◇
+  .review-note(role='note')
+    span.review-mark(aria-hidden='true') ◇
     div
       h2 A few things to connect.
       each issue, index in d.errors
@@ -128,7 +138,7 @@ else
   .studio-note
     img(src=art.canal alt='' width='1024' height='1024')
     div
-      p.eyebrow MAKE A CHANGE. SEE WHAT FOLLOWS.
+      p.eyebrow Make a change. See what follows.
       h2 What happens <em>downstream?</em>
       p Run this plan, then branch a possibility. The same dry turns can tell a different story.
-    a.text-button(href='#/experiments') Explore possibilities ↗
+    a.secondary.button(href='#/experiments') Explore possibilities ↗

@@ -1,45 +1,94 @@
 .page-heading
   div
-    p.eyebrow SAME BEGINNING. ANOTHER POSSIBILITY.
+    p.eyebrow
+      span.sheet-no 05
+      | SAME BEGINNING. ANOTHER POSSIBILITY.
     h1 Follow the<br><em>difference.</em>
     p Compare recorded population paths under one exact scenario and seed. A food shortage can change where an otherwise identical branch goes.
 if !d.run || !counterpart
-  .empty-comparison
-    img(src=art.island alt='A small fictional island ecosystem' width='1536' height='1024')
+  .state-panel.empty-comparison
+    img(src=art.island alt='' width='1536' height='1024')
+    p.eyebrow NOTHING TO SET SIDE BY SIDE YET
     h2 Two paths begin at the same place.
     p Create another run using the same scenario and seed, or branch from a recorded season.
     a.button(href='#/experiments') Open the experiment shelf ↗
 else
   .comparison-controls
-    .comparison-current
-      span.line-key
+    .comparison-side.side-a
+      span.run-key(aria-hidden='true') A
       div
-        span.eyebrow CURRENT EXPERIMENT
+        span.eyebrow Current experiment
         strong= d.run.title
         a.text-button(href='#/') Change on the island ↗
-    span.comparison-vs ×
-    .comparison-other
-      span.line-key.other
-      label(for='comparison-select') Compare with
-      select#comparison-select(data-controlled data-change='comparison')
-        each run in d.comparable.filter(r => r.id !== d.run.id)
-          option(data-key=run.id value=run.id selected=counterpart.id === run.id)= run.title
-  .comparison-finding(class=identical ? 'same' : 'different')
-    span= identical ? '≈' : '⌁'
+    span.comparison-vs(aria-hidden='true') vs
+    .comparison-side.side-b
+      span.run-key.other(aria-hidden='true') B
+      div
+        label.eyebrow(for='comparison-select') Compare with
+        select#comparison-select(data-controlled data-change='comparison')
+          each run in d.comparable.filter(r => r.id !== d.run.id)
+            option(data-key=run.id value=run.id selected=counterpart.id === run.id)= run.title
+  .comparison-finding(class=identical ? 'same' : 'different' role='status')
+    span.finding-glyph(aria-hidden='true')= identical ? '≈' : '⌁'
     div
-      h2= identical ? 'The same conditions. The same pattern.' : 'A small change takes a different path.'
+      h2= identical ? 'The same conditions. The same pattern.' : divergence ? 'The paths part at season ' + divergence.number + '.' : 'A small change takes a different path.'
       p= overlap.length ? (identical ? 'Population fingerprints match at all ' : 'Population fingerprints differ across the ') + overlap.length + ' shared recorded seasons.' : 'There are no shared recorded seasons yet. Advance the shorter run to compare.'
-    small= 'EXACT SCENARIO ' + d.run.scenario_id + ' / SEED ' + d.run.seed
+    small= 'SCENARIO ' + d.run.scenario_id + ' / SEED ' + d.run.seed
+  .season-strip(role='img' aria-label='Season by season: ' + seasonStrip.map(s => 'season ' + s.number + ' ' + (s.status === 'same' ? 'identical' : s.status === 'differs' ? 'different' : s.status === 'only-a' ? 'only in A' : 'only in B')).join(', '))
+    each s in seasonStrip
+      span(data-key='ss' + s.number class=s.status)
+        b= s.number
+        small= s.status === 'same' ? '=' : s.status === 'differs' ? '≠' : s.status === 'only-a' ? 'A' : 'B'
+  .strip-legend(aria-hidden='true')
+    span
+      i.same
+      | identical state
+    span
+      i.differs
+      | different state
+    span
+      i.only-a
+      | recorded in one run only
+  if shared
+    section.side-by-side(aria-labelledby='side-title')
+      .section-heading
+        h2#side-title= 'Side by side at season ' + shared.number
+        span.eyebrow Latest shared season
+      table.diff-table
+        thead
+          tr
+            th(scope='col') Species
+            th.num(scope='col')
+              span.run-key(aria-hidden='true') A
+              = ' ' + d.run.title
+            th.bars(scope='col')
+              span.sr-only Comparison bar
+            th.num(scope='col')
+              span.run-key.other(aria-hidden='true') B
+              = ' ' + counterpart.title
+            th.num(scope='col') B − A
+        tbody
+          each row in diffRows
+            tr(data-key='dr' + row.species.id class=row.delta ? 'changed' : '')
+              th(scope='row')
+                img(src=image(row.species.asset_key) alt='' width='1024' height='1024')
+                span= row.species.name
+              td.num= row.a
+              td.bars(aria-hidden='true')
+                span.bar-a(style='--v:' + (row.a / row.scale))
+                span.bar-b(style='--v:' + (row.b / row.scale))
+              td.num= row.b
+              td.num.delta(class=row.delta > 0 ? 'up' : row.delta < 0 ? 'down' : 'flat')= row.delta > 0 ? '+' + row.delta : row.delta < 0 ? '−' + Math.abs(row.delta) : 'same'
   .population-charts
     each chart in charts
-      article.population-chart(data-key=chart.species.id)
+      article.population-chart(data-key='ch' + chart.species.id)
         .chart-heading
           img(src=image(chart.species.asset_key) alt='' width='1024' height='1024')
           div
-            span.eyebrow POPULATION / INDIVIDUALS
-            h2= chart.species.name
-          span= chart.species.kind
-        svg(viewBox='0 0 620 220' role='img' aria-label=chart.species.name + ' population over recorded seasons for ' + d.run.title + ' and ' + counterpart.title)
+            span.eyebrow Population / individuals
+            h3= chart.species.name
+          span.kind-tag= chart.species.kind
+        svg(viewBox='0 0 620 220' role='img' aria-label=chart.species.name + ' over recorded seasons. A, ' + d.run.title + ': ' + (first.length ? first.at(-1).totals[chart.species.id] || 0 : 0) + ' at season ' + (first.length ? first.at(-1).number : 0) + '. B, ' + counterpart.title + ': ' + (second.length ? second.at(-1).totals[chart.species.id] || 0 : 0) + ' at season ' + (second.length ? second.at(-1).number : 0) + '. Peak ' + chart.max + '.')
           line.chart-grid(x1='36' y1='29' x2='600' y2='29')
           line.chart-grid(x1='36' y1='106' x2='600' y2='106')
           line.chart-grid(x1='36' y1='184' x2='600' y2='184')
@@ -49,25 +98,25 @@ else
           text.axis-label(x='600' y='211' text-anchor='end')= 'Season ' + chart.maxTurn
           polyline.population-line(points=chart.first fill='none')
           polyline.population-line.other(points=chart.second fill='none')
-        .chart-legend
+        .chart-legend(aria-hidden='true')
           span
             i.line-key
-            = d.run.title
+            = 'A / ' + d.run.title
           span
             i.line-key.other
-            = counterpart.title
+            = 'B / ' + counterpart.title
         details.chart-table
           summary Inspect the recorded counts
           table
             thead
               tr
-                th Season
-                th= d.run.title
-                th= counterpart.title
+                th(scope='col') Season
+                th(scope='col')= 'A / ' + d.run.title
+                th(scope='col')= 'B / ' + counterpart.title
             tbody
-              each season in [...new Set([...first.map(p => p.number), ...second.map(p => p.number)])].sort((a,b) => a-b)
-                tr(data-key=season)
-                  td= season
-                  td= first.find(p => p.number === season) ? first.find(p => p.number === season).totals[chart.species.id] || 0 : '—'
-                  td= second.find(p => p.number === season) ? second.find(p => p.number === season).totals[chart.species.id] || 0 : '—'
+              each season in seasonStrip
+                tr(data-key='row' + season.number)
+                  td= season.number
+                  td= first.find(p => p.number === season.number) ? first.find(p => p.number === season.number).totals[chart.species.id] || 0 : '—'
+                  td= second.find(p => p.number === season.number) ? second.find(p => p.number === season.number).totals[chart.species.id] || 0 : '—'
   p.comparison-foot Branches start at their recorded parent season. Missing earlier points are not zeros. Curves connect recorded seasons; no forecast or statistical inference is implied.

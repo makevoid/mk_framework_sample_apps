@@ -1,7 +1,9 @@
 .page-heading
   div
-    p.eyebrow THE CONNECTIONS THAT CHANGE EVERYTHING
-    h1 Room for<br><em>what flows.</em>
+    p.eyebrow
+      span.plate-no Tav. III
+      | The connections that change everything
+    h1 Room for <em>what flows.</em>
     p A narrow channel can leave a neighborhood waiting while the reservoir stays full.
   if editable
     button(type='button' data-click='edit' data-kind='channel' disabled=nodes.length < 2) Connect a channel +
@@ -9,7 +11,7 @@
   .channel-list
     each channel, index in channels
       article.channel-card(data-key=channel.id)
-        .channel-number= String(index + 1).padStart(2,'0')
+        .channel-number(aria-hidden='true')= String(index + 1).padStart(2,'0')
         .channel-copy
           p.eyebrow= channel.from.name + ' → ' + channel.to.name
           h2= channel.name
@@ -27,17 +29,17 @@
             p.channel-result= channel.flow.sent + ' sent − ' + channel.flow.lost + ' lost = ' + channel.flow.received + ' received'
           if editable
             .card-actions
-              button.text-button(type='button' data-click='edit' data-kind='channel' data-id=channel.id) Adjust channel ↗
-              button.text-button(type='button' data-click='edit' data-kind='allocation' data-id=channel.allocation ? channel.allocation.id : null data-channel=channel.id) Set priority
-              button.text-button(type='button' data-click='remove' data-resource='channels' data-id=channel.id data-version=channel.version) Remove channel
+              button.text-button(type='button' data-click='edit' data-kind='channel' data-id=channel.id aria-label='Adjust ' + channel.name) Adjust channel ↗
+              button.text-button(type='button' data-click='edit' data-kind='allocation' data-id=channel.allocation ? channel.allocation.id : null data-channel=channel.id aria-label='Set priority for ' + channel.name) Set priority
+              button.text-button(type='button' data-click='remove' data-resource='channels' data-id=channel.id data-version=channel.version aria-label='Remove ' + channel.name) Remove channel
             if channel.allocation
               button.text-button.remove-config(type='button' data-click='remove' data-resource='allocation_rules' data-id=channel.allocation.id data-version=channel.allocation.version) Return to default priority
     if !channels.length
-      .empty-state No channels yet. Connect two different nodes in a downstream direction.
+      .empty-state.dashed No channels yet. Connect two different nodes in a downstream direction.
   aside.policy-card
-    img(src=art.canal alt='Sculpted miniature stone aqueduct' width='1024' height='1024')
+    img(src=art.canal alt='' width='1024' height='1024')
     p.eyebrow THE ALLOCATION RULE
-    h2 First in line.<br>Then <em>downstream.</em>
+    h2 First in line. Then <em>downstream.</em>
     ol
       li Process nodes in a frozen, cycle-free order. Ties use their stable key.
       li At each node, fill outgoing channels by priority: 1 first, 100 last. Ties use the destination key; unconfigured channels use 50.

@@ -1,7 +1,7 @@
 .page-heading
   div
-    p.eyebrow 02 / PEOPLE MAKE THE PLACE
-    h1 Better<br><span>together.</span>
+    p.eyebrow SHEET 02 / HOUSEHOLD REGISTER
+    h1 Better<br><em>together.</em>
     p A patch for every kind of grower. Keep requests, preferences and the reasons behind an arrangement in one place.
   button(type='button' data-click='edit' data-kind='household') Meet a new neighbor +
 .neighbor-grid
@@ -10,8 +10,8 @@
     - const plot = assignments.find(a => a.household_id === grower.id)
     article.neighbor-card(data-key=grower.id class=grower.color)
       .neighbor-card-top
-        span= 'NEIGHBOR / ' + number(grower.id)
-        b= grower.color === 'sage' ? '✳' : grower.color === 'clay' ? '✿' : grower.color === 'lilac' ? '✧' : '❋'
+        span= 'HOUSEHOLD / ' + number(grower.id)
+        i.sw(class=grower.color aria-hidden='true')
       h2= grower.name
       p= grower.description
       .request-box
@@ -24,13 +24,13 @@
           strong No request for this season yet
         span.plot-state= plot ? '✓ ' + plot.title : '○ Waiting for a patch'
       .card-actions
-        button.text-button(type='button' data-click='edit' data-kind='household' data-id=grower.id) Edit introduction
+        button.text-button(type='button' data-click='edit' data-kind='household' data-id=grower.id aria-label='Edit introduction for ' + grower.name) Edit introduction
         if planning
-          button.text-button(type='button' data-click='edit' data-kind='application' data-id=application ? application.id : null data-household=grower.id)= application ? 'Edit request ↗' : 'Make a request ↗'
+          button.text-button(type='button' data-click='edit' data-kind='application' data-id=application ? application.id : null data-household=grower.id aria-label=(application ? 'Edit request for ' : 'Make a request for ') + grower.name)= application ? 'Edit request ↗' : 'Make a request ↗'
 if !d.households.length
   .empty-state Invite the first household and give this garden a community.
 .neighbor-note
-  img(src=art.pottingTable alt='Shared tools and seed packets ready for a day in the garden' width='1536' height='1024')
+  img(src=art.pottingTable alt='' width='1536' height='1024' loading='lazy')
   div
     p.eyebrow A SHARED PLACE, A SHARED CONVERSATION
     h2 A fair share starts<br>with listening.

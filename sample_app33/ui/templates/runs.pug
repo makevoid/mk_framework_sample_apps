@@ -1,40 +1,40 @@
 .page-heading
   div
-    p.eyebrow 04 / MAKE ROOM FOR TOMORROW
+    p.eyebrow #[span.folio 05] Make room for tomorrow
     h1 One neighborhood.<br>Many <em>possibilities.</em>
     p Saved runs keep their original inputs. Branch a day, change a detail and follow the difference.
   if editable
     button(type='button' data-click='edit' data-kind='start' disabled=d.errors.length > 0) Start this scenario ↗
 .possibility-art
-  img(src=art.evening alt='The miniature neighborhood in violet evening light' width='1536' height='1024')
+  img(src=art.evening alt='' width='1536' height='1024')
   div
-    p.eyebrow THE EVENING SQUEEZE
+    p.eyebrow The evening squeeze
     h2 What if we moved<br>a little earlier?
     p The seeded studio waits until 19:00. Branch the baseline, move its start to 11:00, resolve the same 24 hours, and compare.
-  img(src=art.noon alt='The same imagined neighborhood in bright midday light' width='1536' height='1024')
+  img(src=art.noon alt='' width='1536' height='1024')
 .section-heading
   h2 Days worth keeping.
-  span.eyebrow= d.runs.length + ' SAVED RUNS'
+  span.eyebrow= d.runs.length + (d.runs.length === 1 ? ' saved run' : ' saved runs')
 .run-list
   each run in d.runs
-    article.run-row
-      span.run-icon ✳
+    article.run-row(data-key='run-' + run.id class='status-' + run.status)
+      span.run-icon(aria-hidden='true' style='--done:' + (run.interval / 24))= run.interval
       div
-        p.eyebrow= run.status + ' / ' + run.interval + ' OF 24 HOURS'
+        p.eyebrow= run.status + ' · ' + run.interval + ' of 24 hours'
         h3= run.title
         details
-          summary Frozen input fingerprint
+          summary Frozen input fingerprint #[span.sr-only for #{run.title}]
           code= run.fingerprint
       .actions
-        a.button.secondary(href='#/run/' + run.id) Open day →
-        button(type='button' data-click='edit' data-kind='branch' data-id=run.id) Branch inputs ↗
+        a.button.secondary(href='#/run/' + run.id aria-label='Open day ' + run.title) Open day →
+        button(type='button' data-click='edit' data-kind='branch' data-id=run.id aria-label='Branch inputs from ' + run.title) Branch inputs ↗
   if !d.runs.length
     .empty
       h2 The first day is still ahead.
       p Complete this scenario’s supply, loads, battery and policy, then start a day.
 .scenario-tools
   div
-    p.eyebrow WORKING SCENARIO
+    p.eyebrow Working scenario
     h3= d.revision.title
     p= d.revision.description
   .actions

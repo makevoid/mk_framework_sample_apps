@@ -1,33 +1,44 @@
-.atlas-heading
+section.war-heading
   div
-    p.eyebrow CARTOGRAPHER’S DESK / #{map.world.width} × #{map.world.height} AXIAL HEXES
+    p.eyebrow War table / #{map.world.width} × #{map.world.height} axial hexes / #{frames.length === 1 ? '1 era' : frames.length + ' eras'}
     h1= map.world.name
-    p A place takes shape. A history follows.
+    p.era-line
+      em= frame.title
+      span= ' · Year ' + frame.year
   .heading-actions
     if editable
-      button.secondary(type='button' data-click='edit' data-kind='draft' data-id=d.draft.id) Edit manuscript
+      button.ghost(type='button' data-click='edit' data-kind='draft' data-id=d.draft.id) Edit manuscript
       button(type='button' data-click='edit' data-kind='publish') Preserve this era ↗
     else if frame.snapshotId
       button(type='button' data-click='edit' data-kind='branch' data-id=frame.snapshotId) Branch this history ↗
+nav.turn-track(aria-label='Eras of this history')
+  button.track-step(type='button' data-click='step' data-step='-1' disabled=frameIndex === 0 aria-label='Earlier era') ‹
+  ol.era-tokens
+    each f, i in frames
+      li(data-key='era-' + i)
+        button.era-token(type='button' data-click='history' data-index=i aria-pressed=i === frameIndex ? 'true' : 'false' class=i === frames.length - 1 && !d.snapshot ? 'is-draft' : '')
+          strong= f.year
+          span= f.title
+          small= i === frames.length - 1 ? (d.snapshot ? 'Preserved' : 'Working draft') : 'Preserved era'
+  button.track-step(type='button' data-click='step' data-step='1' disabled=frameIndex === frames.length - 1 aria-label='Later era') ›
+  p.track-status(aria-live='polite')= (frameIndex < frames.length - 1 ? 'Looking back at year ' : 'Year ') + frame.year + ' — ' + frame.title
 .atlas-layout
-  .map-sheet
-    .map-sheet-heading
-      .layer-switch(role='group' aria-label='Map layers')
+  section.map-board(aria-labelledby='board-title')
+    .board-bar
+      .layer-switch(role='group' aria-label='Map layer')
         each name in ['terrain','trade','political']
-          button(type='button' data-click='layer' data-layer=name data-key=name aria-pressed=layer === name ? 'true' : 'false' class=layer === name ? 'active' : '')= name === 'terrain' ? 'Terrain' : name === 'trade' ? 'Trade & rivers' : 'Political'
-      .compass N<br>✧
-    .map-title
-      span= map.world.name.toUpperCase()
-      small= 'SURVEY / YEAR ' + frame.year
-    - var canvas = drawing
-    - var prefix = 'atlas'
-    - var interactive = true
-    .map-tools
-      button.text-button(type='button' data-click='zoom' aria-pressed=zoom ? 'true' : 'false')= zoom ? 'Fit the whole atlas −' : 'Look closer + '
-      if zoom
-        span.small Scroll the map to explore.
-    .map-viewport(class=zoom ? 'enlarged' : '')
-      include map.pug
+          button(type='button' data-click='layer' data-layer=name data-key=name aria-pressed=layer === name ? 'true' : 'false')= name === 'terrain' ? 'Terrain' : name === 'trade' ? 'Roads & rivers' : 'Political'
+      button.zoom-toggle(type='button' data-click='zoom' aria-pressed=zoom ? 'true' : 'false') Enlarge map
+    .board-frame
+      .map-plaque
+        h2#board-title= map.world.name
+        small= 'Survey of year ' + frame.year
+      span.compass(aria-hidden='true') N
+      - var canvas = drawing
+      - var prefix = 'atlas'
+      - var interactive = true
+      .map-viewport(class=zoom ? 'enlarged' : '' role=zoom ? 'region' : null aria-label=zoom ? 'Enlarged map, scrolls sideways' : null tabindex=zoom ? '0' : null)
+        include map.pug
     .cartographic-legend
       if layer === 'political'
         each faction in map.factions
@@ -40,63 +51,70 @@
           span Road
         span
           i.legend-river
-          span Directed river
+          span River, flowing downstream
         span
-          i.legend-outlet ◎
+          i.legend-outlet
           span Water outlet
-      small SELECT A HEX TO READ THE LAND
-    .era-console
-      .era-number
-        span.eyebrow YEAR OF THE ATLAS
-        strong= frame.year
-      .era-timeline
-        label(for='era-slider')= frame.title
-        input#era-slider(type='range' min='0' max=frames.length - 1 value=frameIndex step='1' data-input='history' data-controlled disabled=frames.length < 2 aria-label='Explore this history’s recorded eras')
-        .era-labels
-          span= frames[0].year + ' / ORIGIN'
-          span= frames[frames.length - 1].year + ' / ' + (d.snapshot ? 'PRESERVED' : 'DRAFT')
-      span.history-tag= frameIndex < frames.length - 1 ? 'HISTORICAL VIEW' : d.snapshot ? 'PRESERVED ERA' : 'WORKING DRAFT'
-  aside.hex-inspector
-    .inspector-heading
-      p.eyebrow FIELD NOTE / #{coordinate(cell)}
-      span= cell.terrain.terrain
-    img.inspector-art(src=image(cell.settlement ? cell.settlement.kind : cell.terrain.terrain) alt=cell.settlement ? cell.settlement.name + ', an illustrated fictional settlement' : 'Illustrated ' + cell.terrain.terrain + ' terrain' width=cell.settlement ? '1536' : '1024' height='1024')
-    h2= cell.settlement ? cell.settlement.name : cell.terrain.terrain === 'water' ? 'Where the waters rest.' : 'A little uncharted possibility.'
-    p.inspector-copy= cell.settlement ? cell.settlement.description : 'Every hex is a piece of the world. Give it terrain, connect it to its neighbors, and let its story unfold.'
+      small.board-hint Select a hex — or use the arrow keys — to read its dispatch.
+  aside.dispatch(aria-labelledby='dispatch-title')
+    .dispatch-head
+      span.coord-badge= coordinate(cell)
+      div
+        p.eyebrow Field dispatch
+        span.terrain-name= cell.terrain.terrain + (cell.terrain.outlet ? ' · river outlet' : '')
+    .dispatch-art
+      img(src=image(cell.settlement ? cell.settlement.kind : cell.terrain.terrain) alt='' width=cell.settlement ? '1536' : '1024' height='1024')
+    h2#dispatch-title= cell.settlement ? cell.settlement.name : cell.terrain.terrain === 'water' ? 'Where the waters rest.' : 'Uncharted ' + cell.terrain.terrain + '.'
+    p.dispatch-copy= cell.settlement ? cell.settlement.description : 'No settlement stands here yet. Give the hex its terrain, connect it to its neighbours and let its story unfold.'
+    dl.dispatch-facts
+      div
+        dt Hex
+        dd= coordinate(cell)
+      div
+        dt Terrain
+        dd= cell.terrain.terrain
+      div
+        dt Held by
+        dd= cell.faction ? cell.faction.name : 'Unclaimed'
+      div
+        dt Events here
+        dd= cellEvents.length
     if cell.faction
-      .faction-seal
-        img(src=image(cell.faction.crest) alt='' width='1024' height='1024')
+      .faction-seal(style='--faction:' + colors[cell.faction.color])
+        span.crest
+          img(src=image(cell.faction.crest) alt='' width='1024' height='1024')
         div
-          p.eyebrow WITHIN THE BORDERS OF
+          p.eyebrow Within the borders of
           strong= cell.faction.name
-    else
-      p.unclaimed No faction claims this hex.
-    if cell.terrain.outlet
-      p.outlet-note ◎ Configured river outlet
     if editable
-      .inspector-actions
-        button(type='button' data-click='edit' data-kind='paint') Paint this terrain ↗
-        button.secondary(type='button' data-click='edit' data-kind='settlement' data-id=cell.settlement ? cell.settlement.id : null)= cell.settlement ? 'Edit this place' : 'Found a settlement +'
-    each event in cellEvents
-      .cell-event(data-key=event.id)
-        span.eyebrow YEAR #{event.year}
-        h3= event.title
-        p= event.description
+      .dispatch-actions
+        button(type='button' data-click='edit' data-kind='paint') Paint hex #{coordinate(cell)} ↗
+        button.ghost(type='button' data-click='edit' data-kind='settlement' data-id=cell.settlement ? cell.settlement.id : null)= cell.settlement ? 'Edit ' + cell.settlement.name : 'Found a settlement +'
+    if cellEvents.length
+      h3.dispatch-sub Recorded here
+      each event in cellEvents
+        article.cell-event(data-key=event.id)
+          span.eyebrow Year #{event.year}
+          h4= event.title
+          p= event.description
 if editable
-  .atlas-actions
-    button.text-button(type='button' data-click='edit' data-kind='road') Draw a road +
-    button.text-button(type='button' data-click='edit' data-kind='river') Trace a river +
-    button.text-button(type='button' data-click='edit' data-kind='territory' disabled=!d.factions.length) Shape a territory +
-    button.text-button(type='button' data-click='edit' data-kind='event') Record an event +
-.validation-strip
-  span.validation-mark= review.errors.length || review.pending ? '◇' : '✓'
+  .orders(role='group' aria-label='Map orders')
+    span.eyebrow Orders
+    button.ghost(type='button' data-click='edit' data-kind='road') Draw a road +
+    button.ghost(type='button' data-click='edit' data-kind='river') Trace a river +
+    button.ghost(type='button' data-click='edit' data-kind='territory' disabled=!d.factions.length) Shape a territory +
+    button.ghost(type='button' data-click='edit' data-kind='event') Record an event +
+section.review(class=review.errors.length || review.pending ? 'is-warn' : 'is-ok' aria-labelledby='review-title')
+  span.review-mark(aria-hidden='true')= review.errors.length || review.pending ? '!' : '✓'
   div
-    h3= review.errors.length || review.pending ? 'A few lines need another look.' : 'The world holds together.'
+    p.eyebrow Clerk’s review
+    h3#review-title= review.errors.length || review.pending ? 'A few lines need another look.' : 'The world holds together.'
     if review.errors.length
-      each issue, index in review.errors
-        p(data-key=index)= issue
+      ul
+        each issue, index in review.errors
+          li(data-key='issue-' + index)= issue
     else
       p Adjacent roads, connected territories and rivers that reach their outlets. The atlas is internally consistent.
     if review.pending
-      p= review.pending + ' proposal(s) await a decision before publication.'
-  a.text-button(href='#/proposals') Read the proposals ↗
+      p= review.pending === 1 ? '1 proposal awaits a decision before publication.' : review.pending + ' proposals await a decision before publication.'
+  a.button.ghost(href='#/proposals') Read the proposals ↗

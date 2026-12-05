@@ -1,11 +1,11 @@
 .page-heading
   div
-    p.eyebrow 03 / SAVE SOME SUNSHINE
+    p.eyebrow #[span.folio 04] Save some sunshine
     h1 A little energy<br>for <em>later.</em>
     p One battery action each hour. Clear limits, explicit losses, every unit accounted for.
 .storage-layout
   article.storage-card
-    img(src=art.battery alt='A conceptual violet storage pavilion' width='1024' height='1024')
+    img(src=art.battery alt='' width='1024' height='1024')
     div
       h2= battery ? battery.name : 'A battery for this neighborhood'
       if battery
@@ -20,7 +20,7 @@
           if battery
             button.quiet(type='button' data-click='remove' data-resource='battery_definitions' data-id=battery.id data-version=battery.version) Remove battery
   article.policy-card
-    p.eyebrow THE AUTOMATIC ROUTINE
+    p.eyebrow The automatic routine
     h2 Serve. Save.<br>Give back.
     ol
       li Supply meets demand in priority order.
@@ -40,21 +40,21 @@
           button.quiet(type='button' data-click='remove' data-resource='dispatch_policies' data-id=m.dispatch.id data-version=m.dispatch.version) Remove policy
 .section-heading
   div
-    p.eyebrow HOUR-BY-HOUR OVERRIDES
+    p.eyebrow Hour-by-hour overrides
     h2 Give an hour a different job.
   if editable
     button(type='button' data-click='edit' data-kind='schedule' disabled=!battery) Add instruction +
 p.section-intro Unlisted hours use automatic dispatch. A manual charge must fit surplus after all requests; a discharge must fit available storage. Starting a day checks all 24 hours and rejects impossible instructions.
 .dispatch-grid
   each h in hours
-    article.dispatch-cell(data-key=h.id class=m.schedules.find(s => s.interval === h.number) ? 'overridden' : '')
+    article.dispatch-cell(data-key=h.id aria-label=h.label class=m.schedules.find(s => s.interval === h.number) ? 'overridden' : '')
       strong= h.label
       if m.schedules.find(s => s.interval === h.number)
         each s in m.schedules.filter(s => s.interval === h.number)
           div(data-key=s.id)
             span= s.mode + ' / ' + fmt(s.units)
             if editable
-              button.quiet(type='button' data-click='edit' data-kind='schedule' data-id=s.id) Edit
-              button.quiet(type='button' data-click='remove' data-resource='battery_schedules' data-id=s.id data-version=s.version) Remove
+              button.quiet(type='button' data-click='edit' data-kind='schedule' data-id=s.id aria-label='Edit instruction at ' + h.label) Edit
+              button.quiet(type='button' data-click='remove' data-resource='battery_schedules' data-id=s.id data-version=s.version aria-label='Remove instruction at ' + h.label) Remove
       else
         span Automatic

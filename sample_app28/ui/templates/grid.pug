@@ -1,41 +1,52 @@
-.habitat-board
+section.habitat-board(aria-labelledby='board-title')
   .board-topline
-    span.eyebrow= draftView ? 'STARTING HABITAT / EDITABLE' : 'FROZEN HABITAT / RECORDED STATE'
-    span= (draftView ? d.world.width : frozen.world.width) + ' × ' + (draftView ? d.world.height : frozen.world.height) + ' PATCHES'
-  .habitat-grid(class=(draftView ? d.world.width : frozen.world.width) > 4 ? 'dense' : '' style='--columns:' + (draftView ? d.world.width : frozen.world.width))
-    each patch in cells
-      button.habitat-patch(type='button' data-click='cell' data-id=patch.id data-key=patch.id class=[patch.habitat,cell && patch.id === cell.id ? 'selected' : ''].join(' ') style='background-image:url(' + image(patch.habitat) + ')' aria-pressed=cell && patch.id === cell.id ? 'true' : 'false' aria-label='Cell ' + (patch.x + 1) + ', ' + (patch.y + 1) + ', ' + patch.habitat + ', ' + cellTotal(patch.id) + ' total population' disabled=busy)
-        span.patch-coordinate= (patch.x + 1) + ' · ' + (patch.y + 1)
-        span.patch-habitat= patch.habitat
-        span.patch-population
-          b= cellTotal(patch.id)
-          small individuals
+    h2#board-title.eyebrow= draftView ? 'Starting habitat / editable' : 'Quadrat / season ' + number(turn.number)
+    span= width + ' × ' + height + ' patches'
+  p#grid-summary.sr-only= gridSummary
+  .quadrat(style='--columns:' + width + ';--rows:' + height class=width > 4 ? 'dense' : '')
+    .axis.axis-x(aria-hidden='true')
+      each col in cells.filter(c => c.y === 0)
+        span(data-key='ax' + col.x)= letter(col.x)
+    .axis.axis-y(aria-hidden='true')
+      each row in cells.filter(c => c.x === 0)
+        span(data-key='ay' + row.y)= row.y + 1
+    .habitat-grid(role='group' aria-label=draftView ? 'Starting habitat patches' : 'Recorded habitat patches' aria-describedby='grid-summary')
+      each patch in cells
+        button.habitat-patch(type='button' data-click='cell' data-id=patch.id data-key='p' + patch.id class=[patch.habitat, cell && patch.id === cell.id ? 'selected' : ''].join(' ') style='grid-column:' + (patch.x + 1) + ';grid-row:' + (patch.y + 1) + ';background-image:url(' + image(patch.habitat) + ');--fill:' + (cellTotal(patch.id) / peak) aria-pressed=cell && patch.id === cell.id ? 'true' : 'false' aria-disabled=busy ? 'true' : null aria-label='Patch ' + patchName(patch) + ', ' + patch.habitat + ', ' + cellTotal(patch.id) + ' individuals')
+          span.patch-coordinate(aria-hidden='true')= patchName(patch)
+          span.patch-habitat(aria-hidden='true')= patch.habitat
+          span.patch-population(aria-hidden='true')
+            b= cellTotal(patch.id)
+          span.patch-density(aria-hidden='true')
   .board-legend
     each habitat in habitats
-      span(data-key=habitat)
-        i(class=habitat)
+      span(data-key='lg-' + habitat)
+        i(class=habitat aria-hidden='true')
         = habitat
-    small= draftView && painting ? 'PAINT MODE / click a patch' : 'Select a patch to look closer'
-aside.cell-inspector
+    small= draftView && painting ? 'Paint mode / choose a patch' : 'Bar = share of the busiest patch'
+aside.cell-inspector(aria-labelledby='inspector-title')
   if cell
     .inspector-heading
-      span.eyebrow= 'PATCH / ' + coordinate(cell.id)
-      span.habitat-tag= cell.habitat
-    img.inspector-landscape(src=image(cell.habitat) alt=cell.habitat + ' habitat illustration' width='1024' height='1024')
-    h2 A closer look.
-    p.inspector-caption= draftView ? 'Starting populations for your next frozen scenario.' : 'Recorded populations at season ' + turn.number + '.'
-    .cell-species
+      span.patch-badge= patchName(cell)
+      div
+        h2#inspector-title= 'Patch ' + patchName(cell)
+        p.inspector-caption= draftView ? 'Starting populations for your next frozen scenario.' : 'Recorded at season ' + turn.number + '.'
+      span.habitat-tag(class=cell.habitat)= cell.habitat
+    img.inspector-landscape(src=image(cell.habitat) alt='' width='1024' height='1024')
+    ul.cell-species
       each inhabitant in species
-        .cell-species-row(data-key=inhabitant.id)
+        li.cell-species-row(data-key='cs' + inhabitant.id)
           img(src=image(inhabitant.asset_key) alt='' width='1024' height='1024')
           div
             strong= inhabitant.name
-            small= capacity(cell, inhabitant) ? 'Habitat capacity ' + capacity(cell, inhabitant) : 'Unsuitable habitat'
+            small= capacity(cell, inhabitant) ? 'Capacity ' + capacity(cell, inhabitant) : 'Unsuitable habitat'
           b= cellCounts[inhabitant.id] || 0
-      if !species.length
-        p.small Add your first fictional species from Inhabitants.
+          if capacity(cell, inhabitant)
+            span.capacity-bar(aria-hidden='true' style='--v:' + Math.min(1, (cellCounts[inhabitant.id] || 0) / capacity(cell, inhabitant)))
+    if !species.length
+      p.small Add your first fictional species from Inhabitants.
     if draftView
-      button.secondary(type='button' data-click='edit' data-kind='cell' data-id=cell.id) Edit this patch ↗
+      button.secondary(type='button' data-click='edit' data-kind='cell' data-id=cell.id)= 'Edit patch ' + patchName(cell)
     else if d.run.current_turn < 120
       button.secondary(type='button' data-click='edit' data-kind='population') Queue a population change ↗
     p.inspector-foot= draftView ? 'Edits do not change existing experiments.' : 'This snapshot stays unchanged. Interventions apply before the next season.'

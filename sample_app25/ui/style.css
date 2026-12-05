@@ -104,9 +104,7 @@ textarea { resize: vertical; line-height: 1.65; }
   font: 600 12px/1.2 var(--sans); letter-spacing: .04em; color: var(--grey);
   padding: 4px 10px 4px 4px; border: 1px solid currentColor; border-radius: 30px; background: var(--card);
 }
-.mark-glyph { width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; background: currentColor; }
-.mark-glyph { color: inherit; }
-.mark-glyph { font: 700 12px/1 var(--sans); }
+.mark-glyph { width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; font: 700 12px/1 var(--sans); }
 .mark .mark-glyph { color: var(--card); background: var(--mark, var(--grey)); }
 .mark.is-accepted { color: var(--verd); --mark: var(--verd); background: var(--verd-wash); }
 .mark.is-proposed { color: var(--madder); --mark: var(--madder); border-style: dashed; background: var(--card); }
@@ -218,14 +216,14 @@ main { min-width: 0; padding: 32px var(--gutter) 64px; }
 .family-lines .proposed { stroke: var(--madder); stroke-dasharray: 7 6; stroke-width: 2; }
 .family-lines .stale { stroke: var(--ochre); stroke-dasharray: 2 5; stroke-linecap: round; }
 .graph-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: italic 18px var(--serif); }
-.person-node { position: absolute; transform: translate(-50%, -25%); width: 156px; display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 1; border-radius: 6px; }
+.person-node { position: absolute; transform: translate(-50%, -25%); width: 176px; display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 1; border-radius: 6px; }
 .portrait-ring { position: relative; width: 84px; height: 100px; border-radius: 50%; padding: 4px; background: var(--card); box-shadow: 0 0 0 1px var(--ink-soft), var(--shadow-sm); }
 .portrait-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; filter: sepia(.28) contrast(1.02); }
 .person-node.is-uncertain .portrait-ring { box-shadow: 0 0 0 1px var(--card), 0 0 0 3px var(--card); outline: 2px dashed var(--madder); outline-offset: 2px; }
 .person-node.selected .portrait-ring { box-shadow: 0 0 0 3px var(--slate-deep), var(--shadow-md); }
 .person-node:hover .portrait-ring { box-shadow: 0 0 0 2px var(--slate), var(--shadow-md); }
 .person-node strong { display: block; margin-top: 10px; padding: 0 6px; font: 18px/1.2 var(--serif); background: var(--vellum); }
-.person-node small { display: block; margin-top: 3px; padding: 0 6px; font: 12.5px var(--mono); color: var(--ink-soft); background: var(--vellum); }
+.person-node small { display: block; white-space: nowrap; margin-top: 3px; padding: 0 6px; font: 12.5px var(--mono); color: var(--ink-soft); background: var(--vellum); }
 .person-node.is-uncertain small { color: var(--madder); font-style: italic; }
 .identity-count { position: absolute; right: -6px; bottom: 2px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--slate-deep); color: #fff; font: 700 12px var(--sans); border: 2px solid var(--card); }
 .graph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 12px 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-soft); }
@@ -327,7 +325,7 @@ main { min-width: 0; padding: 32px var(--gutter) 64px; }
 .breadcrumb { display: flex; justify-content: space-between; gap: 14px; margin-bottom: 26px; font: 13px var(--mono); color: var(--muted); }
 .breadcrumb a { color: var(--slate-deep); text-decoration: underline; text-underline-offset: 3px; }
 .claim-heading { display: flex; align-items: center; gap: 26px; padding-bottom: 26px; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
-.claim-heading > div { flex: 1; min-width: 0; display: grid; gap: 12px; }
+.claim-heading > div:not(.claim-portraits) { flex: 1; min-width: 0; display: grid; gap: 12px; }
 .claim-heading h1 { font-size: clamp(30px, 3.4vw, 46px); }
 .claim-heading h1 a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .claim-heading h1 a:hover { text-decoration-color: var(--madder); }
@@ -343,7 +341,7 @@ main { min-width: 0; padding: 32px var(--gutter) 64px; }
 .evidence-stack > .section-heading { margin-bottom: 16px; }
 .evidence-slip {
   position: relative; margin-bottom: 20px; padding: 24px 26px 22px 30px; border: 1px solid var(--line); border-radius: 3px; box-shadow: var(--shadow-sm);
-  background: repeating-linear-gradient(transparent 0 31px, #e8dfcd 31px 32px) 0 70px / 100% 100% no-repeat, var(--card);
+  background: var(--card);
 }
 .evidence-slip::before { content: ''; position: absolute; left: 12px; top: 0; bottom: 0; border-left: 3px solid var(--slate); }
 .evidence-slip.is-contradicts::before { border-left: 3px double var(--madder); border-left-width: 5px; }
@@ -554,7 +552,7 @@ footer::before { content: ''; position: absolute; left: 0; right: 0; top: 0; hei
   .folio { grid-row: span 2; align-self: start; padding-top: 4px; }
   .register-row .lifespan { grid-column: 3; }
   .claim-heading { flex-wrap: wrap; gap: 16px; }
-  .claim-heading > div { flex-basis: 100%; order: 3; }
+  .claim-heading > div:not(.claim-portraits) { flex-basis: 100%; order: 3; }
   .claim-heading > .mark { margin-left: auto; align-self: center; }
   .claim-portraits img { width: 54px; height: 66px; }
   .evidence-slip { padding: 20px 18px 18px 26px; }

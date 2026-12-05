@@ -9,8 +9,9 @@
     - const territory = map.territory_drafts.find(t => t.faction_id === faction.id)
     article.faction-card(data-key=faction.id style='--faction:' + colors[faction.color])
       .faction-art
-        img(src=image(faction.crest) alt=faction.name + ' heraldic emblem' width='1024' height='1024')
-        span= 'BANNER / ' + number(faction.id)
+        span.crest
+          img(src=image(faction.crest) alt='' width='1024' height='1024')
+        span.banner-no= 'Banner ' + number(faction.id)
       .faction-copy
         h2= faction.name
         p= faction.description
@@ -20,9 +21,9 @@
           if territory
             small= territory.allow_enclaves ? 'Enclaves explicitly allowed' : 'Connected territory'
         if editable
-          button.secondary(type='button' data-click='edit' data-kind='territory' data-id=territory ? territory.id : null data-faction=faction.id)= territory ? 'Reshape territory ↗' : 'Claim a territory +'
+          button.secondary(type='button' data-click='edit' data-kind='territory' data-id=territory ? territory.id : null data-faction=faction.id aria-label=(territory ? 'Reshape territory of ' : 'Claim a territory for ') + faction.name)= territory ? 'Reshape territory ↗' : 'Claim a territory +'
           if territory
-            button.text-button(type='button' data-click='remove' data-resource='territory_drafts' data-id=territory.id data-version=territory.version disabled=busy) Release this territory
+            button.text-button(type='button' data-click='remove' data-resource='territory_drafts' data-id=territory.id data-version=territory.version aria-disabled=String(busy) aria-label='Release territory of ' + faction.name) Release this territory
 if !d.factions.length
   .empty-state Give the first community a name, a crest and a place in this world.
 p.boundary-note Territory hexes cannot overlap or include water. Disconnected enclaves require an explicit exception. Faction identities are preserved reference records.

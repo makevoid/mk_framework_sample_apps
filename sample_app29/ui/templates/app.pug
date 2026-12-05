@@ -1,12 +1,14 @@
 .plotshare-shell
   a.skip(href='#main' data-click='skip') Skip to the garden
   header.topbar
-    a.brand(href='#/')
-      span.brand-mark ▦
-      span plotshare
-    span.brand-note A LITTLE LAND.<br>A LOT IN COMMON.
+    a.brand(href='#/' aria-label='Plotshare, garden plan')
+      span.brand-mark(aria-hidden='true')
+        each n in [0,1,2,3,4,5,6,7,8]
+          i(data-key='bm' + n)
+      span.brand-word plotshare
+    span.brand-note(aria-hidden='true') ALLOTMENT SURVEY<br>&amp; WATER LEDGER
     .garden-select
-      label.sr-only(for='garden-select') Current garden
+      label(for='garden-select') Site
       select#garden-select(data-controlled data-change='garden')
         if !d.gardens.length
           option No gardens yet
@@ -15,38 +17,59 @@
     button.text-button(type='button' data-click='edit' data-kind='garden') New garden +
     a.collection(href='/samples.html') All projects ↗
   nav.main-nav(aria-label='Garden notebook')
-    each item in [{path:'/',view:'plan',name:'The garden plan'},{path:'/neighbors',view:'neighbors',name:'Our neighbors'},{path:'/crops',view:'crops',name:'The seed box'},{path:'/water',view:'water',name:'Shared water'},{path:'/seasons',view:'seasons',name:'Through the seasons'},{path:'/garden',view:'garden',name:'Garden setup'}]
-      a(data-key=item.view href='#' + item.path class=view === item.view ? 'active' : '')= item.name
+    each item, index in [{path:'/',view:'plan',name:'Garden plan'},{path:'/neighbors',view:'neighbors',name:'Neighbors'},{path:'/crops',view:'crops',name:'Seed box'},{path:'/water',view:'water',name:'Water ledger'},{path:'/seasons',view:'seasons',name:'Seasons'},{path:'/garden',view:'garden',name:'Site setup'}]
+      a(data-key=item.view href='#' + item.path class=view === item.view ? 'active' : '' aria-current=view === item.view ? 'page' : null)
+        span.nav-no(aria-hidden='true')= '0' + (index + 1)
+        span= item.name
+  .live(role='status' aria-live='polite' data-key='live')
+    if notice && !editor
+      p.notice= notice
+  if actionError && !editor
+    .action-error(role='alert' data-key='action-error')
+      p= actionError
+      button.text-button(type='button' data-click='dismiss') Dismiss
   main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
     if loading
-      .empty-state Opening the garden gate…
-    else if error && !editor
-      .error(role='alert')
+      .empty-state.loading
+        span.stake(aria-hidden='true')
+        h2 Pacing out the plot…
+        p Opening the garden survey.
+    else if failed
+      .empty-state.failed(role='alert')
+        span.stake(aria-hidden='true')
+        p.eyebrow SURVEY INTERRUPTED
+        h2 The garden plan didn’t load.
         p= error
-        button(type='button' data-click='retry') Reload the garden
+        button(type='button' data-click='retry') Try loading again
     else if view === 'missing'
-      .empty-state This path is outside the garden.
+      .empty-state.missing
+        span.stake(aria-hidden='true')
+        p.eyebrow 404 / OFF THE SURVEY
+        h1 This path is outside the garden.
+        p The page you followed isn’t on the plan. The boundary stakes are back this way.
+        a.button(href='#/') Back to the garden plan
     else if !d.garden
       .welcome
-        img(src=art.garden alt='Sunlit community garden with timber beds and shared paths' width='1536' height='1024')
-        p.eyebrow A LITTLE LAND. A LOT IN COMMON.
-        h1 Your patch.<br>Our place.
-        p Make a garden, meet your neighbors and share the growing room.
-        button(type='button' data-click='edit' data-kind='garden') Open the garden gate +
+        .welcome-copy
+          p.eyebrow SHEET 00 / A NEW SITE
+          h1 Your patch.<br><em>Our place.</em>
+          p Survey a small grid, invite households and share the growing room and the water with a clear record.
+          button(type='button' data-click='edit' data-kind='garden') Open the garden gate +
+        figure.plate
+          img(src=art.garden alt='' width='1536' height='1024')
+          figcaption PLATE 1 · A SHARED ALLOTMENT
     else
-      if notice
-        .notice(role='status')= notice
       if view !== 'garden' && view !== 'crops'
         .season-bar
           .season-control
-            label(for='season-select') GROWING SEASON
+            label(for='season-select') Growing season
             select#season-select(data-controlled data-change='season')
               if !d.seasons.length
                 option No seasons yet
               each season in d.seasons
                 option(data-key=season.id value=season.id selected=d.season && season.id === d.season.id)= season.year + ' / ' + season.name
           if d.season
-            span.status-pill(class=planning ? 'planning' : 'published')= planning ? '● In the making' : '✓ Published & preserved'
+            span.status-pill(class=planning ? 'planning' : 'published')= planning ? 'Draft · in the making' : 'Published & preserved'
           button.text-button(type='button' data-click='edit' data-kind='season') New season +
       if view === 'plan'
         include plan.pug
@@ -63,6 +86,20 @@
     if editor
       include editor.pug
   footer
-    a.brand(href='#/') plotshare
-    span GROWN TOGETHER. SHARED WITH CARE.
-    p A fictional community garden. Local planning, no automatic irrigation.
+    .footer-block
+      a.brand(href='#/') plotshare
+      span GROWN TOGETHER. SHARED WITH CARE.
+    dl.footer-legend
+      div
+        dt
+          i.sw.sage(aria-hidden='true')
+        dd Household parcel · hatched by household
+      div
+        dt
+          i.sw.path(aria-hidden='true')
+        dd Shared path
+      div
+        dt
+          i.sw.empty(aria-hidden='true')
+        dd Available bed
+    p A fictional community garden. Local planning, no automatic irrigation. No agronomic advice.

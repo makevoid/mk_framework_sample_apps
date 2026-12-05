@@ -1,25 +1,25 @@
 .page-heading
   div
-    p.eyebrow 01 / WHERE ENERGY BEGINS
+    p.eyebrow #[span.folio 02] Where energy begins
     h1 A little sun.<br>A little <em>breeze.</em>
     p Every source has 24 authored hourly amounts. A saved day keeps its own exact copy.
   if editable
     button(type='button' data-click='edit' data-kind='generator') Add a source +
 .source-grid
   each g in generators
-    article.source-card
+    article.source-card(data-key='g-' + g.id class='kind-' + g.kind)
       .card-art
         img(src=g.image alt='' width='1024' height='1024')
         span.eyebrow= g.kind + ' / ' + g.key
       .card-copy
         h2= g.name
         if g.profile
-          .mini-profile(aria-label='24 hourly supply amounts')
+          .mini-profile(role='img' aria-label=profileName(g.profile.units, g.name + ' supply'))
             each h in hours
               span(data-key=h.id title=h.label + ': ' + parse(g.profile.units)[h.number] style=profileHeight(g.profile.units, h.number))
           p= fmt(parse(g.profile.units).reduce((a,b) => a + b,0)) + ' units across the day'
           details
-            summary View hourly amounts
+            summary View hourly amounts #[span.sr-only for #{g.name}]
             .amount-grid
               each h in hours
                 div(data-key=h.id)
@@ -29,12 +29,12 @@
           p A supply profile is still needed before starting a day.
         if editable
           .actions
-            button(type='button' data-click='edit' data-kind='profile' data-id=g.profile ? g.profile.id : null data-generator=g.id)= g.profile ? 'Edit hourly supply ↗' : 'Add supply profile +'
-            button.quiet(type='button' data-click='edit' data-kind='generator' data-id=g.id) Edit source
+            button(type='button' data-click='edit' data-kind='profile' data-id=g.profile ? g.profile.id : null data-generator=g.id aria-label=(g.profile ? 'Edit hourly supply for ' : 'Add supply profile for ') + g.name)= g.profile ? 'Edit hourly supply ↗' : 'Add supply profile +'
+            button.quiet(type='button' data-click='edit' data-kind='generator' data-id=g.id aria-label='Edit source ' + g.name) Edit source
           .actions.subtle
             if g.profile
-              button.quiet(type='button' data-click='remove' data-resource='supply_profiles' data-id=g.profile.id data-version=g.profile.version) Remove profile
-            button.quiet(type='button' data-click='remove' data-resource='generators' data-id=g.id data-version=g.version disabled=!!g.profile) Remove source
+              button.quiet(type='button' data-click='remove' data-resource='supply_profiles' data-id=g.profile.id data-version=g.profile.version aria-label='Remove profile for ' + g.name) Remove profile
+            button.quiet(type='button' data-click='remove' data-resource='generators' data-id=g.id data-version=g.version disabled=!!g.profile aria-label='Remove source ' + g.name) Remove source
   if !generators.length
     .empty
       img(src=art.solar alt='' width='1024' height='1024')

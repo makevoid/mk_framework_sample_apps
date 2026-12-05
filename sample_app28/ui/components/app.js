@@ -17,14 +17,16 @@ const factors = { meadow: 100, woodland: 80, wetland: 60, stone: 20 };
 const values = form => Object.fromEntries(new FormData(form));
 const field = (name, label, type = 'text', options = []) => ({ name, label, type, options });
 const typed = data => Object.fromEntries(Object.entries(data).map(([key, value]) => [key, /(^id$|_id$|^version$|^seed$|^turn_number$|^value$|^demand$|^width$|^height$|_pct$|^capacity$)/.test(key) ? Number(value) : value]));
+const letter = n => String.fromCharCode(65 + n);
+const patchName = c => `${letter(c.x)}${c.y + 1}`;
 const total = state => Object.values(state).reduce((sum, cell) => sum + Object.values(cell).reduce((n, v) => n + v, 0), 0);
 
 export default class Biome extends MkFrame.Component {
   constructor(options = {}) {
-    super({ ...options, template, state: { view: 'island', loading: true, busy: false, error: '', notice: '', d: { worlds: [] }, cellId: null, turnNo: null, compareId: null, brush: 'meadow', painting: false, editor: null, draft: {}, epoch: 0, phase: 'all' } });
+    super({ ...options, template, state: { view: 'island', loading: true, busy: false, error: '', loadFailed: false, notice: '', d: { worlds: [] }, cellId: null, turnNo: null, compareId: null, brush: 'meadow', painting: false, editor: null, draft: {}, epoch: 0, phase: 'all' } });
     this.api = new BiomeAPI(); this.worldId = Number(sessionStorage.getItem('biome-world')) || null; this.runId = Number(sessionStorage.getItem('biome-run')) || null;
     this.router = new MkFrame.Router({ notFound: () => this.setState({ view: 'missing', loading: false }) });
-    this.router.onError = error => this.fail(error); this.onError = this.router.onError;
+    this.router.onError = error => this.fail(error, true); this.onError = this.router.onError;
     for (const view of ['island', 'nursery', 'species', 'experiments', 'compare', 'ledger']) this.router.route(view === 'island' ? '/' : `/${view}`, ctx => this.open(view, ctx));
     this.router.route('/run/:id', ctx => this.open('island', ctx));
   }
@@ -42,9 +44,13 @@ export default class Biome extends MkFrame.Component {
   onUnmount() { this.root.removeEventListener('keydown', this.keys); this.router.stop(); }
   render() { super.render(); this.root?.querySelectorAll('.topbar, .side-rail, footer, main > :not(.modal)').forEach(el => { el.inert = Boolean(this.state.editor); }); }
   async open(view, ctx = {}) {
-    this.setState({ view, loading: true, editor: null, error: '', notice: '', painting: false });
+    const moved = this.lastView !== undefined && this.lastView !== view; this.lastView = view;
+    this.setState({ view, loading: true, editor: null, error: '', loadFailed: false, notice: '', painting: false });
+    if (moved) { scrollTo(0, 0); this.root?.querySelector('main')?.focus({ preventScroll: true }); }
     if (ctx.params?.id) {
-      const { record: run } = await this.api.request('GET', `/runs/${ctx.params.id}`, { signal: ctx.signal });
+      let run;
+      try { ({ record: run } = await this.api.request('GET', `/runs/${ctx.params.id}`, { signal: ctx.signal })); }
+      catch (error) { if (error.status === 404) return this.setState({ view: 'missing', loading: false }); throw error; }
       const { record: scenario } = await this.api.request('GET', `/scenario_snapshots/${run.scenario_id}`, { signal: ctx.signal });
       this.worldId = scenario.world_id; this.runId = run.id; this.setState({ turnNo: null, cellId: null });
     }
@@ -59,10 +65,13 @@ export default class Biome extends MkFrame.Component {
     for (const [key, id] of [['world', this.worldId], ['run', this.runId]]) { if (id) sessionStorage.setItem(`biome-${key}`, id); else sessionStorage.removeItem(`biome-${key}`); }
     this.setState({ d, loading: false, epoch: this.state.epoch + 1 });
   }
-  fail(error) {
+  // loadError: the view's records could not be fetched, so the view is replaced and Retry re-runs the route.
+  // Otherwise (a rejected write) the view and any editor draft stay on screen with the message.
+  fail(error, loadError = false) {
     if (error.name === 'AbortError') return;
     const detail = Object.entries(error.data?.details || {}).map(([key, value]) => `${key}: ${[].concat(value).join(', ')}`).join(' · ');
-    this.setState({ error: [error.message, detail].filter(Boolean).join(' — '), loading: false });
+    this.setState({ error: [error.message, detail].filter(Boolean).join(' — '), loading: false, ...(loadError ? { loadFailed: true } : {}) });
+    if (!loadError && !this.state.editor) this.root?.querySelector('.inline-alert')?.scrollIntoView({ block: 'nearest' });
   }
   async mutate(callback) {
     if (this.state.busy) return;
@@ -93,7 +102,7 @@ export default class Biome extends MkFrame.Component {
       start: { title: 'Let a small world unfold.', action: 'start', help: 'The same scenario and seed produce the same seasons. Each run keeps its own history.', fields: [field('title', 'Experiment title'), choose('scenario_id', 'Frozen starting scenario', d.scenarios), field('seed', 'Random seed / 0–2147483647', 'number')] },
       branch: { title: 'What if things went differently?', action: 'branch', help: 'Create a new experiment from this exact recorded season, with the same frozen scenario and seed. The parent stays unchanged; future queued interventions are not copied.', fields: [field('title', 'Branch title'), choose('turn_number', 'Exact parent season', d.turns.map(t => ({ id: t.number, name: `Season ${t.number}` })))] },
       shortage: { title: 'A season with less to eat.', action: 'intervene', help: 'Before next season’s growth, retain this percentage of all producer populations. A one-season shock; recorded interventions apply in order.', fields: [field('value', 'Producer food remaining / 0–100%', 'number'), note('reason', 'Why this experiment?')] },
-      population: { title: 'Change one starting count.', action: 'intervene', help: 'Set one population before the next season begins. Use a nonnegative count within the frozen habitat capacity; original turns remain unchanged.', fields: [choose('cell_id', 'Frozen habitat cell', (frozen?.cells || []).map(c => ({ id: c.id, name: `${c.x + 1} · ${c.y + 1} / ${c.habitat}` }))), choose('species_id', 'Frozen species', frozen?.species || []), field('value', 'Absolute population / 0 or more', 'number'), note('reason', 'Why this experiment?')] },
+      population: { title: 'Change one starting count.', action: 'intervene', help: 'Set one population before the next season begins. Use a nonnegative count within the frozen habitat capacity; original turns remain unchanged.', fields: [choose('cell_id', 'Frozen habitat cell', (frozen?.cells || []).map(c => ({ id: c.id, name: `${patchName(c)} / ${c.habitat}` }))), choose('species_id', 'Frozen species', frozen?.species || []), field('value', 'Absolute population / 0 or more', 'number'), note('reason', 'Why this experiment?')] },
     };
     return { ...configs[kind], kind, id: old?.id, defaults };
   }
@@ -114,13 +123,26 @@ export default class Biome extends MkFrame.Component {
     const first = (d.series || []).filter(p => p.run_id === d.run?.id), second = (d.series || []).filter(p => p.run_id === counterpart?.id);
     const overlap = first.filter(a => second.some(b => b.number === a.number));
     const identical = overlap.length > 0 && overlap.every(a => second.find(b => b.number === a.number).fingerprint === a.fingerprint);
+    const seasons = [...new Set([...first.map(p => p.number), ...second.map(p => p.number)])].sort((a, b) => a - b);
+    const seasonStrip = seasons.map(number => { const a = first.find(p => p.number === number), b = second.find(p => p.number === number); return { number, status: a && b ? (a.fingerprint === b.fingerprint ? 'same' : 'differs') : a ? 'only-a' : 'only-b' }; });
+    const divergence = seasonStrip.find(s => s.status === 'differs');
+    const shared = overlap.at(-1), sharedB = shared && second.find(b => b.number === shared.number);
+    const diffRows = shared ? (frozen?.species || []).map(s => { const a = shared.totals[s.id] || 0, b = sharedB.totals[s.id] || 0; return { species: s, a, b, delta: b - a, scale: Math.max(1, a, b) }; }) : [];
+    const totalsOf = id => Object.values(populations[id] || {}).reduce((sum, n) => sum + n, 0);
+    const peak = Math.max(1, ...cells.map(c => totalsOf(c.id)));
+    const counts = habitats.map(h => [h, cells.filter(c => c.habitat === h).length]).filter(([, n]) => n);
+    const busiest = cells.reduce((top, c) => !top || totalsOf(c.id) > totalsOf(top.id) ? c : top, null);
+    const width = draftView ? d.world?.width : frozen?.world.width, height = draftView ? d.world?.height : frozen?.world.height;
+    const gridSummary = cells.length ? `${width} by ${height} ${draftView ? 'starting' : 'recorded'} habitat${draftView ? '' : `, season ${turn?.number}`}: ${counts.map(([h, n]) => `${n} ${h}`).join(', ')}. ${total(populations).toLocaleString('en-GB')} individuals in all; busiest patch ${patchName(busiest)} with ${totalsOf(busiest.id)}. Columns A to ${letter(width - 1)}, rows 1 to ${height}.` : '';
     return { ...super.locals(), art, habitats, factors, frozen, draftView, cells, species, turn, populations, cell, current, eventRows, counterpart, first, second, identical, overlap,
+      seasonStrip, divergence, shared, diffRows, peak, gridSummary, width, height, letter, patchName, prevTurn: d.turns?.[d.turns.indexOf(turn) - 1], nextTurn: d.turns?.[d.turns.indexOf(turn) + 1],
       populationTotal: total(populations), cellTotal: id => Object.values(populations[id] || {}).reduce((sum, n) => sum + n, 0),
       cellCounts: cell ? populations[cell.id] || {} : {}, form: editor ? { ...editor.defaults, ...this.state.draft } : {},
       charts: (frozen?.species || []).map(s => ({ species: s, ...this.chart(s.id, first, second) })),
+      limit: name => ({ width: [2, 6], height: [2, 6], demand: [1, 10], growth_pct: [0, 100], birth_pct: [0, 100], mortality_pct: [0, 100], migration_pct: [0, 100], capacity: [10, 10000], seed: [0, 2147483647], value: editor && editor.kind === 'shortage' ? [0, 100] : [0, 10000] })[name] || [0, null],
       image: key => art[key] || glowmoss, number: n => String(n).padStart(2, '0'),
       speciesName: id => species.find(s => s.id === id)?.name || `Species ${id}`,
-      coordinate: id => { const c = cells.find(c => c.id === id); return c ? `${c.x + 1} · ${c.y + 1}` : id; },
+      coordinate: id => { const c = cells.find(c => c.id === id); return c ? patchName(c) : id; },
       runName: id => d.runs?.find(r => r.id === id)?.title || `Experiment ${id}`,
       pending: (d.interventions || []).filter(i => i.turn_number > d.run?.current_turn),
       capacity: (c, s) => JSON.parse(s.habitats).includes(c.habitat) ? Math.floor((draftView ? d.rules?.at(-1)?.capacity || 200 : frozen.rules.capacity) * factors[c.habitat] / 100) : 0,
@@ -129,6 +151,8 @@ export default class Biome extends MkFrame.Component {
   actions = {
     skip(event) { event.preventDefault(); this.root.querySelector('main').focus(); },
     retry() { return this.router.handleNavigation(); },
+    dismiss() { this.setState({ error: '' }); },
+    stepSeason(event, button) { this.setState({ turnNo: Number(button.dataset.season) }); },
     world(event, select) { this.worldId = Number(select.value); this.runId = null; this.setState({ cellId: null, turnNo: null, compareId: null }); return this.router.navigate('/'); },
     run(event, select) { return this.router.navigate(`/run/${select.value}`); },
     season(event, select) { this.setState({ turnNo: Number(select.value) }); },
@@ -137,12 +161,12 @@ export default class Biome extends MkFrame.Component {
     brush(event, button) { this.setState({ brush: button.dataset.habitat }); },
     painting() { this.setState({ painting: !this.state.painting }); },
     cell(event, button) {
-      const id = Number(button.dataset.id); this.setState({ cellId: id });
+      const id = Number(button.dataset.id); if (this.state.busy) return; this.setState({ cellId: id });
       if (this.state.view !== 'nursery' || !this.state.painting) return;
-      return this.mutate(async () => { const cell = this.state.d.cells.find(c => c.id === id); await this.api.save('habitat_cells', id, { version: cell.version, habitat: this.state.brush }); await this.load(); this.setState({ notice: `Painted cell ${cell.x + 1} · ${cell.y + 1} as ${this.state.brush}.` }); });
+      return this.mutate(async () => { const cell = this.state.d.cells.find(c => c.id === id); await this.api.save('habitat_cells', id, { version: cell.version, habitat: this.state.brush }); await this.load(); this.setState({ notice: `Painted patch ${patchName(cell)} as ${this.state.brush}.` }); });
     },
     edit(event, button) { this.trigger = button; this.setState({ editor: this.editorFor(button.dataset.kind, Number(button.dataset.id) || null), draft: {}, error: '', epoch: this.state.epoch + 1 }); requestAnimationFrame(() => this.root.querySelector('.editor input, .editor select, .editor textarea, .editor button[type=submit]')?.focus()); },
-    close() { this.setState({ editor: null, draft: {}, error: '' }); if (this.trigger?.isConnected) this.trigger.focus(); },
+    close() { if (this.state.busy) return; this.setState({ editor: null, draft: {}, error: '' }); if (this.trigger?.isConnected) this.trigger.focus(); },
     remember(event, input) { const form = input.closest('form'); this.state.draft = values(form); if (this.state.editor.kind === 'species') for (const habitat of habitats) this.state.draft[`habitat_${habitat}`] = form.elements[`habitat_${habitat}`].checked; },
     save(event, form) {
       this.state.draft = values(form); const editor = this.state.editor;

@@ -1,19 +1,21 @@
 .page-heading
   div
-    p.eyebrow THE HABITAT STUDIO
+    p.eyebrow
+      span.sheet-no 02
+      | THE HABITAT STUDIO
     h1 A patch of<br><em>possibility.</em>
     p Paint a small island and set its starting populations. Existing experiments preserve their original world.
   .heading-actions
     button.secondary(type='button' data-click='edit' data-kind='world' data-id=d.world.id) Edit world notes ↗
     button(type='button' data-click='edit' data-kind='freeze' disabled=!d.rules.length || !d.species.length) Freeze a scenario ↗
 .paint-toolbar
-  button.paint-toggle(type='button' data-click='painting' aria-pressed=painting ? 'true' : 'false' class=painting ? 'enabled' : '')= painting ? '● Paint mode on' : '○ Paint mode off'
-  .habitat-brushes
+  button.paint-toggle(type='button' data-click='painting' aria-pressed=painting ? 'true' : 'false' class=painting ? 'enabled' : '') Paint mode
+  .habitat-brushes(role='group' aria-label='Habitat brush')
     each habitat in habitats
-      button(type='button' data-click='brush' data-habitat=habitat data-key=habitat aria-pressed=brush === habitat ? 'true' : 'false' class=brush === habitat ? 'chosen' : '')
+      button(type='button' data-click='brush' data-habitat=habitat data-key=habitat aria-pressed=brush === habitat ? 'true' : 'false' class=habitat + (brush === habitat ? ' chosen' : ''))
         img(src=image(habitat) alt='' width='1024' height='1024')
         span= habitat
-  p= painting ? 'Click a patch to paint. Counts stay until you edit them.' : 'Choose a habitat, turn painting on, then click a patch.'
+  p(aria-live='polite')= painting ? 'Click a patch to paint. Counts stay until you edit them.' : 'Choose a habitat, turn painting on, then click a patch.'
 .island-layout
   include grid.pug
 .studio-bottom

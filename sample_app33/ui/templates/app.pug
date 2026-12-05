@@ -1,43 +1,63 @@
-a.skip(href='#main' data-click='skip') Skip to day board
-.gridlight-shell
+a.skip(href='#main' data-click='skip') Skip to the day
+.gridlight-shell(class='phase-' + sun.phase)
   header.topbar
-    a.brand(href='#/')
-      span.brand-icon ✳
-      span gridlight
-    span.brand-caption THE NEIGHBORHOOD<br>ENERGY LAB
+    a.brand(href='#/' aria-label='Gridlight, day board')
+      img.brand-mark(src=art.clock alt='' width='1024' height='1024')
+      span.brand-word gridlight
+      span.brand-caption Neighborhood<br>energy almanac
     .neighborhood-control
-      label.sr-only(for='neighborhood-select') Neighborhood
+      label(for='neighborhood-select') Neighborhood
       select#neighborhood-select(data-controlled value=d.neighborhood ? d.neighborhood.id : '' data-change='neighborhood')
         if !d.neighborhoods.length
           option(value='') Choose a neighborhood
         each item in d.neighborhoods
-          option(value=item.id selected=d.neighborhood && item.id === d.neighborhood.id)= item.name
-    button.quiet(type='button' data-click='edit' data-kind='neighborhood') New place +
-    a.collection(href='/samples.html') All samples ↗
+          option(value=item.id data-key='n-' + item.id selected=d.neighborhood && item.id === d.neighborhood.id)= item.name
+    .topbar-links
+      button.quiet(type='button' data-click='edit' data-kind='neighborhood') New place +
+      a.quiet.collection(href='/samples.html') All samples ↗
   nav.tabs(aria-label='Gridlight workspaces')
-    each item in nav
-      a(href=item.id === 'day' ? '#/' : '#/' + item.id class=view === item.id ? 'active' : '' aria-current=view === item.id ? 'page' : null)= item.name
+    each item, index in nav
+      a(href=item.id === 'day' ? '#/' : '#/' + item.id data-key=item.id class=view === item.id ? 'active' : '' aria-current=view === item.id ? 'page' : null)
+        span.tab-folio(aria-hidden='true')= String(index + 1).padStart(2, '0')
+        span= item.name
   main#main(tabindex='-1' aria-busy=loading || busy ? 'true' : 'false')
+    .notices(role='status' data-key='notices')
+      if notice
+        p.notice= notice
     if loading
-      .empty Loading a little possibility…
-    else if error && !editor
-      .error-panel(role='alert')
+      .state-panel.loading-panel
+        .state-sky(aria-hidden='true')
+          span.state-sun
+        p.eyebrow Turning the page
+        h1 Loading the day…
+    else if loadFailed
+      .state-panel.error-panel(role='alert')
+        img.state-art(src=art.clock alt='' width='1024' height='1024')
+        p.eyebrow The almanac is offline
         h1 A pause in the day.
         p= error
-        button(type='button' data-click='retry') Reload this day
+        button(type='button' data-click='retry') Try loading again
     else if view === 'missing'
-      .empty
+      .state-panel
+        img.state-art(src=art.tomorrow alt='' width='1536' height='1024')
+        p.eyebrow Page not in this almanac
         h1 A possibility we haven’t found.
+        p That saved day or page doesn’t exist in this neighborhood.
         a.button(href='#/') Return to the day board
     else
-      if notice
-        p.notice(role='status')= notice
+      if error && !editor
+        .action-error(role='alert')
+          p
+            strong That change didn’t go through.
+            |  #{error}
+          button.quiet(type='button' data-click='dismiss') Dismiss
       if !d.neighborhood || !d.revision
         .welcome
-          img(src=art.neighborhood alt='An imagined miniature neighborhood with solar rooftops and wind turbines' width='1536' height='1024')
-          div
-            p.eyebrow A LITTLE PLACE. A BRIGHT IDEA.
-            h1 Make room<br>for <em>tomorrow.</em>
+          .welcome-art
+            img(src=art.neighborhood alt='' width='1536' height='1024')
+          .welcome-copy
+            p.eyebrow A little place. A bright idea.
+            h1 Make room #[em for tomorrow.]
             p Create a fictional neighborhood, give it a day of energy, and see what a small change can do.
             button(type='button' data-click='edit' data-kind=d.neighborhood ? 'revision' : 'neighborhood')= d.neighborhood ? 'Create a blank scenario +' : 'Begin a neighborhood +'
             if d.neighborhood
@@ -48,7 +68,7 @@ a.skip(href='#main' data-click='skip') Skip to day board
       else
         .context-bar
           .context-control
-            label(for='context-select') ON YOUR DESK
+            label(for='context-select') On your desk
             select#context-select(data-controlled value=context data-change='context')
               optgroup(label='Editable scenarios')
                 each item in d.revisions
@@ -57,25 +77,44 @@ a.skip(href='#main' data-click='skip') Skip to day board
                 optgroup(label='Saved days / frozen inputs')
                   each item in d.runs
                     option(value='run:' + item.id data-key='run-' + item.id selected=d.run && d.run.id === item.id)= item.title
-          span.context-status= d.run ? '● Frozen inputs · ' + d.run.interval + '/24 hours' : '○ Editable scenario'
+          span.context-status(class=d.run ? 'frozen' : 'editable')= d.run ? 'Frozen inputs · ' + d.run.interval + '/24 hours' : 'Editable scenario'
           button.quiet(type='button' data-click='edit' data-kind='revision') Blank scenario +
-        if view === 'day'
-          include day.pug
-        else if view === 'supply'
-          include supply.pug
-        else if view === 'demand'
-          include demand.pug
-        else if view === 'storage'
-          include storage.pug
-        else if view === 'runs'
-          include runs.pug
-        else if view === 'compare'
-          include compare.pug
+        .view-root(data-key='view-' + view)
+          if view === 'day'
+            include day.pug
+          else if view === 'supply'
+            include supply.pug
+          else if view === 'demand'
+            include demand.pug
+          else if view === 'storage'
+            include storage.pug
+          else if view === 'runs'
+            include runs.pug
+          else if view === 'compare'
+            include compare.pug
     if editor
       include editor.pug
   footer
-    a.brand(href='#/')
-      span.brand-icon ✳
-      span gridlight
-    p Small shifts. Brighter possibilities.<br>A fictional energy sandbox, made for curiosity.
-    span.eyebrow 24 HOURS. EVERY UNIT ACCOUNTED FOR.<br>GENERATED MINIATURE ILLUSTRATIONS.
+    .footer-horizon(aria-hidden='true')
+    .footer-inner
+      a.brand(href='#/')
+        img.brand-mark(src=art.clock alt='' width='1024' height='1024')
+        span.brand-word gridlight
+      p.footer-tagline Same sun. #[em New possibilities.]
+      dl.footer-legend
+        div
+          dt
+            span.key.supply(aria-hidden='true')
+            | Supply
+          dd Authored hourly generation
+        div
+          dt
+            span.key.demand(aria-hidden='true')
+            | Demand
+          dd Fixed needs or requested energy
+        div
+          dt
+            span.key.store(aria-hidden='true')
+            | Storage
+          dd One shared battery
+      p.colophon A fictional sandbox in abstract whole units · 24 hours, every unit accounted for · Built with MK Framework and MkFrame

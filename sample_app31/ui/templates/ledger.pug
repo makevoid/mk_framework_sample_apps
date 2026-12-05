@@ -1,7 +1,9 @@
 .page-heading
   div
-    p.eyebrow EVERY UNIT, ACCOUNTED FOR
-    h1 Nothing disappears.<br><em>Follow the balance.</em>
+    p.eyebrow
+      span.plate-no Tav. V
+      | Every unit, accounted for
+    h1 Nothing disappears. <em>Follow the balance.</em>
     p Opening storage and source inflow become deliveries, losses, spill and closing storage.
   if d.run && d.run.status === 'running'
     button(type='button' data-click='edit' data-kind='advance') Resolve the next turn ↗
@@ -15,18 +17,18 @@ else
   .history-chart
     .section-heading
       h2 A run, <em>in flow.</em>
-      .chart-legend
+      .chart-legend(aria-hidden='true')
         span.blue Delivered
         span.orange Unmet demand
         span.mint Stored
-    .chart-columns
+    .chart-columns(role='group' aria-label='Turn history: select a turn to inspect')
       each turn in turns
-        button.chart-column(type='button' data-click='chartTurn' data-number=turn.number data-key=turn.id aria-label='Inspect turn ' + turn.number class=d.selected_turn && d.selected_turn.id === turn.id ? 'selected' : '')
-          .bars
+        button.chart-column(type='button' data-click='chartTurn' data-number=turn.number data-key=turn.id aria-label='Turn ' + turn.number + ': ' + turn.delivered + ' delivered, ' + turn.shortage + ' unmet, ' + turn.closing + ' stored' aria-pressed=d.selected_turn && d.selected_turn.id === turn.id ? 'true' : 'false' class=d.selected_turn && d.selected_turn.id === turn.id ? 'selected' : '')
+          .bars(aria-hidden='true')
             span.delivered(style='height:' + turn.delivered / maxChart * 100 + '%')
             span.shortage(style='height:' + turn.shortage / maxChart * 100 + '%')
             span.stored(style='height:' + turn.closing / maxChart * 100 + '%')
-          strong= String(turn.number).padStart(2,'0')
+          strong(aria-hidden='true')= String(turn.number).padStart(2,'0')
     p.small Select a turn to inspect its exact balance and downstream records.
   .table-scroll
     table.water-table
@@ -39,7 +41,7 @@ else
         each turn in turns
           tr(data-key=turn.id class=d.selected_turn && d.selected_turn.id === turn.id ? 'selected' : '')
             th(scope='row')
-              button.text-button(type='button' data-click='chartTurn' data-number=turn.number)= String(turn.number).padStart(2,'0')
+              button.text-button(type='button' data-click='chartTurn' data-number=turn.number aria-label='Inspect turn ' + turn.number)= String(turn.number).padStart(2,'0')
             each key in ['opening','inflow','delivered','lost','spilled','closing','shortage']
               td(data-key=key)= format(turn[key])
   if d.selected_turn

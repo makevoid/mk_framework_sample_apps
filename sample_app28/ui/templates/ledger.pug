@@ -1,6 +1,8 @@
 .page-heading
   div
-    p.eyebrow THE EVENT NOTEBOOK
+    p.eyebrow
+      span.sheet-no 06
+      | THE EVENT NOTEBOOK
     h1 Every change<br><em>leaves a trace.</em>
     p Signed population events reconcile one recorded state with the next. Follow growth, food, births, movement and shortages in their applied order.
 if !d.run
@@ -18,7 +20,7 @@ else
         each name in ['all','intervention','growth','feeding','shortage','mortality','births','migration','capacity']
           option(data-key=name value=name selected=phase === name)= name === 'all' ? 'All recorded phases' : name
     a.text-button(href='#/')= d.run.title + ' ↗'
-  .ledger-summary
+  .ledger-summary(aria-live='polite')
     span.eyebrow= 'SEASON / ' + number(turn.number)
     strong= eventRows.length + ' recorded changes'
     code= turn.fingerprint.slice(0, 24)

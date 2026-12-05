@@ -1,8 +1,9 @@
-.hero
+section.almanac-hero
   .hero-copy
-    p.eyebrow SAME SUN. NEW POSSIBILITIES.
-    h1 A brighter kind<br>of <em>what if.</em>
-    p Shift a little energy.<br>See a different day.
+    p.eyebrow= d.run ? 'Saved day · frozen inputs' : 'Editable scenario · same sun, new possibilities'
+    h1 A brighter kind #[em of what if.]
+    p.hero-title= d.run ? d.run.title : m.revision.title
+    p.lede Shift a little energy. See a different day.
     .hero-actions
       if editable
         button(type='button' data-click='edit' data-kind='start' disabled=d.errors.length > 0) Start this day ↗
@@ -10,52 +11,55 @@
       else
         button(type='button' data-click='edit' data-kind='branch') Try another possibility ↗
         a.quiet(href='#/compare') Compare saved days →
-    span.hero-note FICTIONAL NEIGHBORHOOD · ABSTRACT ENERGY UNITS
+    p.hero-note Fictional neighborhood · abstract whole energy units
   .hero-art
-    img(src=art.neighborhood alt='A sculptural neighborhood of orange solar roofs, lavender storage and tiny wind turbines' width='1536' height='1024' fetchpriority='high')
-    span.art-stamp A LITTLE WORLD<br>WITH BIG POSSIBILITIES ✳
+    img(src=art.neighborhood alt='' width='1536' height='1024' fetchpriority='high')
+    span.art-stamp(aria-hidden='true') A little world #[br] with big possibilities ✳
 if editable && d.errors.length
-  .setup-note
-    strong A few things before the day begins
+  .setup-note(role='note')
+    h2 A few things before the day begins
     ul
       each issue in d.errors
         li(data-key=issue)= issue
     a(href='#/supply') Set up supply →
     a(href='#/demand') Add demand →
     a(href='#/storage') Set up storage →
-.board-heading
-  div
-    p.eyebrow YOUR 24-HOUR PICTURE
-    h2 Every hour has a story.
-  span= d.run ? d.run.title : m.revision.title
-.day-layout
-  .timeline-panel
-    .panel-heading
-      span.eyebrow= d.run ? 'SAVED ENERGY FLOW' : 'AUTHORED SUPPLY & FIXED DEMAND'
-      .legend
-        span.supply-dot Supply
-        span.demand-dot= d.run ? 'Requested' : 'Fixed demand'
-    .timeline-scroll
-      .timeline
+section.sky-board(aria-labelledby='board-title')
+  .board-head
+    div
+      p.eyebrow= d.run ? 'Your 24-hour picture · saved energy flow' : 'Your 24-hour picture · authored supply & fixed demand'
+      h2#board-title Every hour has a story.
+    .legend(aria-hidden='true')
+      span.supply-dot Supply
+      span.demand-dot= d.run ? 'Requested' : 'Fixed demand'
+  .timeline-scroll
+    .chart-canvas
+      .sky-strip(aria-hidden='true' style='--sun-x:' + sun.x + ';--sun-y:' + sun.y)
+        span.horizon
+        span.sun(class=sun.up ? 'up' : 'moon')
+      .timeline(role='group' aria-label='Inspect an hour' aria-describedby='chart-summary')
         each h in hours
-          button.hour-column(type='button' data-click='selectHour' data-hour=h.number data-key=h.id class=selected === h.number ? 'selected' : '' disabled=d.run && !h.state aria-label='Inspect hour ' + h.label aria-pressed=selected === h.number ? 'true' : 'false')
-            .hour-bars
+          button.hour-column(type='button' data-click='selectHour' data-hour=h.number data-key=h.id class=selected === h.number ? 'selected' : '' disabled=d.run && !h.state aria-label=hourName(h) aria-pressed=selected === h.number ? 'true' : 'false')
+            .hour-bars(aria-hidden='true')
               span.supply-bar(style='height:' + (h.generation / scale * 100) + '%')
-              span.demand-bar(style='height:' + ((h.state ? h.state.requested : h.fixed) / scale * 100) + '%')
-            strong= String(h.number).padStart(2,'0')
-      .time-bands
-        span MIDNIGHT
-        span MORNING
-        span AFTERNOON
-        span EVENING
-    p.scroll-hint Scroll the chart to explore all 24 hours ↔
+              span.demand-bar(style='height:' + (demandOf(h) / scale * 100) + '%')
+            strong(aria-hidden='true')= String(h.number).padStart(2,'0')
+      .time-bands(aria-hidden='true')
+        span Midnight
+        span Sunrise
+        span Noon
+        span Sunset
+  p#chart-summary.sr-only= chartSummary
+  p.scroll-hint(aria-hidden='true') Swipe the chart to see all 24 hours ↔
+.day-layout
+  article.hour-entry(aria-labelledby='hour-title')
     .hour-console
       .hour-reading
-        span.eyebrow SELECTED HOUR
-        strong= hour(selected)
+        span.eyebrow Selected hour
+        strong#hour-title(aria-live='polite')= hour(selected)
       .hour-scrubber
         label(for='hour-slider')= d.run ? 'Scrub through resolved hours' : 'Inspect authored hourly inputs'
-        input#hour-slider(type='range' min='0' max=d.run ? Math.max(0,d.run.interval - 1) : 23 value=selected data-controlled data-change='selectHour' disabled=d.run && !d.run.interval)
+        input#hour-slider(type='range' min='0' max=d.run ? Math.max(0,d.run.interval - 1) : 23 value=selected aria-valuetext=hour(selected) data-controlled data-change='selectHour' disabled=d.run && !d.run.interval)
         small= d.run ? d.run.interval + ' of 24 hours resolved' : 'Flexible demand joins only after its scheduled start.'
     if d.run && d.run.status === 'running'
       .run-controls
@@ -63,50 +67,49 @@ if editable && d.errors.length
         button(type='button' data-click='advance' data-action='resolve_day' disabled=busy) Resolve remaining day ↗
     else if d.run
       .run-controls
-        span.finished ● This day is complete and preserved
+        span.finished This day is complete and preserved
         a.quiet(href='#/compare') Put two days side by side →
-    .selected-stats
+    dl.selected-stats
+      div.supply
+        dt= sel ? 'Generated' : 'Planned supply'
+        dd= fmt(sel ? sel.generation : selectedGeneration)
+      div.demand
+        dt= sel ? 'Delivered' : 'Fixed demand'
+        dd= fmt(sel ? sel.delivered : selectedFixed)
       div
-        span= sel ? 'Generated' : 'Planned supply'
-        strong= fmt(sel ? sel.generation : selectedGeneration)
-      div
-        span= sel ? 'Delivered' : 'Fixed demand'
-        strong= fmt(sel ? sel.delivered : selectedFixed)
-      div
-        span= sel ? 'Curtailed' : 'Hour duration'
-        strong= sel ? fmt(sel.curtailment) : '60 min'
+        dt= sel ? 'Curtailed' : 'Hour duration'
+        dd= sel ? fmt(sel.curtailment) : '60 min'
     if sel
       p.explanation= sel.explanation
     else
       p.explanation= d.run ? 'Inputs are frozen. Resolve the first hour to see actual deliveries, storage and losses.' : 'This is an input picture. Start a day to calculate flexible tasks, battery dispatch and actual outcomes.'
   aside.battery-panel
     .panel-heading
-      span.eyebrow A LITTLE ENERGY FOR LATER
-      span ↗
-    img(src=art.battery alt='Sculptural violet battery pavilion' width='1024' height='1024')
+      span.eyebrow A little energy for later
+    img(src=art.battery alt='' width='1024' height='1024')
     h3= battery ? battery.name : 'Save some sunshine.'
     .battery-reading
       strong= fmt(stored)
       span= '/ ' + fmt(battery ? battery.capacity : 0) + ' units'
-    .battery-gauge(role='meter' aria-label='Stored energy' aria-valuenow=stored aria-valuemin='0' aria-valuemax=battery ? battery.capacity : 1)
+    .battery-gauge(role='meter' aria-label='Stored energy' aria-valuenow=stored aria-valuemin='0' aria-valuemax=battery ? battery.capacity : 1 aria-valuetext=fmt(stored) + ' of ' + fmt(battery ? battery.capacity : 0) + ' units')
       span(style='width:' + (battery ? stored / battery.capacity * 100 : 0) + '%')
     p= sel ? 'Stored at the end of ' + hour(selected) : 'Original starting storage'
     if sel
-      span.dispatch-tag= sel.mode
+      span.dispatch-tag(class='mode-' + sel.mode)= 'Battery: ' + sel.mode
     a(href='#/storage') Explore battery & dispatch →
 if sel
   .balance
     div
-      p.eyebrow THE HOUR BALANCES
+      p.eyebrow The hour balances
       h2 Nothing disappears.
     .equation
       each item in [{id:'opening',label:'Opening',value:sel.opening},{id:'generation',label:'+ Generated',value:sel.generation},{id:'delivered',label:'= Delivered',value:sel.delivered},{id:'loss',label:'+ Losses',value:sel.loss},{id:'curtailment',label:'+ Curtailed',value:sel.curtailment},{id:'closing',label:'+ Stored',value:sel.closing}]
-        div(data-key=item.id)
+        div(data-key=item.id class='eq-' + item.id)
           span= item.label
           strong= fmt(item.value)
   .section-heading
     h2 The hour, accounted for.
-    span.eyebrow GENERATORS & LOADS
+    span.eyebrow Generators & loads
   .table-scroll
     table
       caption Load shortfall is the unserved request in this hour. Task deadline totals count remaining energy only once, at the deadline.
@@ -119,7 +122,7 @@ if sel
           th(scope='col') Unserved request
       tbody
         each row in d.ledger
-          tr
+          tr(data-key='ledger-' + row.id)
             th(scope='row')= row.label
             td= fmt(row.supplied)
             td= fmt(row.requested)
@@ -128,23 +131,23 @@ if sel
   if d.tasks.length
     .task-results
       each task in d.tasks
-        article
+        article(data-key='task-' + task.id class='task-' + task.status)
           span.eyebrow= task.status
           h3= loads.find(l => l.key === task.task_key) ? loads.find(l => l.key === task.task_key).name : task.task_key
           strong= fmt(task.remaining) + ' units remaining'
           p= task.reason
           small= fmt(task.delivered) + ' delivered this hour'
   .daily-totals
-    span.eyebrow= 'TOTALS ACROSS ' + d.run.interval + ' RESOLVED HOURS'
+    span.eyebrow= 'Totals across ' + d.run.interval + ' resolved hours'
     p
       strong= fmt(totals.fixed_unmet)
       |  fixed demand unmet ·
       strong= fmt(totals.task_unmet)
       |  task energy missed at deadline
 .studio-banner
-  img(src=art.noon alt='The imagined neighborhood in abundant midday sunshine' width='1536' height='1024' loading='lazy')
+  img(src=art.noon alt='' width='1536' height='1024' loading='lazy')
   div
-    p.eyebrow THE RIGHT ENERGY. THE RIGHT MOMENT.
+    p.eyebrow The right energy, the right moment
     h2 What if the studio<br>followed the sun?
     p In the seeded example, a task at 19:00 competes with the evening rush. Move it to 11:00, replay the same supply, and see what changes.
     a.quiet(href='#/runs') Explore saved days ↗

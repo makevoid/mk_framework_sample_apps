@@ -12,7 +12,7 @@ import wet from '../assets/wet.webp';
 import dry from '../assets/dry.webp';
 const art = { spring, cistern, junction, orchard, terrace, canal, valley, wet, dry };
 const field = (name, label, type = 'text', options = []) => ({ name, label, type, options });
-const number = (name, label) => field(name, label, 'number');
+const number = (name, label, min = 0, max = 1000000) => ({ ...field(name, label, 'number'), min, max });
 const note = (name, label) => field(name, label, 'textarea');
 const choose = (name, label, rows) => field(name, label, 'select', rows.map(r => ({ id: r.id, name: r.name || r.title })));
 const numeric = /(^id$|_id$|^version$|^x$|^y$|^capacity$|^initial_units$|^units$|^priority$|^loss_pct$)/;
@@ -20,11 +20,11 @@ const typed = data => Object.fromEntries(Object.entries(data).map(([k, v]) => [k
 const format = value => new Intl.NumberFormat('en').format(value || 0);
 export default class Aqueduct extends MkFrame.Component {
   constructor(options = {}) {
-    super({ ...options, template, state: { view: 'network', d: { networks: [] }, loading: true, busy: false, error: '', notice: '', editor: null, draft: {}, epoch: 0, nodeId: null, zoom: false } });
+    super({ ...options, template, state: { view: 'network', d: { networks: [] }, loading: true, loadFailed: false, busy: false, error: '', notice: '', editor: null, draft: {}, epoch: 0, nodeId: null, zoom: false } });
     this.api = new AqueductAPI();
     try { this.query = JSON.parse(sessionStorage.getItem('aqueduct-context') || '{}'); } catch { this.query = {}; }
     this.router = new MkFrame.Router({ notFound: () => this.setState({ view: 'missing', loading: false }) });
-    this.router.onError = error => this.fail(error); this.onError = this.router.onError;
+    this.router.onError = error => this.fail(error, true); this.onError = this.router.onError;
     for (const view of ['network', 'places', 'channels', 'experiments', 'ledger', 'compare']) this.router.route(view === 'network' ? '/' : `/${view}`, ctx => this.open(view, ctx));
     this.router.route('/run/:id', ctx => this.open('network', ctx));
   }
@@ -42,9 +42,17 @@ export default class Aqueduct extends MkFrame.Component {
   onUnmount() { this.root.removeEventListener('keydown', this.keys); this.router.stop(); }
   render() { super.render(); this.root?.querySelectorAll('header, nav, footer, main > :not(.modal)').forEach(el => { el.inert = Boolean(this.state.editor); }); }
   async open(view, ctx = {}) {
-    this.setState({ view, loading: true, editor: null, error: '', notice: '' });
-    if (ctx.params?.id) { const { record } = await this.api.request('GET', `/simulation_runs/${ctx.params.id}`, { signal: ctx.signal }); this.query = { network_id: record.network_id, run_id: record.id }; }
+    const changed = this.visited && view !== this.state.view;
+    this.visited = true;
+    this.setState({ view, loading: true, loadFailed: false, editor: null, error: '', notice: '' });
+    if (ctx.params?.id) {
+      let record;
+      try { ({ record } = await this.api.request('GET', `/simulation_runs/${ctx.params.id}`, { signal: ctx.signal })); }
+      catch (error) { if (error.status === 404) return this.setState({ view: 'missing', loading: false }); throw error; }
+      this.query = { network_id: record.network_id, run_id: record.id };
+    }
     await this.load(ctx.signal);
+    if (changed && !ctx.signal?.aborted) { scrollTo(0, 0); this.root.querySelector('main')?.focus({ preventScroll: true }); }
   }
   async load(signal) {
     this.setState({ loading: true });
@@ -57,7 +65,7 @@ export default class Aqueduct extends MkFrame.Component {
     sessionStorage.setItem('aqueduct-context', JSON.stringify(this.query));
     this.setState({ d, loading: false, epoch: this.state.epoch + 1 });
   }
-  fail(error) { if (error.name === 'AbortError') return; const detail = Object.entries(error.data?.details || {}).map(([k,v]) => `${k}: ${[].concat(v).join(', ')}`).join(' · '); this.setState({ error: [error.message, detail].filter(Boolean).join(' — '), loading: false }); }
+  fail(error, loadFailed = false) { if (error.name === 'AbortError') return; const detail = Object.entries(error.data?.details || {}).map(([k,v]) => `${k}: ${[].concat(v).join(', ')}`).join(' · '); this.setState({ error: [error.message, detail].filter(Boolean).join(' — '), loading: false, loadFailed }); if (!loadFailed && !this.state.editor) this.root?.querySelector('.action-alert')?.scrollIntoView({ block: 'nearest' }); }
   async mutate(callback) { if (this.state.busy) return; this.setState({ busy: true, error: '', notice: '' }); try { await callback(); } catch (error) { this.fail(error); } finally { this.setState({ busy: false }); } }
   editorFor(kind, id) {
     const d = this.state.d, m = d.map, node = m?.nodes.find(n => n.id === (id || this.state.nodeId)) || m?.nodes[0];
@@ -69,11 +77,11 @@ export default class Aqueduct extends MkFrame.Component {
     const configs = {
       network: { title: old ? 'Give this place a name.' : 'A new little world.', fields: [field('name', 'Network name'), note('description', 'About this fictional place')] },
       revision: { title: old ? 'Name this possibility.' : 'Begin a fresh network plan.', help: 'A blank scenario starts without nodes. Branch a saved run to copy its exact original network and starting storage.', fields: [field('title', 'Scenario title'), note('description', 'What would you like to explore?')] },
-      node: { title: old ? 'A place in the network.' : 'Put a place on the map.', help: 'Position uses a 5–95 percent canvas. Sources supply water, reservoirs hold it, junctions distribute it and consumers use it. Node keys and kinds stay fixed for comparison.', fields: [field('name', 'Place name'), ...(!old ? [field('key', 'Stable key / lowercase, no spaces'), choose('kind', 'Kind of place', ['source','reservoir','junction','consumer'].map(id => ({ id, name: id })))] : []), number('x', 'Horizontal position / 5–95'), number('y', 'Vertical position / 5–95'), note('description', 'A note about this place')] },
-      channel: { title: old ? 'Make room for the water.' : 'Connect two places.', help: 'Channels point downstream and cannot form a cycle. Capacity is gross water per turn; loss is rounded down to whole units. Sources have no incoming channels and consumers are terminal.', fields: [field('name', 'Channel name'), choose('from_node_id', 'From', nodeChoices), choose('to_node_id', 'To', nodeChoices), number('capacity', 'Capacity / whole units per turn'), number('loss_pct', 'Configured loss / 0–100 percent')] },
-      reservoir: { title: 'A little water for later.', help: 'Water leaves through outgoing channels first. What remains fills storage up to capacity; the rest spills. Initial storage starts each new run.', fields: [...(!old ? [choose('node_id', 'Reservoir', nodeChoices.filter(n => m.nodes.find(x => x.id === n.id).kind === 'reservoir'))] : []), number('capacity', 'Storage capacity / units'), number('initial_units', 'Starting water / units')] },
+      node: { title: old ? 'A place in the network.' : 'Put a place on the map.', help: 'Position uses a 5–95 percent canvas. Sources supply water, reservoirs hold it, junctions distribute it and consumers use it. Node keys and kinds stay fixed for comparison.', fields: [field('name', 'Place name'), ...(!old ? [field('key', 'Stable key / lowercase, no spaces'), choose('kind', 'Kind of place', ['source','reservoir','junction','consumer'].map(id => ({ id, name: id })))] : []), number('x', 'Horizontal position / 5–95', 5, 95), number('y', 'Vertical position / 5–95', 5, 95), note('description', 'A note about this place')] },
+      channel: { title: old ? 'Make room for the water.' : 'Connect two places.', help: 'Channels point downstream and cannot form a cycle. Capacity is gross water per turn; loss is rounded down to whole units. Sources have no incoming channels and consumers are terminal.', fields: [field('name', 'Channel name'), choose('from_node_id', 'From', nodeChoices), choose('to_node_id', 'To', nodeChoices), number('capacity', 'Capacity / whole units per turn', 1), number('loss_pct', 'Configured loss / 0–100 percent', 0, 100)] },
+      reservoir: { title: 'A little water for later.', help: 'Water leaves through outgoing channels first. What remains fills storage up to capacity; the rest spills. Initial storage starts each new run.', fields: [...(!old ? [choose('node_id', 'Reservoir', nodeChoices.filter(n => m.nodes.find(x => x.id === n.id).kind === 'reservoir'))] : []), number('capacity', 'Storage capacity / units', 1), number('initial_units', 'Starting water / units')] },
       demand: { title: 'What this place needs.', help: 'Demand is constant each turn. Arriving water meets as much as possible; any excess spills at this terminal consumer.', fields: [...(!old ? [choose('node_id', 'Consumer', nodeChoices.filter(n => m.nodes.find(x => x.id === n.id).kind === 'consumer'))] : []), number('units', 'Demand / whole units per turn')] },
-      allocation: { title: 'Choose what flows first.', help: 'At each node, channels take water in ascending priority order. Ties use the destination key. Unconfigured channels use priority 50. Allocation fills capacity; it does not optimize downstream demand.', fields: [...(!old ? [choose('channel_id', 'Channel', m?.channels || [])] : []), number('priority', 'Priority / 1 first, 100 last')] },
+      allocation: { title: 'Choose what flows first.', help: 'At each node, channels take water in ascending priority order. Ties use the destination key. Unconfigured channels use priority 50. Allocation fills capacity; it does not optimize downstream demand.', fields: [...(!old ? [choose('channel_id', 'Channel', m?.channels || [])] : []), number('priority', 'Priority / 1 first, 100 last', 1, 100)] },
       start: { title: 'Let this little world flow.', action: 'start', help: 'Freeze the current nodes, channels, starting storage, demand and allocation order. Later edits will not change this run. You provide each source’s inflow one turn at a time.', fields: [field('title', 'Run title')] },
       branch: { title: 'Try another tomorrow.', action: 'branch', help: 'Copy this saved run’s exact original scenario and starting storage. Widen a channel or change an allocation, then run the same inputs to compare.', fields: [field('title', 'New scenario title')] },
       advance: { title: 'What arrives this turn?', action: 'advance', help: 'Enter whole water units for every source, including zero for none. Resolve once: deliveries + losses + spill + closing storage must equal opening storage + inflow.', fields: (m?.nodes || []).filter(n => n.kind === 'source').map(n => number(`source_${n.key}`, `${n.name} / water units`)) },
@@ -88,8 +96,10 @@ export default class Aqueduct extends MkFrame.Component {
     const nodes = (m?.nodes || []).map(n => { const reservoir = m.reservoirs.find(r => r.node_id === n.id), demand = m.demands.find(r => r.node_id === n.id), ledger = JSON.parse(d.selected_turn?.ledger || '[]').find(r => r.key === n.key), storage = d.storage?.find(r => r.node_key === n.key); return { ...n, reservoir, demand, ledger, level: storage ? storage.closing : reservoir?.initial_units || 0, image: art[n.kind === 'source' ? 'spring' : n.kind === 'reservoir' ? 'cistern' : n.kind === 'junction' ? 'junction' : n.key.includes('orchard') ? 'orchard' : 'terrace'] }; });
     const channels = (m?.channels || []).map(c => { const from = nodes.find(n => n.id === c.from_node_id), to = nodes.find(n => n.id === c.to_node_id), flow = d.flows?.find(f => f.channel_id === c.id), allocation = m.allocations.find(a => a.channel_id === c.id); const x1=from.x*10,y1=from.y*6,x2=to.x*10,y2=to.y*6; return { ...c, from, to, flow, allocation, path: `M${x1},${y1} C${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2},${y2}`, mx:(x1+x2)/2, my:(y1+y2)/2, angle: Math.atan2(y2-y1,x2-x1)*180/Math.PI, priority: allocation?.priority || 50 }; });
     const node = nodes.find(n => n.id === nodeId) || nodes.find(n => n.kind === 'reservoir') || nodes[0];
+    const flowText = c => c.flow ? `${c.flow.received} of ${c.capacity} units received${c.flow.lost ? `, ${c.flow.lost} lost` : ''}` : `capacity ${c.capacity} per turn`;
+    const mapSummary = nodes.length ? `Network diagram with ${nodes.length} places and ${channels.length} channels. ` + channels.map(c => `${c.name}: ${c.from.name} to ${c.to.name}, ${flowText(c)}.`).join(' ') : 'Empty network diagram.';
     const turns = d.turns || [], maxChart = Math.max(1,...turns.map(t => Math.max(t.delivered,t.shortage,t.closing)));
-    return { ...super.locals(), art, format, nodes, channels, node, m, editable: !d.run, turns, maxChart,
+    return { ...super.locals(), art, format, nodes, channels, node, m, editable: !d.run, turns, maxChart, mapSummary,
       context: d.run ? `run:${d.run.id}` : `scenario:${d.revision?.id || ''}`, form: editor ? { ...editor.defaults, ...this.state.draft } : {},
       ledger: JSON.parse(d.selected_turn?.ledger || '[]'),
       totalDemand: m?.demands.reduce((sum,r)=>sum+r.units,0) || 0,
@@ -102,6 +112,7 @@ export default class Aqueduct extends MkFrame.Component {
   actions = {
     skip(event) { event.preventDefault(); this.root.querySelector('main').focus(); },
     retry() { return this.router.handleNavigation(); },
+    dismiss() { this.setState({ error: '' }); },
     network(event, select) { this.query = { network_id: Number(select.value) }; this.setState({ nodeId: null }); return this.router.navigate('/'); },
     context(event, select) { const [kind,id] = select.value.split(':'); this.query = { network_id: this.state.d.network.id, [kind === 'run' ? 'run_id' : 'revision_id']: Number(id) }; this.setState({ nodeId: null }); return this.open(this.state.view); },
     node(event, button) { this.setState({ nodeId: Number(button.dataset.id) }); },
@@ -110,7 +121,7 @@ export default class Aqueduct extends MkFrame.Component {
     turn(event, input) { this.query.turn = Number(input.value); return this.load(); },
     compare(event, select) { this.query.compare_id = Number(select.value); return this.load(); },
     edit(event, button) { this.trigger=button; const editor=this.editorFor(button.dataset.kind, Number(button.dataset.id) || null); if(button.dataset.node)editor.defaults.node_id=Number(button.dataset.node); if(button.dataset.channel)editor.defaults.channel_id=Number(button.dataset.channel); this.setState({ editor, draft: {}, error: '', epoch: this.state.epoch+1 }); requestAnimationFrame(()=>this.root.querySelector('.editor input, .editor select, .editor textarea')?.focus()); },
-    close() { this.setState({ editor: null, draft: {}, error: '' }); if(this.trigger?.isConnected)this.trigger.focus(); },
+    close() { if (this.state.busy) return; this.setState({ editor: null, draft: {}, error: '' }); if(this.trigger?.isConnected)this.trigger.focus(); },
     remember(event, input) { this.state.draft = Object.fromEntries(new FormData(input.closest('form'))); },
     save(event, form) { this.actions.remember.call(this,event,form); const e=this.state.editor; return this.mutate(async()=>{
       const data=typed({...e.defaults,...this.state.draft});

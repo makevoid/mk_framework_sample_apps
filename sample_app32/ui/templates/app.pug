@@ -1,60 +1,96 @@
+mixin timeline(tl)
+  .timeline(role='img' aria-label=tl.summary)
+    .timeline-sky(aria-hidden='true')
+      each tick in tl.ticks
+        span.timeline-tick(data-key='tick-' + tick.m style='left:' + tick.pct + '%')
+          small= tick.label
+      each mark in tl.marks
+        span.timeline-mark(data-key='mark-' + mark.id class=mark.state style='left:' + mark.pct + '%;--row:' + mark.row title=mark.time + ' · ' + mark.title)= mark.n
+    .timeline-legend(aria-hidden='true')
+      span.timeline-end= 'Arrived ' + tl.start
+      span.key.accepted Reviewed
+      span.key.open Open question
+      span.key.linked Linked duplicate
+      span.timeline-end= 'Left ' + tl.end
+
 a.skip(href='#main' data-click='skip') Skip to field atlas
 header.topbar
   a.brand(href='#/' aria-label='Nightjar home')
-    span.brand-symbol(aria-hidden='true') ≋
-    span nightjar
-    span.brand-dot(aria-hidden='true') ●
-  span.brand-note THE LIVING FIELD<br>OBSERVATION ATLAS / 032
+    span.brand-mark(aria-hidden='true')
+      img(src=art.nightjar alt='' width='1024' height='1024')
+    span.brand-word nightjar
+  span.brand-note Dusk survey atlas<br>Field record Nº 032
   .project-control
-    label.sr-only(for='project-select') Field group
+    label(for='project-select') Field group
     select#project-select(data-controlled value=d.project ? d.project.id : '' data-change='project')
+      if !d.projects.length
+        option(value='') No field group yet
       each p in d.projects
         option(value=p.id selected=p.id === (d.project && d.project.id))= p.name
-  button.text-button(type='button' data-click='edit' data-kind='project') + New group
+  button.ghost-button(type='button' data-click='edit' data-kind='project') + New group
   a.collection-link(href='/') All samples ↗
 nav.tabs(aria-label='Main navigation')
   each item, i in [{view:'atlas',label:'Field atlas',href:'#/'},{view:'encounter',label:'Encounter folio',href:'#/encounter'},{view:'visits',label:'Visits & effort',href:'#/visits'},{view:'places',label:'Reference shelf',href:'#/places'},{view:'summaries',label:'Season records',href:'#/summaries'}]
     a(data-key=item.view href=item.href class=view === item.view ? 'active' : '' aria-current=view === item.view ? 'page' : null)
-      span.tab-number= '0' + (i + 1)
+      span.tab-number(aria-hidden='true')= '0' + (i + 1)
       span= item.label
-  span.tabs-note LOCAL NOTES. OPEN QUESTIONS.
 main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
+  .notices(role='status' aria-live='polite' data-key='notices')
+    if notice && !editor
+      p.notice= notice
   if error && !editor
     .error-box(role='alert')
-      p= error
-      button(type='button' data-click='retry') Try again
-      button.secondary(type='button' data-click='reset') Open first field group
-  if notice && !editor
-    p.notice(role='status')= notice
-  if loading && !d.project
-    .empty-state
-      span.eyebrow OPENING THE FIELD NOTES
-      h1 A moment<br>of attention.
+      div
+        strong= loadFailed ? 'The field notes did not open.' : 'That change was not saved.'
+        p= error
+      .error-actions
+        if loadFailed
+          button(type='button' data-click='retry') Try again
+          button.secondary(type='button' data-click='reset') Open first field group
+  if loadFailed && !editor
+    .empty-state.failed
+      .empty-copy
+        span.eyebrow SIGNAL LOST
+        h1 The path went<br><em>quiet for a moment.</em>
+        p Nothing you recorded has changed. Try again when the connection returns.
+  else if loading && !d.project
+    .empty-state.loading-state
+      .binoculars(aria-hidden='true')
+        img(src=art.dawn alt='' width='1536' height='1024')
+      .empty-copy
+        span.eyebrow OPENING THE FIELD NOTES
+        h1 A moment<br><em>of attention.</em>
   else if view === 'missing'
     .empty-state
-      h1 This page is<br>off the path.
-      a.button(href='#/') Return to the atlas ↗
+      .binoculars(aria-hidden='true')
+        img(src=art['reed-detail'] alt='' width='1536' height='1024')
+      .empty-copy
+        span.eyebrow 404 / OFF THE SURVEY ROUTE
+        h1 This page is<br><em>off the path.</em>
+        p Nothing was recorded here. The atlas is a short walk back.
+        a.button(href='#/') Return to the atlas ↗
   else if !d.project
     .empty-state
-      img(src=art.dawn alt='' width='1536' height='1024')
+      .binoculars(aria-hidden='true')
+        img(src=art.dawn alt='' width='1536' height='1024')
       .empty-copy
         span.eyebrow A NEW FIELD RECORD
-        h1 Every atlas<br>begins outside.
+        h1 Every atlas<br><em>begins outside.</em>
         p Name a field group. Add the places you return to, then record what you notice.
         button(type='button' data-click='edit' data-kind='project') Start a field group ↗
   else
     if view !== 'summaries' && view !== 'places'
       .context-bar
         .context-control
-          label(for='visit-select') CURRENT VISIT
+          label(for='visit-select') Current visit
           select#visit-select(data-controlled value=d.visit ? d.visit.id : '' data-change='visit')
             if !d.visits.length
               option No visits recorded
             each v in d.visits
               option(value=v.id selected=v.id === (d.visit && d.visit.id))= v.title
         if d.visit
-          span.context-date= d.visit.date + ' / ' + d.visit.season
-          span.pill(class=d.visit.kind === 'survey' ? 'survey' : '')= d.visit.kind === 'survey' ? 'Repeat survey' : 'Casual sighting'
+          span.context-date= d.visit.date + ' · ' + d.visit.season + ' · ' + clock(d.visit.start_minute) + '–' + clock(d.visit.end_minute)
+          span.pill(class=d.visit.kind === 'survey' ? 'survey' : 'casual')= d.visit.kind === 'survey' ? 'Repeat survey' : 'Casual sighting'
         button.text-button(type='button' data-click='edit' data-kind='visit') + Record a visit
     if view === 'atlas'
       include atlas.pug
@@ -69,6 +105,19 @@ main#main(tabindex='-1' aria-busy=loading ? 'true' : 'false')
   if editor
     include editor.pug
 footer
-  a.footer-brand(href='#/') nightjar.
-  p The same place. Another day.
-  span Fictional demo locations · Generated illustrations are labeled.<br>Observations stay local. Identifications are reviewed by people.
+  .footer-horizon(aria-hidden='true')
+  .footer-inner
+    div
+      a.footer-brand(href='#/') nightjar.
+      p.footer-tag The same place. <em>Another dusk.</em>
+    ul.footer-legend(aria-label='How records are marked')
+      li
+        span.key.accepted(aria-hidden='true')
+        | Reviewed identification
+      li
+        span.key.open(aria-hidden='true')
+        | Open question, kept visible
+      li
+        span.key.linked(aria-hidden='true')
+        | Linked duplicate, retained
+    p.colophon Fictional demo locations · Generated illustrations are labeled.<br>Observations stay local. Identifications are reviewed by people.

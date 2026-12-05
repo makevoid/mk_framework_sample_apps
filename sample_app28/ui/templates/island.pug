@@ -1,43 +1,63 @@
 .island-heading
   div
-    p.eyebrow THE MINIATURE ECOSYSTEM LAB
+    p.eyebrow
+      span.sheet-no 01
+      | FIELD STATION / QUADRAT SURVEY
     h1 Small world.<br><em>Living patterns.</em>
     p Watch a season unfold. Follow a change. Ask another what-if.
-  img.island-emblem(src=art.island alt='A cutaway miniature island with luminous habitats' width='1536' height='1024' fetchpriority='high')
+  figure.island-emblem
+    img(src=art.island alt='' width='1536' height='1024' fetchpriority='high')
+    figcaption= 'FIG. 01 / ' + d.world.name
 if !d.run
   .welcome-experiment
+    p.eyebrow NO SEASONS RECORDED YET
     h2 The island is waiting for its first season.
     p Shape its habitats, introduce species and freeze a starting scenario. Then choose a seed and begin an experiment.
-    a.button(href='#/nursery') Open the habitat studio ↗
+    .welcome-actions
+      a.button(href='#/nursery') Open the habitat studio ↗
+      a.ghost-button(href='#/experiments') Experiment shelf
 else
   .run-toolbar
     .run-select-wrap
-      label.eyebrow(for='run-select') YOUR EXPERIMENT
+      label.eyebrow(for='run-select') Experiment
       select#run-select(data-controlled data-change='run')
         each run in d.runs
           option(data-key=run.id value=run.id selected=run.id === d.run.id)= run.title
-    .run-origin
-      span= 'SEED / ' + d.run.seed
-      small= d.run.parent_id ? 'Branched from ' + runName(d.run.parent_id) + ' at season ' + d.run.branch_turn : 'Original frozen starting point'
-    button(type='button' data-click='advance' disabled=busy || !current || d.run.current_turn >= 120)= busy ? 'Advancing…' : 'Advance a season →'
+    dl.run-origin
+      div
+        dt Seed
+        dd= d.run.seed
+      div
+        dt Origin
+        dd= d.run.parent_id ? 'Branched from ' + runName(d.run.parent_id) + ' at season ' + d.run.branch_turn : 'Original frozen starting point'
+    button.advance(type='button' data-click='advance' disabled=!current || d.run.current_turn >= 120 aria-disabled=busy ? 'true' : null)= d.run.current_turn >= 120 ? 'Run complete' : busy ? 'Advancing…' : 'Advance a season →'
+  .season-console(role='group' aria-label='Recorded season')
+    .season-number
+      span.eyebrow Season
+      strong(aria-live='polite')= number(turn.number)
+      small= current ? 'latest recorded' : 'of ' + number(d.run.current_turn) + ' / history'
+    .season-stepper
+      button.step(type='button' data-click='stepSeason' data-season=prevTurn ? prevTurn.number : '' disabled=!prevTurn aria-label='Previous recorded season') ‹
+      .season-slider
+        label.sr-only(for='season-slider') Inspect a recorded season
+        input#season-slider(type='range' data-controlled data-input='season' min=d.turns[0].number max=d.run.current_turn step='1' value=turn.number aria-valuetext='Season ' + turn.number)
+        .season-ticks(aria-hidden='true')
+          each season in d.turns
+            i(data-key='t' + season.number class=season.number === turn.number ? 'on' : '')
+        .slider-labels(aria-hidden='true')
+          span= 'S' + d.turns[0].number
+          span= 'S' + d.run.current_turn
+      button.step(type='button' data-click='stepSeason' data-season=nextTurn ? nextTurn.number : '' disabled=!nextTurn aria-label='Next recorded season') ›
+      if !current
+        button.ghost-button.latest(type='button' data-click='stepSeason' data-season=d.run.current_turn) Latest
+    .season-population
+      span.eyebrow Individuals
+      strong= populationTotal.toLocaleString('en-GB')
+    button.secondary(type='button' data-click='edit' data-kind='branch') Branch from season #{turn.number}
   .island-layout
     include grid.pug
-  .season-console
-    .season-number
-      span.eyebrow RECORDED SEASON
-      strong= number(turn.number)
-    .season-slider
-      label(for='season-slider')= current ? 'At the latest season' : 'Inspecting preserved history / latest is ' + d.run.current_turn
-      input#season-slider(type='range' data-controlled data-input='season' min=d.turns[0].number max=d.run.current_turn step='1' value=turn.number)
-      .slider-labels
-        span= 'Season ' + d.turns[0].number
-        span= 'Season ' + d.run.current_turn
-    .season-population
-      span.eyebrow TOTAL INDIVIDUALS
-      strong= populationTotal.toLocaleString('en-GB')
-    button.secondary(type='button' data-click='edit' data-kind='branch') Branch from here ↗
   .island-actions
-    a.text-button(href='#/ledger') See what changed this season ↗
+    a.text-button(href='#/ledger') What changed this season ↗
     a.text-button(href='#/compare') Compare branching lives ↗
     if d.run.current_turn < 120
       button.text-button(type='button' data-click='edit' data-kind='shortage') Introduce a food shortage ↗
@@ -47,5 +67,5 @@ else
       each change in pending
         p(data-key=change.id)= (change.kind === 'shortage' ? 'Retain ' + change.value + '% of producer food' : speciesName(change.species_id) + ' → ' + change.value + ' at patch ' + coordinate(change.cell_id)) + ' / ' + change.reason
   .frozen-caption
-    span ◈
+    span(aria-hidden='true') ◈
     p= 'Frozen scenario: ' + d.scenarios.find(s => s.id === d.run.scenario_id).title + '. The habitat studio can change future scenarios; this experiment keeps its own starting conditions.'

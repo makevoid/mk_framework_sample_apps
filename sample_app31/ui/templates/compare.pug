@@ -1,40 +1,43 @@
 .page-heading
   div
-    p.eyebrow THE SAME WATER. ANOTHER WAY THROUGH.
-    h1 What a little<br><em>change can do.</em>
+    p.eyebrow
+      span.plate-no Tav. VI
+      | The same water. Another way through.
+    h1 What a little <em>change can do.</em>
     p Compare frozen runs from this world. Matching source inputs and turn counts make the difference explicit.
 if !d.run || d.runs.length < 2
   .empty-comparison
-    img(src=art.valley alt='A miniature landscape connected by branching blue canals' width='1536' height='1024')
-    h2 Another tomorrow starts<br>with the one you have.
+    img(src=art.valley alt='' width='1536' height='1024')
+    h2 Another tomorrow starts with the one you have.
     p Choose a saved run, branch its original scenario, change a channel and run the same source inputs. Then bring both possibilities here.
     a.button(href='#/experiments') Explore saved possibilities ↗
 else
   .comparison-toolbar
     div
-      span.eyebrow THIS RUN
+      span.eyebrow This run
       strong= d.run.title
-    span.vs ↔
+    span.vs(aria-hidden='true') ↔
     div
-      label(for='compare-select') ANOTHER POSSIBILITY
+      label.eyebrow(for='compare-select') Another possibility
       select#compare-select(data-controlled data-change='compare' value=d.comparison ? d.comparison.other.id : '')
         option(value='' disabled selected=!d.comparison) Choose a run
         each run in d.runs.filter(r => r.id !== d.run.id)
           option(value=run.id data-key=run.id selected=d.comparison && d.comparison.other.id === run.id)= run.title
   if d.comparison
     .comparison-verdict(class=d.comparison.same_inputs ? 'matched' : 'unmatched')
-      span= d.comparison.same_inputs ? '✓' : '◇'
+      span.verdict-mark(aria-hidden='true')= d.comparison.same_inputs ? '✓' : '◇'
       div
         h2= d.comparison.same_inputs ? 'Same inputs. A clear comparison.' : 'These inputs tell different stories.'
         p= d.comparison.same_inputs ? 'Every source amount and turn count matches. The frozen scenarios may differ in capacity, starting storage, demand or allocation.' : 'Source amounts or turn counts differ. Totals remain visible, but this is not a matched-input experiment.'
     .comparison-results
       each item, index in [{title:d.run.title,summary:d.comparison.first},{title:d.comparison.other.title,summary:d.comparison.second}]
-        article.result-card(data-key=index)
-          p.eyebrow= item.summary.turns + ' RESOLVED TURNS'
+        article.result-card(data-key=index class=index ? 'other' : 'this')
+          p.eyebrow= item.summary.turns + ' resolved turns'
           h2= item.title
           .result-hero
             strong= format(item.summary.shortage)
             span units of unmet demand
+          span.unmet-bar(aria-hidden='true' style='--v:' + (item.summary.shortage / Math.max(1, d.comparison.first.shortage, d.comparison.second.shortage)))
           dl
             each entry in [{name:'Total inflow',key:'inflow'},{name:'Delivered',key:'delivered'},{name:'Channel losses',key:'lost'},{name:'Spill',key:'spilled'},{name:'Final storage',key:'closing'}]
               div(data-key=entry.key)

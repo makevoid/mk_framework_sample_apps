@@ -1,19 +1,19 @@
 .page-heading
   div
-    p.eyebrow 03 / A LITTLE DIVERSITY GOES A LONG WAY
-    h1 Good things<br><span>take turns.</span>
+    p.eyebrow SHEET 03 / SEED SCHEDULE
+    h1 Good things<br><em>take turns.</em>
     p Your community’s crop families and succession rules. Published seasons keep their own notes; edits here guide future plans.
   button(type='button' data-click='edit' data-kind='family') Add a crop family +
 .crop-grid
   each family in d.families
     article.crop-card(data-key=family.id)
       .crop-image
-        img(src=image(family.asset_key) alt=family.name + ' produce still life' width='1024' height='1024')
-        span= 'FAMILY / ' + number(family.id)
+        img(src=image(family.asset_key) alt='' width='1024' height='1024' loading='lazy')
+        span= 'PLATE ' + number(family.id)
       .crop-copy
         h2= family.name
         p= family.notes
-        button.text-button(type='button' data-click='edit' data-kind='family' data-id=family.id) Open the seed packet ↗
+        button.text-button(type='button' data-click='edit' data-kind='family' data-id=family.id aria-label='Edit ' + family.name) Edit family ↗
 if !d.families.length
   .empty-state Add a crop family before making a planting plan.
 .section-heading
@@ -26,10 +26,11 @@ if !d.families.length
     article.rule-row(data-key=rule.id)
       .rule-flow
         strong= familyName(rule.from_family_id)
-        span →
+        span(aria-hidden='true') →
+        span.sr-only then
         strong= familyName(rule.to_family_id)
       span.rule-severity(class=rule.severity)= rule.severity === 'block' ? 'Choose an alternative' : 'Acknowledge first'
       p= rule.reason
-      button.text-button(type='button' data-click='edit' data-kind='rule' data-id=rule.id) Edit rule ↗
-      button.text-button(type='button' data-click='remove' data-resource='rotation_rules' data-id=rule.id data-version=rule.version disabled=busy) Remove
+      button.text-button(type='button' data-click='edit' data-kind='rule' data-id=rule.id aria-label='Edit rule ' + familyName(rule.from_family_id) + ' to ' + familyName(rule.to_family_id)) Edit rule ↗
+      button.text-button(type='button' data-click='remove' data-resource='rotation_rules' data-id=rule.id data-version=rule.version disabled=busy aria-label='Remove rule ' + familyName(rule.from_family_id) + ' to ' + familyName(rule.to_family_id)) Remove
 p.disclaimer These fictional rules illustrate crop-history planning. They are locally configured examples, not agronomic advice.

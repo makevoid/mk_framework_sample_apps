@@ -2,7 +2,7 @@
   section.editor(role='dialog' aria-modal='true' aria-label=editor.title)
     .editor-top
       span.eyebrow COMMON GROUND / THE NEXT STEP
-      button.text-button(type='button' data-click='close' disabled=busy aria-label='Close round form') Close ×
+      button.text-button(type='button' data-click='close' aria-disabled=busy ? 'true' : 'false' aria-label='Close this form') Close ×
     h2= editor.title
     if editor.help
       p.editor-help= editor.help
@@ -12,13 +12,13 @@
         button.secondary(type='button' data-click='demo' data-role='member') Neighbor demo
         button.secondary(type='button' data-click='demo' data-role='facilitator') Facilitator demo
     if error
-      .editor-error(role='status')= error
+      .editor-error(role='alert')= error
     form.commons-form(data-submit='save' data-input='remember' data-change='remember' data-key=editor.kind + '-' + epoch)
       each field in editor.fields
         label(data-key=field.name class=field.type === 'textarea' ? 'wide' : '')
           span= field.label
           if field.type === 'textarea'
-            textarea(name=field.name rows='4' required maxlength='20000')= form[field.name] || ''
+            textarea(name=field.name rows='4' required maxlength='20000' aria-invalid=error ? 'true' : null)= form[field.name] || ''
           else if field.type === 'select'
             select(name=field.name required)
               each option in field.options
@@ -43,6 +43,6 @@
             p Empty approval ballot / no project choices
       .form-footer.wide
         span A clear record of the choice.
-        button(type='submit' disabled=busy)= busy ? 'Saving…' : editor.kind === 'login' ? 'Sign in ↗' : editor.kind === 'submit' ? 'Submit this ballot ↗' : 'Confirm & save ↗'
+        button(type='submit' aria-disabled=busy ? 'true' : 'false')= busy ? 'Saving…' : editor.kind === 'login' ? 'Sign in ↗' : editor.kind === 'submit' ? 'Submit this ballot ↗' : 'Confirm & save ↗'
     if editor.kind === 'login'
       button.text-button.signup-link(type='button' data-click='edit' data-kind='signup') Create a local participant account

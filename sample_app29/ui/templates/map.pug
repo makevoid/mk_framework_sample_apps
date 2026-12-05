@@ -1,13 +1,27 @@
-.garden-map(style='--columns:' + (frozen && view !== 'garden' ? frozen.garden.width : d.garden.width) class=(frozen && view !== 'garden' ? frozen.garden.width : d.garden.width) > 6 ? 'dense' : '' role='group' aria-label='Garden cell map')
-  each patch in cells
-    - const owner = assignmentAt(patch.id)
-    - const grower = owner ? household(owner.household_id) : null
-    button.garden-cell(type='button' data-click='cell' data-id=patch.id data-key=patch.id class=[patch.kind, grower ? grower.color : 'empty', cell && cell.id === patch.id ? 'selected' : ''].join(' ') aria-label='Cell ' + (patch.x + 1) + ', ' + (patch.y + 1) + ': ' + (patch.kind === 'path' ? 'shared path' : grower ? grower.name : 'available bed') aria-pressed=cell && cell.id === patch.id ? 'true' : 'false')
-      span.cell-coordinate= String.fromCharCode(65 + patch.x) + (patch.y + 1)
-      if patch.kind === 'path'
-        span.path-mark · · ·
-      else if grower
-        span.cell-symbol= grower.color === 'sage' ? '✳' : grower.color === 'clay' ? '✿' : grower.color === 'lilac' ? '✧' : '❋'
-        span.cell-name= number(owner.household_id)
-      else
-        span.cell-symbol.available +
+- const mapWidth = frozen && view !== 'garden' ? frozen.garden.width : d.garden.width
+- const mapHeight = frozen && view !== 'garden' ? frozen.garden.height : d.garden.height
+.survey(style='--columns:' + mapWidth + ';--rows:' + mapHeight class=mapWidth > 6 ? 'dense' : '')
+  .ruler.ruler-x(aria-hidden='true')
+    each n in Array.from({ length: mapWidth }, (_, i) => i)
+      span(data-key='x' + n)= String.fromCharCode(65 + n)
+  .ruler.ruler-y(aria-hidden='true')
+    each n in Array.from({ length: mapHeight }, (_, i) => i)
+      span(data-key='y' + n)= n + 1
+  p.sr-only#map-summary= 'Plan summary: ' + mapSummary(cells, assignmentAt, a => household(a.household_id).name)
+  .garden-map(role='group' aria-label='Garden plan, ' + mapWidth + ' columns by ' + mapHeight + ' rows' aria-describedby='map-summary')
+    each patch in cells
+      - const owner = assignmentAt(patch.id)
+      - const grower = owner ? household(owner.household_id) : null
+      button.garden-cell(type='button' data-click='cell' data-id=patch.id data-key=patch.id class=[patch.kind, patch.kind === 'path' ? '' : grower ? grower.color : 'empty', cell && cell.id === patch.id ? 'selected' : ''].join(' ') aria-label=coord(patch) + ': ' + (patch.kind === 'path' ? 'shared path' : grower ? grower.name + ', ' + owner.title : 'available bed') aria-pressed=cell && cell.id === patch.id ? 'true' : 'false')
+        span.cell-coordinate(aria-hidden='true')= coord(patch)
+        if patch.kind === 'path'
+          span.path-mark(aria-hidden='true')
+        else if grower
+          span.cell-name(aria-hidden='true')= number(owner.household_id)
+        else
+          span.cell-symbol.available(aria-hidden='true') +
+  .map-furniture(aria-hidden='true')
+    span.north N
+    span.scale
+      i
+      b SCALE · 1 SQUARE = 1 BED

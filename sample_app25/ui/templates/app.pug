@@ -125,7 +125,7 @@ header.masthead
             .family-graph(style='min-width:' + graphWidth + 'px;height:' + graphHeight + 'px')
               svg.family-lines(viewBox='0 0 1000 ' + graphHeight preserveAspectRatio='none' aria-hidden='true')
                 each edge in edges
-                  path(data-key=edge.id class=edge.status + (state(edge.id).stale ? ' stale' : '') vector-effect='non-scaling-stroke' d='M ' + edge.from.x * 10 + ' ' + (edge.from.y + 68) + ' C ' + edge.from.x * 10 + ' ' + (edge.from.y + 145) + ', ' + edge.to.x * 10 + ' ' + (edge.to.y - 70) + ', ' + edge.to.x * 10 + ' ' + (edge.to.y - 35))
+                  path(data-key=edge.id class=edge.status + (state(edge.id).stale ? ' stale' : '') vector-effect='non-scaling-stroke' d='M ' + edge.from.x * 10 + ' ' + (edge.from.y + 112) + ' C ' + edge.from.x * 10 + ' ' + (edge.from.y + 170) + ', ' + edge.to.x * 10 + ' ' + (edge.to.y - 110) + ', ' + edge.to.x * 10 + ' ' + (edge.to.y - 42))
               each node in nodes
                 a.person-node(href='#/person/' + node.id data-key=node.id style='left:' + node.x + '%;top:' + node.y + 'px' class=(person && relatedIds.includes(node.id) ? 'selected ' : '') + (exact(node.record.birth_earliest, node.record.birth_latest) ? '' : 'is-uncertain') aria-current=person && relatedIds.includes(node.id) ? 'true' : null)
                   .portrait-ring
@@ -197,7 +197,7 @@ header.masthead
               +mark(claimStatus(claim))
               h3
                 | #{personName(claim.parent_id)}
-                span.claim-arrow(aria-hidden='true')  →
+                span.claim-arrow(aria-hidden='true')= ' → '
                 | #{personName(claim.child_id)}
               p= claim.argument
           if !claims.length

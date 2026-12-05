@@ -1,40 +1,42 @@
 .page-heading
   div
-    p.eyebrow ONE LITTLE WORLD. MORE THAN ONE TOMORROW.
-    h1 A different<br><em>possibility.</em>
+    p.eyebrow
+      span.plate-no Tav. IV
+      | One little world. More than one tomorrow.
+    h1 A different <em>possibility.</em>
     p Save a run, change a connection, and return to the same inputs. The original always stays itself.
   button(type='button' data-click='edit' data-kind='revision') Blank scenario +
 .season-pair
   article.season-card
-    img(src=art.wet alt='Miniature canal town with abundant blue water and green orchards' width='1536' height='1024')
+    img(src=art.wet alt='' width='1536' height='1024')
     div
-      p.eyebrow A WET TURN
-      h2 A little more<br>to go around.
+      p.eyebrow A wet turn
+      h2 A little more to go around.
       p Try 20 units at the spring. Watch what fits through the channels and what remains in storage.
   article.season-card
-    img(src=art.dry alt='Miniature canal town with dry channels and a low cistern' width='1536' height='1024')
+    img(src=art.dry alt='' width='1536' height='1024')
     div
-      p.eyebrow A DRY TURN
-      h2 When every<br>unit matters.
+      p.eyebrow A dry turn
+      h2 When every unit matters.
       p Try 10 units at the spring. A narrow branch can limit delivery even while stored water is available.
 .section-heading
   h2 Your saved <em>possibilities.</em>
-  span.eyebrow= d.runs.length + ' PRESERVED RUNS'
+  span.eyebrow= d.runs.length + (d.runs.length === 1 ? ' preserved run' : ' preserved runs')
 .run-list
   each run in d.runs
     article.run-row(data-key=run.id)
-      span.run-symbol ≋
+      span.run-symbol(aria-hidden='true') ≋
       div
-        p.eyebrow= run.turn + ' TURNS / ' + run.status.toUpperCase()
+        p.eyebrow= run.turn + (run.turn === 1 ? ' turn / ' : ' turns / ') + run.status
         h3= run.title
         details
           summary Frozen scenario reference
           code= run.fingerprint
       .run-actions
-        a.text-button(href='#/run/' + run.id) Follow this run ↗
-        button.secondary(type='button' data-click='edit' data-kind='branch' data-id=run.id) Branch a possibility +
+        a.text-button(href='#/run/' + run.id aria-label='Follow ' + run.title) Follow this run ↗
+        button.secondary(type='button' data-click='edit' data-kind='branch' data-id=run.id aria-label='Branch a possibility from ' + run.title) Branch a possibility +
   if !d.runs.length
-    .empty-state Start a run from the network view. Its scenario and each resolved turn will stay here.
+    .empty-state.dashed Start a run from the network view. Its scenario and each resolved turn will stay here.
 if editable
   .scenario-footnote
     p= 'Working scenario: ' + d.revision.title

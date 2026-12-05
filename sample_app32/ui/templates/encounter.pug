@@ -6,7 +6,7 @@ if d.encounter
     .heading-actions
       button.secondary(type='button' data-click='edit' data-kind='encounter' data-id=d.encounter.id) Correct source note
       a.text-button(href='#/visits') All visit records ↗
-      button.text-button(type='button' data-click='remove' data-resource='encounters' data-id=d.encounter.id data-version=d.encounter.version) Remove unused encounter
+      button.text-button(type='button' data-click='remove' data-resource='encounters' data-id=d.encounter.id data-version=d.encounter.version aria-label='Remove the encounter ' + d.encounter.title) Remove unused encounter
   .encounter-layout
     section.evidence-column(aria-label='Source evidence')
       if currentPhotos.length
@@ -48,7 +48,7 @@ if d.encounter
     aside.identification-column
       .id-status
         span.eyebrow CURRENT IDENTIFICATION
-        span.status-dot(class=detail.taxon ? 'accepted' : '')
+        span.status-dot(aria-hidden='true' class=detail.taxon ? 'accepted' : detail.stale ? 'stale' : '')
         h2= (detail.taxon && detail.taxon.common_name) || 'Still an open question.'
         p= detail.stale ? 'The evidence has changed since the last review. Review it again before accepting an identification.' : detail.taxon ? 'Accepted by a reviewer using the recorded evidence. Earlier suggestions and decisions remain below.' : 'Keep the possibilities visible. A candidate is a suggestion until someone reviews the evidence.'
         button(type='button' data-click='edit' data-kind='decide') Review identification ↗
@@ -60,10 +60,10 @@ if d.encounter
       .candidate-list
         each p in candidates
           article.candidate(data-key=p.id)
-            img(src=art[(taxon(p.taxon_id) && taxon(p.taxon_id).asset_key)] alt='Generated reference illustration for ' + (taxon(p.taxon_id) && taxon(p.taxon_id).common_name) width='1024' height='1024')
+            img(src=art[(taxon(p.taxon_id) && taxon(p.taxon_id).asset_key)] alt='' width='1024' height='1024' loading='lazy')
             div
               span.eyebrow= p.confidence + ' / CANDIDATE ' + p.id
-              h3= (taxon(p.taxon_id) && taxon(p.taxon_id).common_name)
+              h4= (taxon(p.taxon_id) && taxon(p.taxon_id).common_name) || 'Removed label'
               p= p.rationale
               span.reference-note GENERATED REFERENCE
         if !candidates.length
@@ -72,7 +72,7 @@ if d.encounter
         span.eyebrow THE DECISION TRAIL / #{reviews.length}
         each r in reviews.slice().reverse()
           article.review-entry(data-key=r.id)
-            span.review-number= String(r.id).padStart(2,'0')
+            span.review-number(aria-hidden='true')= String(r.id).padStart(2,'0')
             div
               strong= r.outcome === 'accept' ? 'Accepted candidate ' + r.proposal_id : 'Left unresolved'
               span= r.reviewer

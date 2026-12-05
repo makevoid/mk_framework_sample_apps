@@ -11,7 +11,7 @@
 .place-grid
   each s in d.sites
     article.place-card(data-key=s.id)
-      img(src=art[s.habitat] alt='Generated ' + s.habitat + ' habitat illustration' width='1536' height='1024' loading='lazy')
+      img(src=art[s.habitat] alt='' width='1536' height='1024' loading='lazy')
       .place-copy
         .folio-top
           span.eyebrow= s.habitat + ' / ' + s.x + ', ' + s.y
@@ -19,8 +19,8 @@
         h3= s.name
         p= s.description
         .card-actions
-          button.text-button(type='button' data-click='edit' data-kind='site' data-id=s.id) Edit place ↗
-          button.text-button(type='button' data-click='remove' data-resource='sites' data-id=s.id data-version=s.version) Remove unused
+          button.text-button(type='button' data-click='edit' data-kind='site' data-id=s.id aria-label='Edit ' + s.name) Edit place ↗
+          button.text-button(type='button' data-click='remove' data-resource='sites' data-id=s.id data-version=s.version aria-label='Remove ' + s.name) Remove unused
   if !d.sites.length
     .inline-empty
       h3 Give the map its first waypoint.
@@ -33,18 +33,18 @@
         h2 Walking routes
       button.text-button(type='button' data-click='edit' data-kind='route' disabled=d.sites.length < 2) + Route
     each r in d.routes
-      article.setup-record
+      article.setup-record(data-key='route-' + r.id)
         span.eyebrow ROUTE / #{String(r.id).padStart(2,'0')}
         h3= r.name
         .route-stops
           each id, i in JSON.parse(r.site_ids)
-            span
+            span(data-key='stop-' + r.id + '-' + i)
               small= String(i+1).padStart(2,'0')
               strong= (d.sites.find(s=>s.id===id) && d.sites.find(s=>s.id===id).name)
         p= r.description
         .card-actions
-          button.text-button(type='button' data-click='edit' data-kind='route' data-id=r.id) Revise future route ↗
-          button.text-button(type='button' data-click='remove' data-resource='route_definitions' data-id=r.id data-version=r.version) Remove unused
+          button.text-button(type='button' data-click='edit' data-kind='route' data-id=r.id aria-label='Revise ' + r.name) Revise future route ↗
+          button.text-button(type='button' data-click='remove' data-resource='route_definitions' data-id=r.id data-version=r.version aria-label='Remove ' + r.name) Remove unused
     if !d.routes.length
       p.inline-empty Connect at least two named sites to define a route.
   section
@@ -54,7 +54,7 @@
         h2 Survey protocols
       button.text-button(type='button' data-click='edit' data-kind='protocol') + Protocol
     each p in d.protocols
-      article.setup-record
+      article.setup-record(data-key='protocol-' + p.id)
         span.eyebrow= p.survey_method + ' / ' + p.target_group
         h3= p.name
         p= p.description
@@ -69,7 +69,7 @@
 .taxon-grid
   each t in d.taxa
     article.taxon-card(data-key=t.id)
-      img(src=art[t.asset_key] alt='Generated reference illustration for ' + t.common_name width='1024' height='1024' loading='lazy')
+      img(src=art[t.asset_key] alt='' width='1024' height='1024' loading='lazy')
       span.eyebrow= t.group + ' / REFERENCE ' + String(t.id).padStart(2,'0')
       h3= t.common_name
       if t.latin_name
@@ -85,4 +85,4 @@
     p= d.project.description
   .card-actions
     button.secondary(type='button' data-click='edit' data-kind='project' data-id=d.project.id) Edit group
-    button.text-button(type='button' data-click='remove' data-resource='projects' data-id=d.project.id data-version=d.project.version) Remove unused group
+    button.text-button(type='button' data-click='remove' data-resource='projects' data-id=d.project.id data-version=d.project.version aria-label='Remove the field group ' + d.project.name) Remove unused group

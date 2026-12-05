@@ -1,26 +1,26 @@
 .page-heading
   div
-    p.eyebrow 05 / FOLLOW THE DIFFERENCE
+    p.eyebrow #[span.folio 06] Follow the difference
     h1 Same sun.<br><em>A different day.</em>
     p Compare saved outcomes. Supply profiles and resolved hours must match for a like-for-like horizon; equipment and demand may differ.
 if !d.run
   .empty.comparison-empty
-    img(src=art.tomorrow alt='Two miniature neighborhoods representing two possible days' width='1536' height='1024')
+    img(src=art.tomorrow alt='' width='1536' height='1024')
     h2 Pick a saved day to begin.
     p Open a saved run, then choose another from the same neighborhood.
     a.button(href='#/runs') Explore saved days →
 else
   .compare-toolbar
     div
-      span.eyebrow THIS DAY
+      span.eyebrow This day
       strong= d.run.title
-    span.vs ↔
+    span.vs(aria-hidden='true') ↔
     div
-      label(for='compare-select') ALONGSIDE
+      label(for='compare-select') Alongside
       select#compare-select(data-controlled value=d.comparison ? d.comparison.other.id : 0 data-change='compare')
         option(value='0') Choose a saved day
         each run in d.runs.filter(r => r.id !== d.run.id)
-          option(value=run.id selected=d.comparison && d.comparison.other.id === run.id)= run.title
+          option(value=run.id data-key='cmp-' + run.id selected=d.comparison && d.comparison.other.id === run.id)= run.title
   if d.comparison
     .comparison-verdict(class=d.comparison.same_inputs ? 'matched' : 'mismatch')
       strong= d.comparison.same_inputs ? 'Same supply. Same horizon.' : 'These days have different inputs or horizons.'
@@ -30,7 +30,7 @@ else
         article.result-card(data-key=item.id)
           img(src=item.image alt='' width='1536' height='1024')
           .result-copy
-            p.eyebrow= item.data.intervals + ' HOURS RESOLVED'
+            p.eyebrow= (item.id === 'first' ? 'A · ' : 'B · ') + item.data.intervals + ' hours resolved'
             h2= item.title
             .result-number
               strong= fmt(item.data.task_unmet)
@@ -41,7 +41,7 @@ else
                   dt= row.name
                   dd= fmt(item.data[row.id])
     .difference-note
-      strong= fmt(d.comparison.second.task_unmet - d.comparison.first.task_unmet)
+      strong= (d.comparison.second.task_unmet > d.comparison.first.task_unmet ? '+' : '') + fmt(d.comparison.second.task_unmet - d.comparison.first.task_unmet)
       div
         h3 Difference in missed task energy
         p Alongside day minus this day. Positive means this day missed less; negative means it missed more. Fixed-demand shortfall remains separate.

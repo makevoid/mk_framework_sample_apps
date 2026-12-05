@@ -1,84 +1,94 @@
 section.hero-heading
   .hero-title
-    span.eyebrow FIELD ATLAS / YOUR PATCH OF THE WORLD
+    span.eyebrow= d.project.name + ' · your patch at dusk'
     h1 Pay attention.<br><em>Leave a trace.</em>
-  .hero-aside
-    span.coordinates 51° — A FICTIONAL PLACE
-    p A flash in the reeds. A shape in the trees.<br>A local record of looking closer, and coming back.
-    .hero-facts
+    p.hero-lede A churr in the heather. A pale shape over the reeds. A local record of looking closer, and coming back to the same place.
+    dl.hero-facts
       div
-        strong= String(d.sites.length).padStart(2,'0')
-        span NAMED PLACES
+        dt Named places
+        dd= String(d.sites.length).padStart(2,'0')
       div
-        strong= String(d.visits.length).padStart(2,'0')
-        span RECORDED VISITS
+        dt Recorded visits
+        dd= String(d.visits.length).padStart(2,'0')
       div
-        strong= String(d.snapshots.length).padStart(2,'0')
-        span SAVED SUMMARIES
-section.atlas-layout(aria-label='Fictional local field map')
+        dt Saved summaries
+        dd= String(d.snapshots.length).padStart(2,'0')
+  .hero-view(aria-hidden='true')
+    .binoculars
+      img(src=art.nightjar alt='' width='1024' height='1024' fetchpriority='high')
+    span.reticle-label Field of view · generated illustration
+section.atlas-layout(aria-labelledby='map-title')
   .map-panel
     .map-heading
-      span.eyebrow= d.project.name + ' / FICTIONAL MAP'
-      button.map-zoom(type='button' data-click='zoom' aria-pressed=zoom)= zoom ? '− Wider view' : '+ Look closer'
-    .map-scroll(class=zoom ? 'zoomed' : '')
+      div
+        span.eyebrow= 'Fictional map · ' + d.sites.length + ' places · ' + d.routes.length + ' routes'
+        h2#map-title The patch, from above.
+      button.map-zoom(type='button' data-click='zoom' aria-pressed=String(zoom)) Look closer
+    .map-scroll(class=zoom ? 'zoomed' : '' tabindex=zoom ? '0' : null aria-label=zoom ? 'Zoomed map, scroll to pan' : null role=zoom ? 'region' : null)
       .field-map
-        img.map-image(src=art.fieldMap alt='Illustrated overhead fictional wetland, meadow and woodland; markers locate the field group’s named places.' width='1536' height='1024' fetchpriority='high')
+        img.map-image(src=art.fieldMap alt='Illustrated overhead fictional wetland, meadow and woodland; numbered markers locate the field group’s named places.' width='1536' height='1024')
         svg.route-overlay(viewBox='0 0 1000 650' preserveAspectRatio='none' aria-hidden='true')
           each route in d.routes
-            polyline(points=routePoints(route) fill='none' stroke='#def665' stroke-width='2' stroke-dasharray='7 8' opacity='.7')
+            polyline(data-key='route-' + route.id points=routePoints(route) fill='none' stroke='#f4b36f' stroke-width='2.5' stroke-dasharray='2 9' stroke-linecap='round' vector-effect='non-scaling-stroke')
         each s, i in d.sites
-          button.map-pin(type='button' data-click='site' data-id=s.id style='left:' + s.x + '%;top:' + s.y + '%' class=(site && site.id) === s.id ? 'selected' : '' aria-label='Inspect ' + s.name aria-pressed=(site && site.id) === s.id)
-            span= String(i+1).padStart(2,'0')
-            small= s.name
-        span.map-north(aria-hidden='true') N<br>↑
+          button.map-pin(type='button' data-key='pin-' + s.id data-click='site' data-id=s.id style='left:' + s.x + '%;top:' + s.y + '%' class=(site && site.id) === s.id ? 'selected' : '' aria-label=s.name + ', ' + s.habitat aria-pressed=String((site && site.id) === s.id))
+            span.pin-dot(aria-hidden='true')= String(i+1).padStart(2,'0')
+            small(aria-hidden='true')= s.name
+        span.map-north(aria-hidden='true') N
     .map-caption
-      span ● Named site
-      span – – Recorded route
-      span Generated landscape · Map positions are fictional
-  aside.site-folio(class=site ? '' : 'empty-folio')
+      span
+        i.legend-pin(aria-hidden='true')
+        | Named site
+      span
+        i.legend-route(aria-hidden='true')
+        | Recorded route
+      span.map-note Generated landscape · positions are fictional
+  aside.site-folio(class=site ? '' : 'empty-folio' aria-label='Selected place')
     if site
       .folio-top
-        span.eyebrow PLACE / #{String(site.id).padStart(2,'0')}
+        span.eyebrow= 'Place ' + String(site.id).padStart(2,'0') + ' · ' + site.x + ' / ' + site.y
         span.pill= site.habitat
-      img.site-image(src=art[site.habitat] alt='Generated illustration of ' + site.habitat + ' habitat' width='1536' height='1024')
-      p.image-note GENERATED HABITAT ILLUSTRATION
+      .site-image-wrap
+        img.site-image(src=art[site.habitat] alt='' width='1536' height='1024')
+        span.image-note Generated habitat illustration
       h2= site.name
       p.site-description= site.description
-      .site-position
-        span LOCAL MAP POSITION
-        strong= site.x + ' / ' + site.y
-      button.text-button(type='button' data-click='edit' data-kind='site' data-id=site.id) Edit this place ↗
+      button.text-button(type='button' data-click='edit' data-kind='site' data-id=site.id aria-label='Edit ' + site.name) Edit this place ↗
     else
       span.eyebrow THE FIRST WAYPOINT
       h2 Name a place<br>to return to.
       p Add a site before recording your first visit.
       button(type='button' data-click='edit' data-kind='site') Add a place ↗
-section.contact-section
+section.contact-section(aria-labelledby='noticed-title')
   .section-heading
     div
-      span.eyebrow= d.visit ? d.visit.date + ' / ' + d.visit.title : 'THE FIELD NOTES'
-      h2 What we noticed.
+      span.eyebrow= d.visit ? d.visit.date + ' · ' + d.visit.title : 'The field notes'
+      h2#noticed-title What we <em>noticed.</em>
     if d.visit
-      a.text-button(href='#/visits') Visit & effort ↗
-      button(type='button' data-click='edit' data-kind='encounter') + Add encounter
+      .heading-buttons
+        a.text-button(href='#/visits') Visit & effort ↗
+        button(type='button' data-click='edit' data-kind='encounter') + Add encounter
+  if timeline
+    +timeline(timeline)
   if encounters.length
-    .contact-grid
+    ol.contact-grid
       each e, i in encounters
-        a.contact-card(href='#/encounter/' + e.id data-key=e.id)
-          .contact-image
-            img(src=e.image alt=e.title width='1536' height='1024' loading='lazy')
-            span.contact-index= String(i+1).padStart(2,'0')
-            if e.omitted
-              span.image-badge Linked duplicate
-            else if !e.identification.taxon
-              span.image-badge Unresolved
-          .contact-meta
-            span= clock(e.occurred_minute)
-            span= (e.identification.photos[0] && e.identification.photos[0].source_type) === 'generated' ? 'GENERATED ILLUSTRATION' : 'SOURCE PHOTOGRAPH'
-          h3= e.title
-          .contact-bottom
-            span= (e.identification.taxon && e.identification.taxon.common_name) || 'Identification open'
-            strong= e.count === null ? '? COUNT' : format(e.count) + ' OBSERVED'
+        li(data-key=e.id style='--i:' + Math.min(i, 8))
+          a.contact-card(href='#/encounter/' + e.id aria-label=e.title + ', ' + clock(e.occurred_minute) + ', ' + ((e.identification.taxon && e.identification.taxon.common_name) || 'identification open') + (e.omitted ? ', linked duplicate' : ''))
+            .contact-image
+              img(src=e.image alt='' width='1536' height='1024' loading='lazy')
+              span.contact-index(aria-hidden='true')= String(i+1).padStart(2,'0')
+              if e.omitted
+                span.image-badge.linked Linked duplicate
+              else if !e.identification.taxon
+                span.image-badge Open question
+            .contact-meta
+              span= clock(e.occurred_minute)
+              span= (e.identification.photos[0] && e.identification.photos[0].source_type) === 'generated' ? 'Generated illustration' : 'Source photograph'
+            h3= e.title
+            .contact-bottom
+              span(class=e.identification.taxon ? 'accepted' : 'open')= (e.identification.taxon && e.identification.taxon.common_name) || 'Identification open'
+              strong= e.count === null ? 'Count unknown' : format(e.count) + ' observed'
   else
     .inline-empty
       h3 A visit starts with attention.

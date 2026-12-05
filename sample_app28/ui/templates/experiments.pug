@@ -1,6 +1,8 @@
 .page-heading
   div
-    p.eyebrow THE EXPERIMENT SHELF
+    p.eyebrow
+      span.sheet-no 04
+      | THE EXPERIMENT SHELF
     h1 Bottle a beginning.<br><em>Follow a possibility.</em>
     p A frozen scenario and seed make the starting point reproducible. A branch carries its parent’s exact recorded season forward.
   button(type='button' data-click='edit' data-kind='start' disabled=!d.scenarios.length) Start an experiment +
@@ -12,8 +14,8 @@
     if !d.runs.length
       .empty No runs yet. Freeze a scenario in the habitat studio, then begin an experiment.
     each run in d.runs
-      a.experiment-card(data-key=run.id href='#/run/' + run.id class=run.parent_id ? 'branched' : '')
-        span.experiment-icon= run.parent_id ? '⌘' : '◈'
+      a.experiment-card(data-key=run.id href='#/run/' + run.id class=[run.parent_id ? 'branched' : '', d.run && d.run.id === run.id ? 'current' : ''].join(' ') aria-label=run.title + ', ' + run.current_turn + ' seasons' + (run.parent_id ? ', branch' : '') + (d.run && d.run.id === run.id ? ', open on the island' : ''))
+        span.experiment-icon(aria-hidden='true')= run.parent_id ? '⑂' : '◈'
         div
           span.eyebrow= 'EXPERIMENT / ' + number(run.id)
           h3= run.title
@@ -22,9 +24,9 @@
         .experiment-season
           b= number(run.current_turn)
           span SEASONS
-        span ↗
+        span(aria-hidden='true') ↗
   aside.scenario-shelf
-    img(src=art.terrarium alt='An illuminated ecosystem in a glass terrarium' width='1536' height='1024')
+    img(src=art.terrarium alt='' width='1536' height='1024' loading='lazy')
     .section-heading
       h2 Frozen beginnings
       a.text-button(href='#/nursery') Create ↗
@@ -36,7 +38,7 @@
         h3= scenario.title
         p= JSON.parse(scenario.manifest).rules.title
         code= scenario.fingerprint.slice(0, 16)
-        button.secondary(type='button' data-click='edit' data-kind='start' data-id=scenario.id) Begin from here ↗
+        button.secondary(type='button' data-click='edit' data-kind='start' data-id=scenario.id aria-label='Begin an experiment from ' + scenario.title) Begin from here ↗
 .section-heading.rules-heading
   div
     p.eyebrow A DOCUMENTED RHYTHM

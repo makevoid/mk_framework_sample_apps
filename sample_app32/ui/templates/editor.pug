@@ -2,11 +2,11 @@
   section.editor(role='dialog' aria-modal='true' aria-labelledby='editor-title')
     .editor-top
       span.eyebrow ADD TO THE FIELD RECORD
-      button.text-button(type='button' data-click='close' disabled=busy) Close ×
+      button.text-button(type='button' data-click='close' disabled=busy aria-label='Close editor') Close ×
     h2#editor-title= editor.title
     p.editor-help= editor.help
     if error
-      p.editor-error(role='status')= error
+      p.editor-error(role='alert')= error
     form.nightjar-form(data-submit='save' data-key=editor.kind + '-' + (editor.id || 'new') + '-' + epoch)
       each f in editor.fields
         if f.type === 'checks'
@@ -31,7 +31,8 @@
               if form.data
                 img.upload-preview(src=form.data alt='Selected image preview')
             else
-              input(name=f.name type=f.type value=(form[f.name] === null || form[f.name] === undefined ? '' : form[f.name]) required=f.required maxlength=f.type === 'text' ? '20000' : null step=f.type === 'number' ? '1' : null data-input='remember')
+              input(name=f.name type=f.type value=(form[f.name] === null || form[f.name] === undefined ? '' : form[f.name]) required=f.required maxlength=f.type === 'text' ? '20000' : null step=f.type === 'number' ? '1' : null min=f.min max=f.max data-input='remember')
       .form-footer
         span Careful notes.<br>A record worth keeping.
+        button.secondary(type='button' data-click='close' disabled=busy) Cancel
         button(type='submit' disabled=busy)= busy ? 'Saving…' : editor.kind === 'summarize' ? 'Preserve this record ↗' : 'Save to the field record ↗'

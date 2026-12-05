@@ -1,6 +1,6 @@
 if !facilitator
-  .empty
-    h2 The round desk is for facilitators.
+  .state-panel.compact
+    h2.state-title The round desk is for facilitators.
     p Sign in with the local facilitator demo account to prepare projects and inspect the count.
     button(type='button' data-click='edit' data-kind='login') Sign in ↗
 else
@@ -23,7 +23,7 @@ else
       strong= d.round.status
     div
       span.eyebrow EXACT BUDGET
-      strong= money(d.round.budget_cents)
+      strong.figure= exact(d.round.budget_cents)
     div
       span.eyebrow SUBMITTED BALLOTS
       strong= d.ballots.length
@@ -38,7 +38,7 @@ else
     button.secondary(type='button' data-click='edit' data-kind='project' disabled=d.round.status !== 'draft') Add an idea +
   .proposal-register
     if !projects.length
-      .empty No proposals in this draft. Add an idea, record its estimate and review eligibility.
+      p.placeholder No proposals in this draft. Add an idea, record its estimate and review eligibility.
     each project in projects
       article.register-row(data-key=project.id)
         img(src=image(project.asset_key) alt='' width='1536' height='1024')
@@ -46,11 +46,11 @@ else
           span.eyebrow= project.category
           h3= project.title
           small= project.eligibility ? project.eligibility.decision : 'Eligibility needs review'
-        strong= project.cost ? money(project.cost.amount_cents) : 'No estimate'
+        strong.figure= project.cost ? exact(project.cost.amount_cents) : 'No estimate'
         .register-actions
-          button.text-button(type='button' data-click='edit' data-kind='project' data-id=project.id disabled=d.round.status !== 'draft') Edit proposal
-          button.text-button(type='button' data-click='edit' data-kind='cost' data-id=project.id disabled=d.round.status !== 'draft') New estimate
-          button.text-button(type='button' data-click='edit' data-kind='eligibility' data-id=project.id disabled=d.round.status !== 'draft') Review eligibility
+          button.text-button(type='button' data-click='edit' data-kind='project' data-id=project.id disabled=d.round.status !== 'draft' aria-label='Edit ' + project.title) Edit proposal
+          button.text-button(type='button' data-click='edit' data-kind='cost' data-id=project.id disabled=d.round.status !== 'draft' aria-label='New estimate for ' + project.title) New estimate
+          button.text-button(type='button' data-click='edit' data-kind='eligibility' data-id=project.id disabled=d.round.status !== 'draft' aria-label='Review eligibility of ' + project.title) Review eligibility
           if d.round.status === 'draft' && !project.cost && !project.eligibility
             button.text-button(type='button' data-click='remove' data-resource='project_proposals' data-id=project.id data-version=project.version) Remove unused idea
   if rules
@@ -70,7 +70,7 @@ else
           span.eyebrow= 'BALLOT / ' + number(ballot.id)
           strong= decision(ballot.id) ? decision(ballot.id).decision : 'included'
           p= decision(ballot.id) ? decision(ballot.id).reason : 'Original submitted ballot'
-          button.text-button(type='button' data-click='edit' data-kind='review-ballot' data-id=ballot.id) Record correction ↗
+          button.text-button(type='button' data-click='edit' data-kind='review-ballot' data-id=ballot.id aria-label='Record correction for ballot ' + number(ballot.id)) Record correction
     if d.ballot_decisions.length
       details.correction-history
         summary All recorded counting corrections

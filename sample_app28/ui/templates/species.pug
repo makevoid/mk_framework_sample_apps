@@ -1,6 +1,8 @@
 .page-heading
   div
-    p.eyebrow THE FICTIONAL FIELD GUIDE
+    p.eyebrow
+      span.sheet-no 03
+      | THE FICTIONAL FIELD GUIDE
     h1 Meet the<br><em>little lives.</em>
     p Invent inhabitants and their food chain. These editable definitions belong to future scenarios; experiments keep frozen copies.
   button(type='button' data-click='edit' data-kind='species' disabled=d.species.length >= 6) Introduce a species +
@@ -18,10 +20,10 @@
         p= inhabitant.description
         .habitat-chips
           each habitat in JSON.parse(inhabitant.habitats)
-            span(data-key=habitat)= habitat
+            span(data-key=habitat class=habitat)= habitat
         .specimen-actions
-          button.text-button(type='button' data-click='edit' data-kind='species' data-id=inhabitant.id) Edit field note ↗
-          button.text-button(type='button' data-click='remove' data-resource='species' data-id=inhabitant.id data-version=inhabitant.version) Remove
+          button.text-button(type='button' data-click='edit' data-kind='species' data-id=inhabitant.id aria-label='Edit field note for ' + inhabitant.name) Edit field note ↗
+          button.text-button(type='button' data-click='remove' data-resource='species' data-id=inhabitant.id data-version=inhabitant.version aria-label='Remove ' + inhabitant.name) Remove
 .section-heading.food-heading
   div
     p.eyebrow EVERY MEAL CONNECTS TWO LIVES
@@ -43,5 +45,5 @@
         img(src=image(d.species.find(s => s.id === rule.prey_id).asset_key) alt='' width='1024' height='1024')
         strong= d.species.find(s => s.id === rule.prey_id).name
       .food-controls
-        button.text-button(type='button' data-click='edit' data-kind='feeding' data-id=rule.id) Adjust ↗
-        button.text-button(type='button' data-click='remove' data-resource='feeding_rules' data-id=rule.id data-version=rule.version) Remove
+        button.text-button(type='button' data-click='edit' data-kind='feeding' data-id=rule.id aria-label='Adjust what ' + d.species.find(s => s.id === rule.consumer_id).name + ' eats') Adjust ↗
+        button.text-button(type='button' data-click='remove' data-resource='feeding_rules' data-id=rule.id data-version=rule.version aria-label='Remove food rule for ' + d.species.find(s => s.id === rule.consumer_id).name) Remove

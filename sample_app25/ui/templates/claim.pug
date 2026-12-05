@@ -14,7 +14,7 @@ if dossier
       p.eyebrow A proposed parent relationship
       h1
         a(href='#/person/' + dossier.parent_id)= personName(dossier.parent_id)
-        span.claim-arrow  as parent of 
+        span.claim-arrow= ' as parent of '
         a(href='#/person/' + dossier.child_id)= personName(dossier.child_id)
       p= dossier.argument
     +mark(claimStatus(dossier))
