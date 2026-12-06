@@ -2,6 +2,16 @@
 
 A neighborhood energy sandbox with hourly supply, flexible demand, explicit battery losses and preserved alternate days. This paired example uses the published `mk_framework` Ruby gem for its JSON API and the published `mkframe` npm package for its frontend.
 
+![Gridlight screenshot](screenshots/hero.jpg)
+
+<table>
+  <tr>
+    <td width="33%"><img src="screenshots/shot1.jpg" alt="Gridlight screenshot 1"></td>
+    <td width="33%"><img src="screenshots/shot2.jpg" alt="Gridlight screenshot 2"></td>
+    <td width="33%"><img src="screenshots/shot3.jpg" alt="Gridlight screenshot 3"></td>
+  </tr>
+</table>
+
 ## Start from this directory
 
 ```sh

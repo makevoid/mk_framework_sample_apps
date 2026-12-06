@@ -2,6 +2,16 @@
 
 A bright canal studio for fictional water networks, preserved simulation runs and exact comparisons through dry turns. This paired example uses the published `mk_framework` Ruby gem for its JSON API and the published `mkframe` npm package for its frontend.
 
+![Aqueduct screenshot](screenshots/hero.jpg)
+
+<table>
+  <tr>
+    <td width="33%"><img src="screenshots/shot1.jpg" alt="Aqueduct screenshot 1"></td>
+    <td width="33%"><img src="screenshots/shot2.jpg" alt="Aqueduct screenshot 2"></td>
+    <td width="33%"><img src="screenshots/shot3.jpg" alt="Aqueduct screenshot 3"></td>
+  </tr>
+</table>
+
 ## Start from this directory
 
 ```sh

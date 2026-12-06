@@ -2,6 +2,16 @@
 
 Recipes, pantry stock and a weekly meal plan that comes together in one shopping list. This paired example uses the published `mk_framework` Ruby gem for its JSON API and the published `mkframe` npm package for its frontend.
 
+![Pantry Table screenshot](screenshots/hero.jpg)
+
+<table>
+  <tr>
+    <td width="33%"><img src="screenshots/shot1.jpg" alt="Pantry Table screenshot 1"></td>
+    <td width="33%"><img src="screenshots/shot2.jpg" alt="Pantry Table screenshot 2"></td>
+    <td width="33%"><img src="screenshots/shot3.jpg" alt="Pantry Table screenshot 3"></td>
+  </tr>
+</table>
+
 ## Start from this directory
 
 ```sh

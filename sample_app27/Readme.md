@@ -2,6 +2,16 @@
 
 A neighborhood budget simulation with approval ballots, an explained allocation ledger and preserved result corrections. This paired example uses the published `mk_framework` Ruby gem for its JSON API and the published `mkframe` npm package for its frontend.
 
+![Common Ground screenshot](screenshots/hero.jpg)
+
+<table>
+  <tr>
+    <td width="33%"><img src="screenshots/shot1.jpg" alt="Common Ground screenshot 1"></td>
+    <td width="33%"><img src="screenshots/shot2.jpg" alt="Common Ground screenshot 2"></td>
+    <td width="33%"><img src="screenshots/shot3.jpg" alt="Common Ground screenshot 3"></td>
+  </tr>
+</table>
+
 ## Start from this directory
 
 ```sh

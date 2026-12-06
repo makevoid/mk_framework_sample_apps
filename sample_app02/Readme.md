@@ -2,6 +2,16 @@
 
 A ritual garden with weekly goals, dated check-ins, undo and room to rest. This paired example uses the published `mk_framework` Ruby gem for its JSON API and the published `mkframe` npm package for its frontend.
 
+![Tend screenshot](screenshots/hero.jpg)
+
+<table>
+  <tr>
+    <td width="33%"><img src="screenshots/shot1.jpg" alt="Tend screenshot 1"></td>
+    <td width="33%"><img src="screenshots/shot2.jpg" alt="Tend screenshot 2"></td>
+    <td width="33%"><img src="screenshots/shot3.jpg" alt="Tend screenshot 3"></td>
+  </tr>
+</table>
+
 ## Start from this directory
 
 ```sh

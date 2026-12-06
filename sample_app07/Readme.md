@@ -2,6 +2,16 @@
 
 Advanced Kanban with priorities, ordering and comments This paired example uses the published `mk_framework` Ruby gem for its JSON API and the published `mkframe` npm package for its frontend.
 
+![Lineup screenshot](screenshots/hero.jpg)
+
+<table>
+  <tr>
+    <td width="33%"><img src="screenshots/shot1.jpg" alt="Lineup screenshot 1"></td>
+    <td width="33%"><img src="screenshots/shot2.jpg" alt="Lineup screenshot 2"></td>
+    <td width="33%"><img src="screenshots/shot3.jpg" alt="Lineup screenshot 3"></td>
+  </tr>
+</table>
+
 ## Start from this directory
 
 ```sh

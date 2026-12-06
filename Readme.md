@@ -64,41 +64,41 @@ You can also start one pair from the repository root with `bundle exec rake 'sta
 
 The first six apps are compact enough to trace from an HTTP request through a controller, model and response handler. Later apps combine validation, transactions and retained history. Every row links to an app guide with exact start commands; its `api/README.md` is the detailed contract.
 
-| App | What it demonstrates |
-| --- | --- |
-| [01 · Daybook](sample_app01/Readme.md) | Basic todos and JSON CRUD |
-| [02 · Tend](sample_app02/Readme.md) | Todo validation and request specs |
-| [03 · Forma](sample_app03/Readme.md) | Custom response envelopes |
-| [04 · Fieldnotes](sample_app04/Readme.md) | Blog posts, nested comments, parent scoping |
-| [05 · Current](sample_app05/Readme.md) | Kanban cards, validation, nested comments |
-| [06 · Elsewhere](sample_app06/Readme.md) | Weather client, deadlines, atomic cache refresh |
-| [07 · Lineup](sample_app07/Readme.md) | Kanban board, ordering, priorities, filters, archive and comments |
-| [08 · Gather](sample_app08/Readme.md) | Single-user ecommerce, product image uploads and a persistent cart |
-| [09 · VOLTÉ](sample_app09/Readme.md) | Fictional electric car inventory, charging specs and reservations |
-| [10 · Buildlog](sample_app10/Readme.md) | Developer journal, project portfolio and private publishing workbench |
-| [11 · Rolecraft](sample_app11/Readme.md) | Job board, employer submissions, moderation and private applications |
-| [12 · Reboot Market](sample_app12/Readme.md) | Electronics classifieds, photo uploads, private inquiries, saved searches and moderation |
-| [13 · Pinpoint](sample_app13/Readme.md) | Map directory, geographic filters, contributor history and transactional approval |
-| [14 · Studio Hours](sample_app14/Readme.md) | Timed resource bookings, Zurich availability, maintenance and transactional conflict prevention |
-| [15 · Pantry Table](sample_app15/Readme.md) | Recipes, private meal plans, pantry stock and derived shopping quantities |
-| [16 · Assembly](sample_app16/Readme.md) | Community events, workshop capacity, FIFO waitlists, organizer management and check-in |
-| [17 · Fairshare](sample_app17/Readme.md) | Private expense groups, exact splits, receipts, balances and reimbursements |
-| [18 · Signalboard](sample_app18/Readme.md) | Feedback, voting, moderation, duplicate merges, roadmap and releases |
-| [19 · Night Archive](sample_app19/Readme.md) | NASA discovery, private collections and observing journal |
-| [20 · Fieldwork](sample_app20/Readme.md) | Private plant collection, care schedules and growth journals |
-| [21 · Batchline](sample_app21/Readme.md) | Manufacturing, transactional material allocation, ordered operations, quality gates and dispatch across 13 models |
-| [22 · Edition](sample_app22/Readme.md) | Newsroom with custom manuscript and source forms, claim review, issue flatplans and immutable publication/correction history |
-| [23 · Matchday](sample_app23/Readme.md) | League operations with roster locks, scheduling conflicts, disputed scores, standings and knockout progression |
-| [24 · Digsite](sample_app24/Readme.md) | Excavation notebook with trench geometry, stratigraphy, find provenance and frozen interpretations |
-| [25 · Kinship](sample_app25/Readme.md) | Family history atlas with uncertain dates, evidence review, protected identity merges and frozen trees |
-| [26 · Playtest](sample_app26/Readme.md) | Tabletop lab with frozen prototypes, validated setups, session amendments and version-specific comparisons |
-| [27 · Common Ground](sample_app27/Readme.md) | Frozen approval ballots, exact-cent allocations and preserved recount history |
-| [28 · Biome](sample_app28/Readme.md) | Habitat grids, reproducible ecosystem seasons and exact historical branches |
-| [29 · Plotshare](sample_app29/Readme.md) | Connected garden plots, preserved crop history and exact shared water accounting |
-| [30 · Hexworld](sample_app30/Readme.md) | Fictional hex atlases, connected territories, directed rivers and preserved alternate histories |
-| [31 · Aqueduct](sample_app31/Readme.md) | Directed water networks, exact turn balances and reproducible scenario comparisons |
-| [32 · Nightjar](sample_app32/Readme.md) | Wildlife surveys, retained identification evidence and effort-aware seasonal comparisons |
-| [33 · Gridlight](sample_app33/Readme.md) | Hourly neighborhood energy, flexible task timing, battery dispatch and preserved comparisons |
+| Preview | App | What it demonstrates |
+| --- | --- | --- |
+| <a href="sample_app01/Readme.md"><img src="sample_app01/screenshots/thumb.jpg" alt="" width="200"></a> | [01 · Daybook](sample_app01/Readme.md) | Basic todos and JSON CRUD |
+| <a href="sample_app02/Readme.md"><img src="sample_app02/screenshots/thumb.jpg" alt="" width="200"></a> | [02 · Tend](sample_app02/Readme.md) | Todo validation and request specs |
+| <a href="sample_app03/Readme.md"><img src="sample_app03/screenshots/thumb.jpg" alt="" width="200"></a> | [03 · Forma](sample_app03/Readme.md) | Custom response envelopes |
+| <a href="sample_app04/Readme.md"><img src="sample_app04/screenshots/thumb.jpg" alt="" width="200"></a> | [04 · Fieldnotes](sample_app04/Readme.md) | Blog posts, nested comments, parent scoping |
+| <a href="sample_app05/Readme.md"><img src="sample_app05/screenshots/thumb.jpg" alt="" width="200"></a> | [05 · Current](sample_app05/Readme.md) | Kanban cards, validation, nested comments |
+| <a href="sample_app06/Readme.md"><img src="sample_app06/screenshots/thumb.jpg" alt="" width="200"></a> | [06 · Elsewhere](sample_app06/Readme.md) | Weather client, deadlines, atomic cache refresh |
+| <a href="sample_app07/Readme.md"><img src="sample_app07/screenshots/thumb.jpg" alt="" width="200"></a> | [07 · Lineup](sample_app07/Readme.md) | Kanban board, ordering, priorities, filters, archive and comments |
+| <a href="sample_app08/Readme.md"><img src="sample_app08/screenshots/thumb.jpg" alt="" width="200"></a> | [08 · Gather](sample_app08/Readme.md) | Single-user ecommerce, product image uploads and a persistent cart |
+| <a href="sample_app09/Readme.md"><img src="sample_app09/screenshots/thumb.jpg" alt="" width="200"></a> | [09 · VOLTÉ](sample_app09/Readme.md) | Fictional electric car inventory, charging specs and reservations |
+| <a href="sample_app10/Readme.md"><img src="sample_app10/screenshots/thumb.jpg" alt="" width="200"></a> | [10 · Buildlog](sample_app10/Readme.md) | Developer journal, project portfolio and private publishing workbench |
+| <a href="sample_app11/Readme.md"><img src="sample_app11/screenshots/thumb.jpg" alt="" width="200"></a> | [11 · Rolecraft](sample_app11/Readme.md) | Job board, employer submissions, moderation and private applications |
+| <a href="sample_app12/Readme.md"><img src="sample_app12/screenshots/thumb.jpg" alt="" width="200"></a> | [12 · Reboot Market](sample_app12/Readme.md) | Electronics classifieds, photo uploads, private inquiries, saved searches and moderation |
+| <a href="sample_app13/Readme.md"><img src="sample_app13/screenshots/thumb.jpg" alt="" width="200"></a> | [13 · Pinpoint](sample_app13/Readme.md) | Map directory, geographic filters, contributor history and transactional approval |
+| <a href="sample_app14/Readme.md"><img src="sample_app14/screenshots/thumb.jpg" alt="" width="200"></a> | [14 · Studio Hours](sample_app14/Readme.md) | Timed resource bookings, Zurich availability, maintenance and transactional conflict prevention |
+| <a href="sample_app15/Readme.md"><img src="sample_app15/screenshots/thumb.jpg" alt="" width="200"></a> | [15 · Pantry Table](sample_app15/Readme.md) | Recipes, private meal plans, pantry stock and derived shopping quantities |
+| <a href="sample_app16/Readme.md"><img src="sample_app16/screenshots/thumb.jpg" alt="" width="200"></a> | [16 · Assembly](sample_app16/Readme.md) | Community events, workshop capacity, FIFO waitlists, organizer management and check-in |
+| <a href="sample_app17/Readme.md"><img src="sample_app17/screenshots/thumb.jpg" alt="" width="200"></a> | [17 · Fairshare](sample_app17/Readme.md) | Private expense groups, exact splits, receipts, balances and reimbursements |
+| <a href="sample_app18/Readme.md"><img src="sample_app18/screenshots/thumb.jpg" alt="" width="200"></a> | [18 · Signalboard](sample_app18/Readme.md) | Feedback, voting, moderation, duplicate merges, roadmap and releases |
+| <a href="sample_app19/Readme.md"><img src="sample_app19/screenshots/thumb.jpg" alt="" width="200"></a> | [19 · Night Archive](sample_app19/Readme.md) | NASA discovery, private collections and observing journal |
+| <a href="sample_app20/Readme.md"><img src="sample_app20/screenshots/thumb.jpg" alt="" width="200"></a> | [20 · Fieldwork](sample_app20/Readme.md) | Private plant collection, care schedules and growth journals |
+| <a href="sample_app21/Readme.md"><img src="sample_app21/screenshots/thumb.jpg" alt="" width="200"></a> | [21 · Batchline](sample_app21/Readme.md) | Manufacturing, transactional material allocation, ordered operations, quality gates and dispatch across 13 models |
+| <a href="sample_app22/Readme.md"><img src="sample_app22/screenshots/thumb.jpg" alt="" width="200"></a> | [22 · Edition](sample_app22/Readme.md) | Newsroom with custom manuscript and source forms, claim review, issue flatplans and immutable publication/correction history |
+| <a href="sample_app23/Readme.md"><img src="sample_app23/screenshots/thumb.jpg" alt="" width="200"></a> | [23 · Matchday](sample_app23/Readme.md) | League operations with roster locks, scheduling conflicts, disputed scores, standings and knockout progression |
+| <a href="sample_app24/Readme.md"><img src="sample_app24/screenshots/thumb.jpg" alt="" width="200"></a> | [24 · Digsite](sample_app24/Readme.md) | Excavation notebook with trench geometry, stratigraphy, find provenance and frozen interpretations |
+| <a href="sample_app25/Readme.md"><img src="sample_app25/screenshots/thumb.jpg" alt="" width="200"></a> | [25 · Kinship](sample_app25/Readme.md) | Family history atlas with uncertain dates, evidence review, protected identity merges and frozen trees |
+| <a href="sample_app26/Readme.md"><img src="sample_app26/screenshots/thumb.jpg" alt="" width="200"></a> | [26 · Playtest](sample_app26/Readme.md) | Tabletop lab with frozen prototypes, validated setups, session amendments and version-specific comparisons |
+| <a href="sample_app27/Readme.md"><img src="sample_app27/screenshots/thumb.jpg" alt="" width="200"></a> | [27 · Common Ground](sample_app27/Readme.md) | Frozen approval ballots, exact-cent allocations and preserved recount history |
+| <a href="sample_app28/Readme.md"><img src="sample_app28/screenshots/thumb.jpg" alt="" width="200"></a> | [28 · Biome](sample_app28/Readme.md) | Habitat grids, reproducible ecosystem seasons and exact historical branches |
+| <a href="sample_app29/Readme.md"><img src="sample_app29/screenshots/thumb.jpg" alt="" width="200"></a> | [29 · Plotshare](sample_app29/Readme.md) | Connected garden plots, preserved crop history and exact shared water accounting |
+| <a href="sample_app30/Readme.md"><img src="sample_app30/screenshots/thumb.jpg" alt="" width="200"></a> | [30 · Hexworld](sample_app30/Readme.md) | Fictional hex atlases, connected territories, directed rivers and preserved alternate histories |
+| <a href="sample_app31/Readme.md"><img src="sample_app31/screenshots/thumb.jpg" alt="" width="200"></a> | [31 · Aqueduct](sample_app31/Readme.md) | Directed water networks, exact turn balances and reproducible scenario comparisons |
+| <a href="sample_app32/Readme.md"><img src="sample_app32/screenshots/thumb.jpg" alt="" width="200"></a> | [32 · Nightjar](sample_app32/Readme.md) | Wildlife surveys, retained identification evidence and effort-aware seasonal comparisons |
+| <a href="sample_app33/Readme.md"><img src="sample_app33/screenshots/thumb.jpg" alt="" width="200"></a> | [33 · Gridlight](sample_app33/Readme.md) | Hourly neighborhood energy, flexible task timing, battery dispatch and preserved comparisons |
 
 ### Suggested learning paths
 

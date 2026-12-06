@@ -2,6 +2,16 @@
 
 Thoughtfully chosen pieces for slower mornings, warmer spaces, and the small rituals that make a day your own. This paired example uses the published `mk_framework` Ruby gem for its JSON API and the published `mkframe` npm package for its frontend.
 
+![Gather screenshot](screenshots/hero.jpg)
+
+<table>
+  <tr>
+    <td width="33%"><img src="screenshots/shot1.jpg" alt="Gather screenshot 1"></td>
+    <td width="33%"><img src="screenshots/shot2.jpg" alt="Gather screenshot 2"></td>
+    <td width="33%"><img src="screenshots/shot3.jpg" alt="Gather screenshot 3"></td>
+  </tr>
+</table>
+
 ## Start from this directory
 
 ```sh
