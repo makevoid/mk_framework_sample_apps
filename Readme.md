@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-banner-dark-1280x320.png">
+    <img src=".github/assets/readme-banner-light-1280x320.png" alt="MK Framework sample apps" width="100%">
+  </picture>
+</p>
+<p align="center"><b>Fork one. Point your AI at it. Make it yours.</b></p>
+
 # MK Framework sample applications
 
 Thirty-three runnable applications show how a small Ruby JSON API and a JavaScript UI can grow from a todo list into products with real workflows. Each pair lives in `sample_appNN/api` and `sample_appNN/ui`, with its own [short guide](sample_app01/Readme.md). The API uses the **published [`mk_framework` Ruby gem](https://rubygems.org/gems/mk_framework)**; the UI uses the **published [`mkframe` npm package](https://www.npmjs.com/package/mkframe)**. Neither runtime resolves from the reference checkouts in `tmp/`.
